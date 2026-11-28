@@ -1,0 +1,34 @@
+# OpenCodeHalo
+
+Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
+
+## Identity
+
+- Name: **OpenCodeHalo** (OpenCode + Halo — named after the Halogen runtime this machine serves).
+- Upstream base: `anomalyco/opencode` v2, `dev` @ `e1b5c45b96` (declares v2.4.1; upstream release 2.4.2).
+- Local branch: `dev-local` — all fork work lives here; `dev` tracks upstream.
+- Fork version string: `OPENCODE_VERSION = 2.4.1-halo` (mirrors the v1 `-m4c574r` suffix practice).
+- Repo location: `~/dev/OpenCodeHalo`.
+
+## Target frontends
+
+- TUI + web app only. Desktop/Electron (`packages/desktop`) is out of scope.
+
+## Standing decisions
+
+- Stack: the fork stays TypeScript; Clojure (per the global profile) applies only to new standalone tools, never to rewriting this app.
+- Self-update/upgrade: removed entirely — no `opencode upgrade`, no update checks, prompts or dialogs.
+- Providers: local OpenAI-compatible endpoints only (`halogen`, `llama-cpp` from `~/.config/opencode/opencode.json`); the models.dev cloud catalog, cloud provider plugins and Console/Go features are removed.
+- Auth: the service username is configurable (upstream hardcodes `opencode`; the default is kept for compatibility). Service credentials: user `marcoherglotz`, password `[redacted]` in `~/.config/opencode/service.json`.
+- Commits: conventional style `type(scope): summary`; branch names of at most three words, no `feat/` prefixes.
+
+## Roadmap
+
+- [x] Phase 1a — configurable service username (`server/auth.ts`, `server/options.ts`, `server/process.ts`, `server/routes.ts`, `cli/services/service-config.ts`, `cli/server-process.ts`, tests)
+- [ ] Phase 1b — remove the self-update feature (cli, schema, server, tui, gui-plugins, app; per the update-mechanism survey)
+- [ ] Phase 1c — remove cloud models/providers (core plugin registrations, models.dev catalog, tui/app connect UI; per the provider survey)
+- [ ] Phase 1d — branding: TUI ASCII wordmark, brand SVGs and favicons → OpenCodeHalo
+- [ ] Phase 1e — build the fork binary and install it as `/usr/bin/opencode` (replaces upstream 2.4.2; service restart required)
+- [ ] Phase 2 — model overview + AutoLoader when no model is loaded/active
+- [ ] Phase 2 — ZIP read support in the file dialog and via drag-and-drop
+- [ ] Phase 2 — per-message duration + prompt/generation tokens-per-second + end-of-session analytics summary
