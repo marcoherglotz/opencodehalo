@@ -1,8 +1,21 @@
 import { expect, test } from "bun:test"
 import { ServerAuth } from "@opencode/server/auth"
-import { Option, Redacted } from "effect"
+import { Context, Effect, Layer, Option, Redacted } from "effect"
 
-test("accepts only the fixed opencode username", () => {
+test("configLayer defaults the username to opencode and accepts an override", () => {
+  const defaulted = Effect.runSync(
+    Effect.scoped(Layer.build(ServerAuth.Config.configLayer({ password: Option.some("secret") }))),
+  )
+  expect(Context.get(defaulted, ServerAuth.Config).username).toBe("opencode")
+  const custom = Effect.runSync(
+    Effect.scoped(
+      Layer.build(ServerAuth.Config.configLayer({ password: Option.some("secret"), username: "marcoherglotz" })),
+    ),
+  )
+  expect(Context.get(custom, ServerAuth.Config).username).toBe("marcoherglotz")
+})
+
+test("accepts only the configured username", () => {
   const config = { password: Option.some("secret"), username: "opencode" }
   expect(ServerAuth.authorized({ username: "opencode", password: Redacted.make("secret") }, config)).toBe(true)
   expect(ServerAuth.authorized({ username: "custom", password: Redacted.make("secret") }, config)).toBe(false)

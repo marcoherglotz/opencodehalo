@@ -18,8 +18,8 @@ export const SESSION_COOKIE_SECONDS = 400 * 24 * 60 * 60
 export const FILE_TICKET_TTL_SECONDS = 60 * 60
 
 export class Config extends Context.Service<Config, Info>()("@opencode/ServerAuthConfig") {
-  static configLayer(input: Pick<Info, "password">) {
-    return Layer.succeed(this, this.of({ ...input, username: "opencode" }))
+  static configLayer(input: Pick<Info, "password"> & { username?: string }) {
+    return Layer.succeed(this, this.of({ password: input.password, username: input.username ?? "opencode" }))
   }
 
   static get layer() {

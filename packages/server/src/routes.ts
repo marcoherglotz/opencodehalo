@@ -140,7 +140,13 @@ export function createRoutes(
   serviceURLs: () => ReadonlyArray<string> = () => [],
   overrides: LayerNode.Replacements = [],
 ) {
-  return makeRoutes(options.password ? Option.some(options.password) : Option.none(), options, serviceURLs, overrides)
+  return makeRoutes(
+    options.password ? Option.some(options.password) : Option.none(),
+    options.username ?? "opencode",
+    options,
+    serviceURLs,
+    overrides,
+  )
 }
 
 type InstanceNode = LayerNode.Provider<Instance.Service, never, typeof Node.tags.values.global>
@@ -157,6 +163,7 @@ export function createEmbeddedRoutes(
 ) {
   return makeRoutes(
     Option.none(),
+    "opencode",
     options,
     () => [],
     instances ? [Instance.node.replace(instances), ...overrides] : overrides,
@@ -165,15 +172,16 @@ export function createEmbeddedRoutes(
 
 function makeRoutes(
   password: Option.Option<string>,
+  username: string,
   options: EmbeddedRoutesOptions,
   serviceURLs: () => ReadonlyArray<string>,
   // Runtime-profile replacements (e.g. workerd) applied after the standard set, so later entries win.
   overrides: LayerNode.Replacements,
 ) {
-  const auth = ServerAuth.Config.configLayer({ password })
+  const auth = ServerAuth.Config.configLayer({ password, username })
   // Code Mode `opencode://` fetches go straight to this router, set once the router below is built. They carry the
   // server's own credential, added here after the script handed the request over, so the script never sees it.
-  const credential = Option.map(password, (value) => `Basic ${Base64.encode(`opencode:${value}`)}`)
+  const credential = Option.map(password, (value) => `Basic ${Base64.encode(`${username}:${value}`)}`)
   let internal: ((request: Request) => Promise<Response>) | undefined
   const standard: LayerNode.Replacements = [
     CodeModeApi.node.replace(

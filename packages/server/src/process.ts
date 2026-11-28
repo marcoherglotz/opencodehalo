@@ -61,6 +61,7 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
 ) {
   const password = options.password
   if (!password) return yield* Effect.fail(new Error("Missing server password"))
+  const username = options.username ?? "opencode"
   const hostname = options.hostname ?? "127.0.0.1"
   const port = Option.fromNullishOr(options.port)
   const shutdown = yield* Latch.make()
@@ -78,6 +79,7 @@ export const start = Effect.fn("ServerProcess.start")(function* <E, R>(
   const machinesFlag = yield* Ref.make(Effect.succeed(false))
   const app = dispatch(
     password,
+    username,
     status,
     application,
     machinesFlag,
@@ -212,6 +214,7 @@ function addressInUse(error: unknown) {
 
 function dispatch(
   password: string,
+  username: string,
   status: Status.Interface,
   application: Ref.Ref<Option.Option<App>>,
   machinesFlag: Ref.Ref<Effect.Effect<boolean>>,
@@ -219,7 +222,7 @@ function dispatch(
   urls: () => ReadonlyArray<string>,
   tmp: string,
 ): App {
-  const auth = ServerAuth.Config.of({ password: Option.some(password), username: "opencode" })
+  const auth = ServerAuth.Config.of({ password: Option.some(password), username })
   return Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest
     const url = rawRequestURL(request.url)

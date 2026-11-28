@@ -24,6 +24,7 @@ export const Info = Schema.Struct({
   hostname: Schema.optional(Schema.String),
   port: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(65_535))),
   password: Schema.optional(Schema.String),
+  username: Schema.optional(Schema.String),
   cors: Schema.optional(Schema.Array(Schema.String)),
   env: Schema.optional(Schema.Record(Schema.String, Schema.String)),
 })
@@ -38,7 +39,7 @@ export class InvalidError extends Schema.TaggedError<InvalidError>()("ServiceCon
   }
 }
 
-const keys = ["disabled", "remote", "hostname", "port", "password", "cors", "env"] as const
+const keys = ["disabled", "remote", "hostname", "port", "password", "username", "cors", "env"] as const
 type Key = (typeof keys)[number]
 
 const decodeInfo = Schema.decodeUnknownResult(Schema.fromJsonString(Info))
@@ -275,6 +276,9 @@ export const get = Effect.fn("cli.service-config.get")(function* (key?: string, 
     case "password": {
       return yield* password()
     }
+    case "username": {
+      return (yield* read()).username ?? "opencode"
+    }
     case "cors": {
       return JSON.stringify((yield* read()).cors ?? [], null, 2)
     }
@@ -324,6 +328,12 @@ export const set = Effect.fn("cli.service-config.set")(function* (key: string, v
     case "password": {
       yield* Service.stop(yield* options())
       yield* password(value)
+      return
+    }
+    case "username": {
+      if (value === "") throw new Error("Username must not be empty")
+      yield* Service.stop(yield* options())
+      yield* write({ ...(yield* read()), username: value })
       return
     }
     case "env": {
@@ -378,6 +388,12 @@ export const unset = Effect.fn("cli.service-config.unset")(function* (key: strin
     case "password": {
       yield* Service.stop(yield* options())
       const { password: _password, ...next } = yield* read()
+      yield* write(next)
+      return
+    }
+    case "username": {
+      yield* Service.stop(yield* options())
+      const { username: _username, ...next } = yield* read()
       yield* write(next)
       return
     }
