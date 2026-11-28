@@ -3,7 +3,7 @@ import { For, type JSX } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
-import { go, logo } from "../logo"
+import { go, halo, logo } from "../logo"
 
 export function Logo() {
   const theme = useTheme()
@@ -70,6 +70,9 @@ export function Logo() {
             <box flexDirection="row" gap={1}>
               <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>
               <box flexDirection="row">{renderLine(logo.right[index()], theme.text.base, true)}</box>
+              {dimensions().width >= 59 ? (
+                <box flexDirection="row">{renderLine(halo[index()], theme.text.base, true)}</box>
+              ) : null}
             </box>
           )}
         </For>
