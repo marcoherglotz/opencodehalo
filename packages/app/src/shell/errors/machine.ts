@@ -1,5 +1,3 @@
-import type { UpdaterState } from "@opencode/plugin/gui/updater"
-
 // Main bounds its own update check; this covers a bridge that never answers after the crash.
 export const ERROR_ACTION_TIMEOUT_MS = 30_000
 
@@ -49,8 +47,6 @@ export type ErrorPageEvent =
 export type ErrorPageEffect =
   | { readonly type: "fatal.record"; readonly attempt: number; readonly timeoutMs: number }
   | { readonly type: "sentry.capture" }
-  | { readonly type: "updater.check"; readonly attempt: number; readonly timeoutMs: number }
-  | { readonly type: "updater.install"; readonly attempt: number; readonly timeoutMs: number }
   /** `recordFirst` records the crash first, bounded by `recordTimeoutMs`, so the exported log holds it. */
   | {
       readonly type: "logs.export"
@@ -143,28 +139,8 @@ export function selectExportDisabled(state: ErrorPageState) {
   return state.status === "disposed" || isBusy(state)
 }
 
-export function selectUpdateVersion(updater: UpdaterState | undefined) {
-  return updater?.status === "ready" || updater?.status === "download-required" ? updater.version : undefined
-}
-
-export function selectCheckingUpdates(state: ErrorPageState, updater: UpdaterState | undefined) {
-  return state.status === "checking" || updater?.status === "checking"
-}
-
-export function selectCheckUpdatesDisabled(state: ErrorPageState, updater: UpdaterState | undefined) {
-  return state.status === "disposed" || isBusy(state) || isUpdaterBusy(updater)
-}
-
-export function selectInstallUpdateDisabled(state: ErrorPageState, updater: UpdaterState | undefined) {
-  return state.status === "disposed" || isBusy(state) || updater?.status === "installing"
-}
-
 export function selectActionError(state: ErrorPageState) {
   return state.status === "failed" ? state.error : undefined
-}
-
-export function isUpdaterBusy(updater: UpdaterState | undefined) {
-  return updater?.status === "checking" || updater?.status === "downloading" || updater?.status === "installing"
 }
 
 type LiveState = Exclude<ErrorPageState, { status: "disposed" }>
@@ -178,17 +154,9 @@ function start(
   const attempt = state.attempt + 1
   const next = { ...fields(state), attempt }
 
-  if (event.type === "check.clicked")
-    return {
-      state: { ...next, status: "checking" },
-      effects: [{ type: "updater.check", attempt, timeoutMs: ERROR_ACTION_TIMEOUT_MS }],
-    }
+  if (event.type === "check.clicked") return { state: { ...next, status: "checking" }, effects: NONE }
 
-  if (event.type === "install.clicked")
-    return {
-      state: { ...next, status: "installing" },
-      effects: [{ type: "updater.install", attempt, timeoutMs: ERROR_ACTION_TIMEOUT_MS }],
-    }
+  if (event.type === "install.clicked") return { state: { ...next, status: "installing" }, effects: NONE }
 
   return {
     state: { ...next, status: "exporting" },

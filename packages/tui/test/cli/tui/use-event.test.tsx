@@ -30,14 +30,12 @@ function vcs(branch: string): OpenCodeEvent {
   }
 }
 
-function update(version: string): OpenCodeEvent {
+function integrationUpdated(): OpenCodeEvent {
   return {
-    id: `evt_update_${version}`,
+    id: "evt_integration",
     created: 0,
-    type: "installation.update-available",
-    data: {
-      version,
-    },
+    type: "integration.updated",
+    data: {},
   }
 }
 
@@ -161,11 +159,11 @@ describe("useEvent", () => {
     const { app, emit, seen } = await mount()
 
     try {
-      emit(event(update("1.2.3"), { directory: "global" }))
+      emit(event(integrationUpdated(), { directory: "global" }))
 
       await wait(() => seen.length === 1)
 
-      expect(seen).toEqual([event(update("1.2.3"), { directory: "global" })])
+      expect(seen).toEqual([event(integrationUpdated(), { directory: "global" })])
     } finally {
       app.renderer.destroy()
     }

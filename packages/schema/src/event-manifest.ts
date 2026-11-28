@@ -12,7 +12,6 @@ import { Event } from "./event.js"
 import { FileSystem } from "./filesystem.js"
 import { FileSystemV1 } from "./filesystem-v1.js"
 import { Form } from "./form.js"
-import { InstallationEvent } from "./installation-event.js"
 import { Job } from "./job.js"
 import { Integration } from "./integration.js"
 import { LegacyEventV1 } from "./legacy-event.js"
@@ -81,7 +80,6 @@ export const ServerDefinitions = Event.inventory(
   // Current events the TUI consumes from the public stream.
   ...SessionStatusEvent.Definitions,
   ...TuiEvent.Definitions,
-  ...InstallationEvent.Definitions,
   ...VcsEvent.Definitions,
   McpEvent.StatusChanged,
   McpEvent.ResourcesChanged,
@@ -93,7 +91,6 @@ export const isServer = (event: { readonly type: string }): event is ServerEvent
 
 export const Definitions = Event.inventory(
   ...foundationDefinitions,
-  ...InstallationEvent.Definitions,
   ...featureDefinitions,
   ...LspEvent.Definitions,
   ...TuiEvent.Definitions,

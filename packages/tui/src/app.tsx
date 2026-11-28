@@ -1,5 +1,3 @@
-import { existsSync } from "fs"
-import path from "path"
 import { render, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import "./component/spinner-renderable"
 import { Effect, Latch } from "effect"
@@ -43,7 +41,6 @@ import {
   TuiStartupProvider,
   TuiTerminalEnvironmentProvider,
   useTuiApp,
-  useTuiPaths,
   useTuiStartup,
   useTuiTerminalEnvironment,
   type TuiApp,
@@ -72,8 +69,6 @@ import { DialogStatus } from "./component/dialog-status"
 import { DialogConfig } from "./component/dialog-config"
 import { DialogDebug } from "./component/dialog-debug"
 import { DialogPair } from "./component/dialog-pair"
-import { DialogHighlights } from "./component/dialog-highlights"
-import { claim } from "./util/highlights"
 import { DialogThemeList } from "./component/dialog-theme-list"
 import { DialogHelp } from "./ui/dialog-help"
 import { DialogAgent } from "./component/dialog-agent"
@@ -98,7 +93,6 @@ import { openUrl } from "@opencode/util/open"
 import { PromptRefProvider, usePromptRef } from "./context/prompt"
 import { Config, ConfigProvider, useConfig } from "./config"
 import { newSessionLocation } from "./config/new-session-location"
-import { UpdateNotificationProvider, useUpdateNotification, type UpdateSource } from "./context/update-notification"
 import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
 import { localPluginDirectories } from "./plugin/discovery"
 import { PluginRoute, Slot } from "./plugin/render"
@@ -168,7 +162,6 @@ const appBindingCommands = [
   "provider.connect",
   "opencode.settings",
   "opencode.status",
-  "opencode.update",
   "server.pair",
   "service.restart",
   "location.reload",
@@ -200,7 +193,6 @@ export type TuiInput = {
   }
   args: Args
   config: Config.Interface
-  updater?: UpdateSource
   packages: PackageSource
   environment?: Readonly<Record<string, string>>
   terminalHandoff?: () => Promise<
@@ -249,7 +241,6 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
     : undefined
   const exit = {
     session: undefined as SessionEpilogue | undefined,
-    updatedVersion: undefined as string | undefined,
     reason: undefined as unknown,
   }
   const result = yield* Effect.scoped(
@@ -337,7 +328,6 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                 <EpilogueProvider
                   value={{
                     session: (value) => (exit.session = value),
-                    updatedVersion: (version) => (exit.updatedVersion = version),
                   }}
                 >
                   <TuiAppProvider value={input.app}>
@@ -436,20 +426,16 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                                                     <PromptRefProvider>
                                                                       <EditorContextProvider>
                                                                         <AttentionProvider>
-                                                                          <UpdateNotificationProvider
-                                                                            updater={input.updater}
-                                                                          >
-                                                                            <PanelProvider>
-                                                                              <MediaProvider directory={mediaDirectory}>
-                                                                                <PluginProvider
-                                                                                  packages={input.packages}
-                                                                                  directories={pluginDirectories}
-                                                                                >
-                                                                                  <App />
-                                                                                </PluginProvider>
-                                                                              </MediaProvider>
-                                                                            </PanelProvider>
-                                                                          </UpdateNotificationProvider>
+                                                                          <PanelProvider>
+                                                                            <MediaProvider directory={mediaDirectory}>
+                                                                              <PluginProvider
+                                                                                packages={input.packages}
+                                                                                directories={pluginDirectories}
+                                                                              >
+                                                                                <App />
+                                                                              </PluginProvider>
+                                                                            </MediaProvider>
+                                                                          </PanelProvider>
                                                                         </AttentionProvider>
                                                                       </EditorContextProvider>
                                                                     </PromptRefProvider>
@@ -489,13 +475,13 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
         }
       })
       yield* shutdown.await
-      return { session: exit.session, updatedVersion: exit.updatedVersion, reason: exit.reason }
+      return { session: exit.session, reason: exit.reason }
     }),
   )
   yield* Effect.sync(() => {
     if (result.reason !== undefined)
       process.stderr.write((cliErrorMessage(result.reason) ?? errorFormat(result.reason)) + "\n")
-    const text = epilogue({ session: result.session, updatedVersion: result.updatedVersion })
+    const text = epilogue({ session: result.session })
     if (text) process.stdout.write(text + "\n")
   })
 })
@@ -517,7 +503,6 @@ function App() {
   const event = useEvent()
   const client = useClient()
   const toast = useToast()
-  const updater = useUpdateNotification()
   const theme = useTheme()
   const { mode, supports, setMode, locked, lock, unlock, afterPaint } = useThemes()
   const data = useData()
@@ -750,30 +735,6 @@ function App() {
     void client.api.session
       .fork({ sessionID: args.sessionID })
       .then((result) => route.navigate({ type: "session", sessionID: result.id, prompt: startupPrompt }))
-      .catch(toast.error)
-  })
-
-  // Opens the release highlights once after an update, but only into an idle home screen during startup.
-  const storage = useStorage()
-  const paths = useTuiPaths()
-  let highlighted = false
-  createEffect(() => {
-    if (highlighted || !plugins.ready() || client.connection.status() !== "connected") return
-    highlighted = true
-    const items = app.highlights ?? []
-    if (config.data.highlights === false) return
-    if (route.data.type !== "home" || dialog.stack.length > 0 || promptRef.current?.current.text) return
-    if (args.prompt || args.continue || args.sessionID || args.newSessionID) return
-    if (process.env.OPENCODE_DRIVE || process.env.OPENCODE_STORY || process.env.OPENCODE_ROUTE) return
-    void claim(storage, {
-      version: app.version,
-      count: items.length,
-      history: existsSync(path.join(paths.state, "prompt-history.jsonl")),
-    })
-      .then((show) => {
-        if (show && dialog.stack.length === 0)
-          dialog.replace(() => <DialogHighlights version={app.version} items={items} />)
-      })
       .catch(toast.error)
   })
 
@@ -1056,17 +1017,6 @@ function App() {
         },
         category: "Integration",
       },
-      ...(app.highlights?.length
-        ? [
-            {
-              name: "opencode.highlights",
-              title: "Show release highlights",
-              slash: { name: "highlights" },
-              run: () => dialog.replace(() => <DialogHighlights version={app.version} items={app.highlights ?? []} />),
-              category: "System",
-            },
-          ]
-        : []),
       {
         name: "opencode.settings",
         title: "Open settings",
@@ -1086,17 +1036,6 @@ function App() {
         },
         category: "System",
       },
-      ...(updater.open
-        ? [
-            {
-              name: "opencode.update",
-              title: "Update OpenCode",
-              slash: { name: "update" },
-              run: () => updater.open?.("manual"),
-              category: "System",
-            },
-          ]
-        : []),
       {
         name: "server.pair",
         title: "Pair device",

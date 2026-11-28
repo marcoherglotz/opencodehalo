@@ -451,7 +451,7 @@ export type MainStoreFrom =
   | {
       /** The key in the settings file, e.g. `ssh.servers`. */
       readonly settings: string
-      /** Another settings file of the desktop app, e.g. `opencode.updater`. Defaults to the app's settings file. */
+      /** Another settings file of the desktop app. Defaults to the app's settings file. */
       readonly file?: string
     }
   | {
@@ -508,7 +508,7 @@ export interface Lifecycle {
    *
    * @example
    * ```ts
-   * await builtinMainContext(ctx).lifecycle.restart(() => updater.quitAndInstall())
+   * await builtinMainContext(ctx).lifecycle.restart()
    * ```
    */
   restart(handoff?: () => void | Promise<void>): Promise<void>

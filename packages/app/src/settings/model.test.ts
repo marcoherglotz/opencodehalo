@@ -62,17 +62,16 @@ describe("settings schema", () => {
     expect(settings.general).not.toHaveProperty("experimentalBrowser")
     expect(settings.general).not.toHaveProperty("showProjectIcon")
     expect(settings.general).not.toHaveProperty("focusRing")
+    expect(settings.general).not.toHaveProperty("releaseNotes")
     expect(settings.appearance).not.toHaveProperty("showProjectName")
 
     const copied = (value: typeof settings) => ({
       sessionSummary: value.sessionSummary,
-      releaseNotes: value.general.releaseNotes,
       mobileDiffWrap: value.general.mobileDiffWrap,
     })
 
     expect(copied(decode(encode(settings)))).toEqual({
       sessionSummary: { projectExpanded: false, serverExpanded: true },
-      releaseNotes: false,
       mobileDiffWrap: false,
     })
   })

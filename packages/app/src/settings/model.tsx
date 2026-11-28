@@ -130,8 +130,6 @@ const generalSchema = Persistence.struct({
   autoSave: Persistence.optional(Schema.Boolean),
   showFileTree: Persistence.optional(Schema.Boolean),
   showTurnNavigator: Persistence.optional(Schema.Boolean),
-  // Owned by the updater plugin, which copies it out once; kept so settings rewrites cannot drop it first.
-  releaseNotes: Persistence.optional(Schema.Boolean),
   showNavigation: Persistence.optional(Schema.Boolean),
   showSearch: Persistence.optional(Schema.Boolean),
   showTerminal: Persistence.optional(Schema.Boolean),

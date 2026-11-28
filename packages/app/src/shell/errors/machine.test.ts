@@ -1,12 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import {
-  ERROR_ACTION_TIMEOUT_MS,
   FATAL_RECORD_TIMEOUT_MS,
   INITIAL_ERROR_PAGE_STATE,
   selectActionError,
-  selectCheckUpdatesDisabled,
   selectExportDisabled,
-  selectInstallUpdateDisabled,
   selectReportDisabled,
   selectReported,
   transitionErrorPage,
@@ -41,7 +38,7 @@ describe("error page actions", () => {
     const checking = transitionErrorPage(failed, check)
     expect(checking.state.status).toBe("checking")
     expect(selectActionError(checking.state)).toBeUndefined()
-    expect(checking.effects).toEqual([{ type: "updater.check", attempt: 2, timeoutMs: ERROR_ACTION_TIMEOUT_MS }])
+    expect(checking.effects).toEqual([])
   })
 
   test("a crash that failed to record does not block Export Logs", () => {
@@ -76,7 +73,6 @@ describe("error page actions", () => {
   test("the first click claims the action and later clicks wait", () => {
     const exporting = replay([presented, exportLogs]).state
     expect(selectExportDisabled(exporting)).toBe(true)
-    expect(selectCheckUpdatesDisabled(exporting, undefined)).toBe(true)
 
     for (const event of [exportLogs, install, check]) {
       const again = transitionErrorPage(exporting, event)
@@ -97,17 +93,9 @@ describe("error page actions", () => {
       expect(transitionErrorPage(installing, event).state).toBe(installing)
   })
 
-  test("a busy or missing updater does not start an action", () => {
-    const idle = replay([presented]).state
-    expect(transitionErrorPage(idle, { type: "check.clicked", available: true, busy: true }).state).toBe(idle)
-    expect(transitionErrorPage(idle, { type: "install.clicked", available: false, busy: false }).state).toBe(idle)
-    expect(transitionErrorPage(idle, { type: "export.clicked", available: false }).state).toBe(idle)
-  })
-
   test("a check that never answers fails after the timeout and can be retried", () => {
     const timedOut = replay([presented, check, { type: "action.timed-out", attempt: 1, error: "Request failed" }])
     expect(selectActionError(timedOut.state)).toBe("Request failed")
-    expect(selectCheckUpdatesDisabled(timedOut.state, undefined)).toBe(false)
     expect(transitionErrorPage(timedOut.state, check).state.status).toBe("checking")
   })
 
@@ -141,8 +129,6 @@ describe("error page actions", () => {
 
       expect(next.state).toMatchObject({ status: busy.state.status, attempt: 1, fatalAttempt: 2, report: "ready" })
       expect(selectExportDisabled(next.state)).toBe(true)
-      expect(selectCheckUpdatesDisabled(next.state, undefined)).toBe(true)
-      expect(selectInstallUpdateDisabled(next.state, undefined)).toBe(true)
 
       // A click meanwhile does not start a second action beside the first.
       for (const event of [check, install, exportLogs])

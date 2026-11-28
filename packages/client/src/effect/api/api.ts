@@ -2263,8 +2263,6 @@ export type EventSubscribeInput = {
         | "tui.command.execute"
         | "tui.toast.show"
         | "tui.session.select"
-        | "installation.updated"
-        | "installation.update-available"
         | "vcs.branch.updated"
         | "mcp.status.changed"
         | "mcp.resources.changed"
