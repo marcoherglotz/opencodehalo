@@ -27,7 +27,7 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 - [x] Phase 1a — configurable service username (`server/auth.ts`, `server/options.ts`, `server/process.ts`, `server/routes.ts`, `cli/services/service-config.ts`, `cli/server-process.ts`, tests)
 - [ ] Phase 1b — remove the self-update feature (cli, schema, server, tui, gui-plugins, app; per the update-mechanism survey)
 - [ ] Phase 1c — remove cloud models/providers (core plugin registrations, models.dev catalog, tui/app connect UI; per the provider survey)
-- [ ] Phase 1d — branding: TUI ASCII wordmark, brand SVGs and favicons → OpenCodeHalo
+- [x] Phase 1d — branding: TUI ASCII wordmark → OpenCodeHalo (brand SVGs and favicons still pending)
 - [ ] Phase 1e — build the fork binary and install it as `/usr/bin/opencode` (replaces upstream 2.4.2; service restart required)
 - [ ] Phase 2 — model overview + AutoLoader when no model is loaded/active
 - [ ] Phase 2 — ZIP read support in the file dialog and via drag-and-drop
