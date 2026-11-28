@@ -160,6 +160,14 @@ const builtins = new Map<string, () => Promise<unknown>>([
     () => import("@opencode/ai/providers/openai-compatible/transcriptions"),
   ],
   [
+    "@opencode/ai/providers/openai-compatible/speech",
+    () => import("@opencode/ai/providers/openai-compatible/speech"),
+  ],
+  [
+    "@opencode/ai/providers/openai-compatible/transcription",
+    () => import("@opencode/ai/providers/openai-compatible/transcription"),
+  ],
+  [
     "@opencode/ai/providers/openai-compatible-responses",
     () => import("@opencode/ai/providers/openai-compatible-responses"),
   ],

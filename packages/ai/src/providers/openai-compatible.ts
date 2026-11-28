@@ -7,6 +7,9 @@ import { SystemOne } from "../protocols/system-one.js"
 import { Provider } from "../provider.js"
 import type { OpenAINativeOptionsInput } from "./openai-options.js"
 
+export type { OpenAISpeechOptions } from "../protocols/openai-speech.js"
+export type { OpenAITranscriptionOptions } from "../protocols/openai-transcription.js"
+
 /** A host that serves the OpenAI API at `baseURL`. */
 export const openaiCompatible = (
   settings: Provider.Settings<OpenAINativeOptionsInput> & {

@@ -55,7 +55,7 @@ export type Family = typeof Family.Type
  */
 export type Type = "chat" | "decision" | "image" | "video" | "realtime" | "embedding" | "transcription" | (string & {})
 export const Type: Schema.Codec<Type> = Schema.Union([
-  Schema.Literals(["chat", "decision", "image", "video", "realtime", "embedding", "transcription"]),
+  Schema.Literals(["chat", "decision", "image", "video", "realtime", "embedding", "transcription", "speech"]),
   Schema.String,
 ]).annotate({ identifier: "Model.Type" })
 

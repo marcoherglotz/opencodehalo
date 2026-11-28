@@ -117,6 +117,7 @@
     "./providers/openai-compatible/responses": "./src/providers/openai-compatible/responses.ts",
     "./providers/openai-compatible/speech": "./src/providers/openai-compatible/speech.ts",
     "./providers/openai-compatible/transcriptions": "./src/providers/openai-compatible/transcriptions.ts",
+    "./providers/openai-compatible/transcription": "./src/providers/openai-compatible/transcription.ts",
     "./providers/openai/chat": "./src/providers/openai/chat.ts",
     "./providers/openai/decisions": "./src/providers/openai/decisions.ts",
     "./providers/openai/embeddings": "./src/providers/openai/embeddings.ts",
