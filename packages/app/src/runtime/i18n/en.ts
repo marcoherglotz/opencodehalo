@@ -10,6 +10,7 @@ export const dict = {
   "halo.voice.microphoneUnavailable": "Microphone unavailable: {{message}}",
   "halo.voice.readAloud": "Read aloud",
   "halo.voice.stopReading": "Stop reading",
+  "halo.voice.tapToPlay": "Tap read aloud again to play",
   "halo.voice.noSpeechModel": "No speech model is configured",
   "halo.voice.speechFailed": "Speech failed: {{message}}",
   "automations.title": "Automations",

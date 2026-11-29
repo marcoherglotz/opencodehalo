@@ -14,6 +14,8 @@ export function useReadAloud(directory: () => string): ReadAloudSource {
   const [playing, setPlaying] = createSignal(false)
   let audio: HTMLAudioElement | undefined
   let url: string | undefined
+  // A generated answer that is ready to play but still waits for a gesture, kept per text so a second tap is instant.
+  let ready: { text: string; url: string } | undefined
   // Each playback takes a number; a finished request that is no longer the newest one is dropped.
   let run = 0
 
@@ -23,14 +25,18 @@ export function useReadAloud(directory: () => string): ReadAloudSource {
     audio = undefined
     if (url) URL.revokeObjectURL(url)
     url = undefined
+    ready = undefined
     setPlaying(false)
   }
 
   onCleanup(release)
 
   async function speak(text: string) {
+    if (ready?.text === text) return play(ready.url)
     release()
     const current = run
+    // iOS only lets an element play once a gesture started it, and the request takes longer than that gesture lives.
+    const element = unlock()
     setPlaying(true)
     try {
       const catalog = await sdk.api.model.list({ location: { directory: directory() }, types: ["speech"] })
@@ -42,21 +48,44 @@ export function useReadAloud(directory: () => string): ReadAloudSource {
       })
       if (current !== run) return
       const bytes = decodeBase64Bytes(result.audio.data)
-      url = URL.createObjectURL(new Blob([bytes], { type: sniffAudioType(bytes) ?? result.audio.mime }))
-      audio = new Audio(url)
-      audio.onended = release
-      audio.onerror = release
-      await audio.play()
+      const clip = URL.createObjectURL(new Blob([bytes], { type: sniffAudioType(bytes) ?? result.audio.mime }))
+      url = clip
+      ready = { text, url: clip }
+      play(clip, element)
     } catch (error) {
       if (current !== run) return
-      console.error("[halo-voice] speech failed", error)
       release()
       showToast(language.t("halo.voice.speechFailed", { message: errorMessage(error) }))
     }
   }
 
+  function play(next: string, element = audio) {
+    const target = element ?? new Audio()
+    target.src = next
+    target.onended = release
+    target.onerror = release
+    audio = target
+    setPlaying(true)
+    // A gesture that expired before the audio arrived leaves iOS refusing to play: the clip stays ready,
+    // so the next tap starts it synchronously.
+    target.play().catch(() => {
+      setPlaying(false)
+      showToast(language.t("halo.voice.tapToPlay"))
+    })
+  }
+
   return { playing: playing as Accessor<boolean>, speak, stop: release }
 }
+
+/** Starts a silent clip inside the click so iOS accepts a later play() on the same element. */
+function unlock() {
+  const element = new Audio(SILENCE)
+  element.play().catch(() => {})
+  return element
+}
+
+const SILENCE =
+  "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=="
 
 function decodeBase64Bytes(value: string) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/")

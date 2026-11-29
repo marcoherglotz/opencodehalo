@@ -1522,6 +1522,7 @@ export const dict = {
   "halo.voice.microphoneUnavailable": "Mikrofon nicht verfügbar: {{message}}",
   "halo.voice.readAloud": "Vorlesen",
   "halo.voice.stopReading": "Vorlesen beenden",
+  "halo.voice.tapToPlay": "Erneut auf „Vorlesen“ tippen, um zu hören",
   "halo.voice.noSpeechModel": "Kein Sprachausgabemodell konfiguriert",
   "halo.voice.speechFailed": "Sprachausgabe fehlgeschlagen: {{message}}",
 } satisfies Partial<Record<Keys, string>>
