@@ -28,30 +28,29 @@ export function ToolResultAudio(props: { metadata: Record<string, unknown> }) {
 
   return (
     <Show when={clip() && data.readAloud}>
-      {(voice) => (
-        <div data-component="tool-result-audio">
-          <Tooltip
-            appearance="compact"
-            value={voice().playing() ? i18n.t("halo.voice.stopReading") : i18n.t("halo.voice.readAloud")}
-            placement="top"
-            gutter={4}
-          >
-            <IconButton
-              icon={<Icon name={voice().playing() ? "outline-wave-audio" : "outline-audio"} />}
-              size="small"
-              variant="ghost-muted"
-              onMouseDown={(event: MouseEvent) => event.preventDefault()}
-              onClick={() => {
-                const audio = clip()
-                if (!audio) return
-                if (voice().playing()) return voice().stop()
-                voice().playData(audio.data, audio.mime)
-              }}
-              aria-label={voice().playing() ? i18n.t("halo.voice.stopReading") : i18n.t("halo.voice.readAloud")}
-            />
-          </Tooltip>
-        </div>
-      )}
+      {(player) => {
+        const label = () => (player().playing() ? i18n.t("halo.voice.stopAudio") : i18n.t("halo.voice.playAudio"))
+
+        return (
+          <div data-component="tool-result-audio">
+            <Tooltip appearance="compact" value={label()} placement="top" gutter={4}>
+              <IconButton
+                icon={<Icon name={player().playing() ? "outline-wave-audio" : "outline-audio"} />}
+                size="small"
+                variant="ghost-muted"
+                onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                onClick={() => {
+                  const audio = clip()
+                  if (!audio) return
+                  if (player().playing()) return player().stop()
+                  player().playData(audio.data, audio.mime)
+                }}
+                aria-label={label()}
+              />
+            </Tooltip>
+          </div>
+        )
+      }}
     </Show>
   )
 }
