@@ -12,6 +12,7 @@ import { toolFailure } from "../runtime.js"
 import { Config } from "../../config.js"
 import { ConfigEntryObserver } from "../../config/plugin/entry-observer.js"
 import { Environment } from "../../environment/index.js"
+import type { Files } from "../../environment/files.js"
 import { FileAccess } from "../../file-access.js"
 import { Generate } from "../../generate.js"
 import { Job } from "../../job.js"
@@ -40,6 +41,34 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": ".webp",
   "image/gif": ".gif",
 }
+const MAX_NOTICE_IMAGE_BYTES = 8 * 1024 * 1024
+
+/**
+ * Reads the saved image so the completion notice can show it inline in the chat.
+ * Anything unreadable, oversized or of an unknown format is silently skipped —
+ * the notice works without the inline picture, it is only prettier with it.
+ */
+export const noticeImage = Effect.fn("ImageGenerateTool.noticeImage")(function* (
+  files: Files,
+  input: { readonly output?: string; readonly stem: string },
+) {
+  const image: Record<string, string> = {}
+  const saved = input.output ? /Saved image: (\S+) \(/.exec(input.output)?.[1] : undefined
+  const candidates = saved ? [saved] : Object.values(EXTENSIONS).map((ext) => input.stem + ext)
+  for (const file of candidates) {
+    const bytes = yield* files.read(file).pipe(
+      Effect.map((result) => result.bytes as Uint8Array | undefined),
+      Effect.catch(() => Effect.succeed(undefined)),
+    )
+    if (!bytes || bytes.length === 0 || bytes.length > MAX_NOTICE_IMAGE_BYTES) continue
+    const mime = Mime.detectMedia(bytes)
+    if (!mime || !(mime in EXTENSIONS)) continue
+    image.image = Buffer.from(bytes).toString("base64")
+    image.imageMime = mime
+    return image
+  }
+  return image
+})
 
 export const description = [
   "Generates a new image, or edits existing ones.",
@@ -210,9 +239,17 @@ export const Plugin = {
     })
 
     const notifyWhenDone = Effect.fn("ImageGenerateTool.notifyWhenDone")(
-      function* (input: { sessionID: SessionSchema.ID; id: string; notificationID: SessionMessage.ID; file: string }) {
+      function* (input: {
+        sessionID: SessionSchema.ID
+        id: string
+        notificationID: SessionMessage.ID
+        file: string
+        files: Files
+      }) {
         const info = (yield* jobs.wait({ id: input.id })).info
         if (!info || info.status === "running") return
+        const image =
+          info.status === "completed" ? yield* noticeImage(input.files, { output: info.output, stem: input.file }) : {}
         yield* sessions.synthetic({
           id: input.notificationID,
           sessionID: input.sessionID,
@@ -227,7 +264,7 @@ export const Plugin = {
                   ? (info.error ?? `Image request failed for ${input.file}.`)
                   : `Image request for ${input.file} was cancelled.`,
           }),
-          metadata: { source: name, jobID: input.id, state: info.status, path: input.file },
+          metadata: { source: name, jobID: input.id, state: info.status, path: input.file, ...image },
         })
         yield* jobs.completeBackground(input.notificationID)
       },
@@ -377,7 +414,7 @@ export const Plugin = {
                 background: true,
                 run,
               })
-              yield* notifyWhenDone({ sessionID: context.sessionID, id, notificationID, file: stem })
+              yield* notifyWhenDone({ sessionID: context.sessionID, id, notificationID, file: stem, files })
               return {
                 output: [
                   `Image job ${id} started in the background with ${ref}. It will be saved as ${stem} with the extension of its real format (.png, .jpg, .webp or .gif); the notice gives the exact path.${resolved.note ?? ""}`,

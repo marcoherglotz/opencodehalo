@@ -164,7 +164,11 @@ export const layer = (options?: Options) =>
         return true
       })
 
-      const restartMessage = (background: Job.Background, recovery: Exclude<Job.Recovery, { kind: "subagent" }>) => {
+      const restartMessage = (
+        background: Job.Background,
+        recovery: Exclude<Job.Recovery, { kind: "subagent" }>,
+        image: Record<string, string> = {},
+      ) => {
         if (recovery.kind === "codemode") return CodeModeJob.notice(background)
         const state = background.status === "running" ? "cancelled" : background.status
         if (recovery.kind === "shell") {
@@ -218,6 +222,7 @@ export const layer = (options?: Options) =>
             jobID: background.id,
             state,
             path: recovery.path,
+            ...image,
           },
         }
       }
@@ -228,11 +233,21 @@ export const layer = (options?: Options) =>
         /** A Code Mode interruption notice wakes its idle owner, which has no execution left to report it. */
         notice?: { readonly notices: Notices; readonly resume: boolean },
       ) {
+        // A finished image job's notice carries the picture so the chat shows it inline, like the live notice does.
+        let image: Record<string, string> = {}
+        if (recovery.kind === "image" && background.status === "completed") {
+          const environment = yield* Effect.serviceOption(Environment.Service)
+          if (Option.isSome(environment))
+            image = yield* ImageGenerateTool.noticeImage(environment.value.files, {
+              output: background.output,
+              stem: recovery.path,
+            })
+        }
         const delivered = yield* (notice?.notices ?? sessions)
           .synthetic({
             id: background.notificationID,
             sessionID: recovery.sessionID,
-            ...restartMessage(background, recovery),
+            ...restartMessage(background, recovery, image),
             // Restart notices must not revive idle owners of long-lived background tools.
             // Interrupted executions resume separately after their notices are admitted.
             resume: notice?.resume ?? false,
