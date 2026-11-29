@@ -30,7 +30,7 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 - [x] Phase 1b — remove the self-update feature (cli, schema, server, tui, gui-plugins, app; commit `722f5282e7`)
 - [x] Phase 1c — remove cloud models/providers (core plugin registrations, models.dev catalog, tui/app connect UI; commit `daf3781d75`; speech/transcription factories on the openai-compatible provider landed in `826020934f`)
 - [x] Phase 1d — branding: TUI ASCII wordmark → OpenCodeHalo (brand SVGs and favicons still pending)
-- [ ] Phase 1e — install the fork **only as OpenCodeHalo** (separate binary, config and service; never `/usr/bin/opencode`). Build verified (`dist/cli-linux-x64/bin/opencode` → `2.4.1-halo`); 29.11.2026 reverted the system install: `/usr/bin/opencode` is upstream 2.4.2 again and the original service credentials are restored.
+- [x] Phase 1e — installed **only as OpenCodeHalo**: `opencode-halo` launcher → isolated `~/.config/opencodehalo`, user unit on `127.0.0.1:49375`; upstream v2 untouched on `/usr/bin/opencode` / 49374. Username-aware service discovery fixed in `26840f458d`; both instances verified live.
 - [ ] Phase 2 — model overview + AutoLoader when no model is loaded/active
 - [ ] Phase 2 — voice: halogen NPU speech (`qwen3-tts-1.7b-customvoice` via `/v1/audio/speech`) and ASR (`qwen3-asr-1.7b` via `/v1/audio/transcriptions`) — speech/transcription model factories on the `openai-compatible` provider, server endpoints, TUI/web read-aloud + voice input; host prerequisite: switch the halogen compose to the single-container NPU topology with `HALOGEN_NPU_MODELS=qwen3-asr-1.7b,qwen3-tts-1.7b-customvoice`
 - [ ] Phase 2 — ZIP read support in the file dialog and via drag-and-drop
