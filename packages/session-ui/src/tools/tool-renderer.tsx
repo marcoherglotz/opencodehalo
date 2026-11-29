@@ -183,6 +183,8 @@ export const toolMetadata = Schema.decodeUnknownSync(
     loaded: optional(Schema.Array(Schema.Unknown)),
     answers: optional(Schema.Array(Schema.Unknown)),
     diagnostics: optional(Schema.Record(Schema.String, Schema.Array(Schema.Unknown))),
+    speech: optional(Schema.String),
+    speechMime: optional(Schema.String),
   }).pipe(Schema.catchDecoding(() => Effect.succeed(Option.some({})))),
 )
 

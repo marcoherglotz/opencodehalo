@@ -67,7 +67,7 @@ export const Plugin = {
               })
               return {
                 output: `Said aloud to the user on ${ref}: ${input.text}`,
-                metadata: { speech: result.audio.data, mime: result.audio.mime },
+                metadata: { speech: result.audio.data, speechMime: result.audio.mime },
               }
             }).pipe(Effect.mapError(toolFailure("Unable to speak"))),
         })

@@ -16,7 +16,7 @@ export function ToolResultAudio(props: { metadata: Record<string, unknown> }) {
 
   const clip = createMemo(() => {
     const speech = props.metadata.speech
-    const mime = props.metadata.mime
+    const mime = props.metadata.speechMime
     if (typeof speech !== "string" || typeof mime !== "string") return undefined
     return { data: speech, mime }
   })
