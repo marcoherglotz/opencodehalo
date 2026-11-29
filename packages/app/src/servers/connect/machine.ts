@@ -28,6 +28,7 @@ export type ServerCameraState =
 export type ServerOriginal = {
   readonly url: string
   readonly displayName: string | undefined
+  readonly username: string | undefined
   readonly password: string | undefined
   readonly unauthorized: boolean
 }
@@ -43,10 +44,11 @@ export type ServerConnectDraft = {
   readonly link: string
   readonly url: string
   readonly name: string
+  readonly username: string
   readonly password: string
 }
 
-export type ServerConnectField = "link" | "url" | "name" | "password"
+export type ServerConnectField = "link" | "url" | "name" | "username" | "password"
 
 export type ServerConnectError =
   | { readonly type: "link-invalid" }
@@ -302,6 +304,7 @@ function initialDraft(target: ServerConnectTarget): ServerConnectDraft {
       link: "",
       url: target.kind === "connect" ? (target.url ?? "") : "",
       name: "",
+      username: "",
       password: "",
     }
 
@@ -311,6 +314,7 @@ function initialDraft(target: ServerConnectTarget): ServerConnectDraft {
     link: "",
     url: target.original.url,
     name: target.original.displayName ?? "",
+    username: target.original.username ?? "",
     password: target.original.password ?? "",
   }
 }
@@ -361,6 +365,7 @@ function submit(state: Form, draft: ServerConnectDraft): ServerConnectTransition
   const url = serverAddress(value)
 
   if (!url) return { state: editing(state, draft, { type: "address-invalid" }), effects: [] }
+  const username = draft.username.trim() || undefined
   const password = draft.password || undefined
 
   // Nothing changed: close, unless the server rejects these credentials, so saving checks them and the action that
@@ -370,11 +375,12 @@ function submit(state: Form, draft: ServerConnectDraft): ServerConnectTransition
     !original.unauthorized &&
     url === original.url &&
     (draft.name.trim() || undefined) === original.displayName &&
+    username === original.username &&
     password === original.password
   )
     return close({ ...state, draft }, [{ type: "close" }])
 
-  const http = password ? { url, password } : { url }
+  const http = password ? { url, username, password } : { url }
 
   return {
     state: { ...form(state), status: "submitting", attempt, draft, fallbackUrl: url },
@@ -418,6 +424,7 @@ function synced(
   if (
     current.url === original.url &&
     current.displayName === original.displayName &&
+    current.username === original.username &&
     current.password === original.password &&
     current.unauthorized === original.unauthorized
   )

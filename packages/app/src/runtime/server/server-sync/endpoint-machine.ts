@@ -26,7 +26,7 @@ export type EndpointSyncTransition = {
 }
 
 export function createEndpointSyncState(http: ServerConnection.HttpBase): EndpointSyncState {
-  return { type: "idle", http: { url: http.url, password: http.password }, attempt: 0 }
+  return { type: "idle", http: plainEndpoint(http), attempt: 0 }
 }
 
 export function transitionEndpointSync(state: EndpointSyncState, event: EndpointSyncEvent): EndpointSyncTransition {
@@ -39,7 +39,7 @@ export function transitionEndpointSync(state: EndpointSyncState, event: Endpoint
 
   if (event.type === "endpoint.reported") {
     if (sameEndpoint(state.http, event.http)) return { state, effects: [] }
-    const http = { url: event.http.url, password: event.http.password }
+    const http = plainEndpoint(event.http)
 
     // A resolution still running is now stale: its result arrives in `idle` and is ignored.
     return {
@@ -52,11 +52,16 @@ export function transitionEndpointSync(state: EndpointSyncState, event: Endpoint
 
   if (event.type === "resolve.failed" || sameEndpoint(state.http, event.http))
     return { state: { type: "idle", http: state.http, attempt: state.attempt }, effects: [] }
-  const http = { url: event.http.url, password: event.http.password }
+  const http = plainEndpoint(event.http)
 
   return { state: { type: "idle", http, attempt: state.attempt }, effects: [{ type: "transport.update", http }] }
 }
 
+/** Plain values, not a store proxy: a plugin's endpoint can already read the next credential when it is copied. */
+function plainEndpoint(http: ServerConnection.HttpBase) {
+  return { url: http.url, username: http.username, password: http.password }
+}
+
 function sameEndpoint(a: ServerConnection.HttpBase, b: ServerConnection.HttpBase) {
-  return a.url === b.url && a.password === b.password
+  return a.url === b.url && a.username === b.username && a.password === b.password
 }

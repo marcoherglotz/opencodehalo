@@ -3,8 +3,11 @@ import type { ServerConnection } from "@/runtime/server/registry"
 import { decode64 } from "@/runtime/persistence/base64"
 import { machineFileURL } from "@opencode/util/path"
 
-export function authTokenFromCredentials(input: { password: string }) {
-  return btoa(`opencode:${input.password}`)
+/** A server that renamed its basic-auth user (an OpenCodeHalo service does) needs the name alongside the password. */
+export const DEFAULT_SERVER_USERNAME = "opencode"
+
+export function authTokenFromCredentials(input: { password: string; username?: string }) {
+  return btoa(`${input.username || DEFAULT_SERVER_USERNAME}:${input.password}`)
 }
 
 export function authFromToken(token: string | null) {
@@ -15,7 +18,10 @@ export function authFromToken(token: string | null) {
 
   if (separator === -1) return
 
+  const username = decoded.slice(0, separator)
+
   return {
+    ...(username && username !== DEFAULT_SERVER_USERNAME ? { username } : {}),
     password: decoded.slice(separator + 1),
   }
 }
@@ -31,6 +37,7 @@ export function createApiForServer(input: { server: ServerConnection.HttpBase; f
       headers: input.server.password
         ? {
             Authorization: `Basic ${authTokenFromCredentials({
+              username: input.server.username,
               password: input.server.password,
             })}`,
           }

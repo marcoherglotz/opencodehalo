@@ -107,6 +107,28 @@ export function ConnectServerForm(props: {
                 />
               </div>
               <div class="server-connect-field">
+                <label for="server-connect-username">{language.t("server.connect.username")}</label>
+                <TextInput
+                  id="server-connect-username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  autocapitalize="off"
+                  spellcheck={false}
+                  appearance="large"
+                  placeholder={language.t("server.connect.username.placeholder")}
+                  value={view().draft.username}
+                  disabled={view().disabled}
+                  aria-describedby="server-connect-username-hint"
+                  onInput={(event) =>
+                    form.dispatch({ type: "field.changed", field: "username", value: event.currentTarget.value })
+                  }
+                />
+                <p id="server-connect-username-hint" class="server-connect-hint">
+                  {language.t("server.connect.username.hint")}
+                </p>
+              </div>
+              <div class="server-connect-field">
                 <label for="server-connect-password">{language.t("dialog.server.add.password")}</label>
                 <TextInput
                   id="server-connect-password"

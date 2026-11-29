@@ -219,7 +219,7 @@ function resolveEndpoint(
 }
 
 function sameEndpoint(a: ServerConnection.HttpBase, b: ServerConnection.HttpBase) {
-  return a.url === b.url && a.password === b.password
+  return a.url === b.url && a.username === b.username && a.password === b.password
 }
 
 /** A server's HTTP client, rebuilt when its endpoint changes. */
@@ -248,7 +248,7 @@ export function createServerTransport(input: {
   // Keeps the endpoint as plain values: a plugin's endpoint can be a store proxy that already reads the next password,
   // and the client built here keeps the one it started with.
   const build = (input: ServerConnection.HttpBase) => {
-    const http = { url: input.url, password: input.password }
+    const http = { url: input.url, username: input.username, password: input.password }
 
     return { http, api: createApiForServer({ server: http, fetch: queue.fetch }) }
   }

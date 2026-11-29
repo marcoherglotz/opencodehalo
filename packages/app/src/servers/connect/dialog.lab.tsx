@@ -3,7 +3,7 @@ import type { ServerConnectTarget } from "./machine"
 
 const edit = {
   kind: "edit",
-  original: { url: address, displayName: "Build cluster", password: undefined, unauthorized: false },
+  original: { url: address, displayName: "Build cluster", username: undefined, password: undefined, unauthorized: false },
 } satisfies ServerConnectTarget
 
 export default {

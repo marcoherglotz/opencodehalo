@@ -17,6 +17,7 @@ import {
 const original = (input: Partial<ServerOriginal> = {}): ServerOriginal => ({
   url: "http://old:4096",
   displayName: undefined,
+  username: undefined,
   password: undefined,
   unauthorized: false,
   ...input,
@@ -440,11 +441,12 @@ describe("server connect form", () => {
   test("an edit starts from the server, on a pairing link when it signed out", () => {
     const view = (target: ServerConnectTarget) => selectServerConnectView(startServerConnect(target).state, context)
 
-    expect(view(edit({ displayName: "Remote", password: "secret" })).draft).toEqual({
+    expect(view(edit({ displayName: "Remote", username: "halo", password: "secret" })).draft).toEqual({
       method: "password",
       link: "",
       url: "http://old:4096",
       name: "Remote",
+      username: "halo",
       password: "secret",
     })
     expect(view(edit({ unauthorized: true })).draft.method).toBe("link")

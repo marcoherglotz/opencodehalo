@@ -106,7 +106,7 @@ export async function checkServerHealth(
 
   const headers = server.password
     ? {
-        Authorization: `Basic ${authTokenFromCredentials({ password: server.password })}`,
+        Authorization: `Basic ${authTokenFromCredentials({ username: server.username, password: server.password })}`,
       }
     : undefined
 
@@ -228,7 +228,12 @@ function healthInput(conn: ServerConnection.Any): ServerHealthInput {
   const key = ServerConnection.key(conn)
 
   if (conn.type !== "plugin")
-    return { type: "endpoint", key, http: { url: conn.http.url, password: conn.http.password }, managed: false }
+    return {
+      type: "endpoint",
+      key,
+      http: { url: conn.http.url, username: conn.http.username, password: conn.http.password },
+      managed: false,
+    }
 
   if (conn.status.type === "ready") return { type: "endpoint", key, http: conn.status.http, managed: conn.managed }
 

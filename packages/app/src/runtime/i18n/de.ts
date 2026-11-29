@@ -1093,6 +1093,9 @@ export const dict = {
     "Fügen Sie den vollständigen Kopplungslink aus opencode pair oder aus Einstellungen → Kopplung auf dem Computer des Servers ein.",
   "server.connect.password.prompt": "Kein Kopplungslink?",
   "server.connect.password.use": "Passwort verwenden",
+  "server.connect.username": "Benutzername",
+  "server.connect.username.placeholder": "opencode",
+  "server.connect.username.hint": "Nur nötig, wenn der Server seinen Basic-Auth-Benutzer umbenannt hat.",
   "server.connect.password.hint":
     "Führen Sie opencode service get password auf dem Computer des Servers aus, um es anzuzeigen.",
   "server.connect.link.prompt": "Haben Sie einen Kopplungslink?",

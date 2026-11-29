@@ -5,6 +5,8 @@ export const ServerKey = Schema.String.pipe(Schema.brand("ServerConnection.Key")
 
 export const ServerHttpBase = Persistence.struct({
   url: Schema.String,
+  /** Basic-auth user; a server that changed it from the default `opencode` needs it here. */
+  username: Schema.optional(Schema.String),
   password: Schema.optional(Schema.String),
 })
 

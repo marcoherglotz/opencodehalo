@@ -234,6 +234,7 @@ function createRegistryForm(dialog: DialogLifecycle, edited: ServerConnection.Ht
   const originalOf = (server: ServerConnection.Http): ServerOriginal => ({
     url: server.http.url,
     displayName: server.displayName,
+    username: server.http.username,
     password: server.http.password,
     unauthorized: isServerUnauthorized(global.servers.health[ServerConnection.key(server)]),
   })
