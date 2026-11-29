@@ -39,7 +39,6 @@ import { SubagentTool } from "@opencode/core/tool/plugin/subagent"
 import { Tool } from "@opencode/core/tool"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { testEffect } from "./lib/effect"
 import { executeTool, registerToolPlugin, toolIdentity } from "./lib/tool"
 
@@ -148,7 +147,6 @@ const nodes = LayerNode.group([
 const replacements = [
   SessionExecution.node.replace(executionNode),
   Global.node.replace(tempGlobalLayer),
-  offlineModels,
 ] satisfies LayerNode.Replacements
 const productionIt = testEffect(AppNodeBuilder.build(nodes, replacements))
 const it = testEffect(
@@ -160,7 +158,6 @@ const completionIt = testEffect(
     completionLLM,
     AppNodeBuilder.build(LayerNode.group([nodes, SessionRestart.node, KV.node]), [
       Global.node.replace(tempGlobalLayer),
-      offlineModels,
       PluginSupervisor.node.replace(subagentPluginSupervisor),
       LayerNodePlatform.aiClient.replace(completionLLM),
       SessionRunnerModel.node.replace(

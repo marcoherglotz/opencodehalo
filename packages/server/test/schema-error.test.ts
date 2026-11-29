@@ -34,7 +34,6 @@ it.live("reports response encoding failures as server errors and request decodin
         config: { directory: config.path, project: false },
         database: { path: ":memory:" },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       { overrides: [Generate.node.replace(generate)] },
     )

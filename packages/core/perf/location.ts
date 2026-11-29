@@ -18,16 +18,13 @@ import { Flag } from "../src/flag"
 import { Integration } from "../src/integration"
 import { Location } from "../src/location"
 import { LocationServiceMap } from "../src/location-service-map"
-import { ModelsDev } from "../src/models-dev"
 import { Model } from "../src/model"
 import { Plugin } from "../src/plugin"
-import { ModelsDevPlugin } from "../src/plugin/models-dev"
 import { SdkPlugins } from "../src/plugin/sdk"
 import { Provider } from "../src/provider"
 import { AbsolutePath } from "../src/schema"
 import { Watcher } from "../src/filesystem/watcher"
 import { location } from "../test/fixture/location"
-import { providerHost, host, integrationHost } from "../test/plugin/host"
 
 const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "opencode-location-bench-")))
 process.on("exit", () => rmSync(root, { recursive: true, force: true }))
@@ -51,19 +48,17 @@ const replacements = [
       repos: path.join(root, "data", "repos"),
     }),
   ),
-  ModelsDev.node.replace(ModelsDev.configured({ fetch: false })),
   Watcher.node.replace(Watcher.configured({ enabled: false })),
 ]
 
 const runtime = ManagedRuntime.make(
   AppNodeBuilder.build(
-    LayerNode.group([Database.node, Bus.node, SdkPlugins.node, LocationServiceMap.node, ModelsDev.node]),
+    LayerNode.group([Database.node, Bus.node, SdkPlugins.node, LocationServiceMap.node]),
     replacements,
   ).pipe(Layer.provide(Logger.layer([]))),
 )
 
-const run = <A, E>(effect: Effect.Effect<A, E, LocationServiceMap.Service | ModelsDev.Service>) =>
-  runtime.runPromise(effect)
+const run = <A, E>(effect: Effect.Effect<A, E, LocationServiceMap.Service>) => runtime.runPromise(effect)
 
 // The variant's own checkout: a real project with its config, git and instructions.
 const ref = Location.Ref.make({ directory: AbsolutePath.make(process.cwd()) })
@@ -113,12 +108,11 @@ export const keepLocation = () =>
     }),
   )
 
-// One more models.dev source plugin against its own Provider, Model and Integration states: the
-// shared definitions and per-instance materialization without the rest of a Location graph.
+// One more plugin host built from the core services: the per-instance materialization without the rest of a
+// Location graph.
 export const keepPlugin = () =>
   run(
     Effect.gen(function* () {
-      const modelsDev = yield* ModelsDev.Service
       const directory = AbsolutePath.make(path.join(root, "plugins", `instance-${made++}`))
       const services = LayerNode.group([Provider.node, Model.node, Integration.node, Bus.node, Config.node, Flag.node])
       const context = yield* Layer.build(
@@ -129,11 +123,7 @@ export const keepPlugin = () =>
           ...replacements,
         ]),
       ).pipe(Scope.provide(kept))
-      const providers = yield* Provider.Service.pipe(Effect.provideContext(context))
       const integration = yield* Integration.Service.pipe(Effect.provideContext(context))
-      yield* ModelsDevPlugin.effect(
-        host({ provider: providerHost(providers), integration: integrationHost(integration) }),
-      ).pipe(Effect.provideService(ModelsDev.Service, modelsDev), Effect.provideContext(context), Scope.provide(kept))
       yield* integration.list()
       yield* population.pipe(Effect.provideContext(context))
     }),

@@ -620,7 +620,6 @@ export function ActiveSessionComposerRegion(props: {
         : composerProviderName(
             ref.providerID,
             providers.all(),
-            providers.connected().map((provider) => provider.id),
           ),
       name: label?.model ?? ref.id,
       variant: ref.variant,

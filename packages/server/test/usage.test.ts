@@ -20,7 +20,6 @@ const request = (get: UsageLimits.Interface["get"]) =>
         database: { path: ":memory:" },
         config: { directory: global },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       {
         overrides: [

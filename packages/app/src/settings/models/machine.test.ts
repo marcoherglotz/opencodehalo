@@ -87,10 +87,10 @@ describe("settings models reveal", () => {
   })
 
   test("a listed section scrolls on the next frame, expanding the provider itself first", () => {
-    expect(run([target("anthropic"), catalog({ sectionReady: true })]).effects).toEqual([
-      { type: "section.expand", provider: "anthropic" },
+    expect(run([target("halogen"), catalog({ sectionReady: true })]).effects).toEqual([
+      { type: "section.expand", provider: "halogen" },
       { type: "timeout.cancel" },
-      { type: "frame.scroll", attempt: 1, provider: "anthropic" },
+      { type: "frame.scroll", attempt: 1, provider: "halogen" },
     ])
   })
 

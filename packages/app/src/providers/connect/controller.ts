@@ -10,32 +10,241 @@ import { useData } from "@/runtime/server/current"
 import { formatServerError } from "@/runtime/server/errors"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
-import { useProviderAccountActions } from "@/settings/providers/account-actions"
-import { providerAccounts, type ProviderAccount } from "@/settings/providers/accounts"
 import { showToast } from "@/shell/notifications/toast"
 import { useTabs } from "@/shell/tabs/tabs"
 import {
-  CLAUDE_AGENT_INTEGRATION,
-  CONSOLE_INTEGRATION,
-  createProviderDialogState,
-  selectProviderDialogView,
-  transitionProviderDialog,
-  type ProviderAccounts,
-  type ProviderBackTarget,
-  type ProviderCatalogSnapshot,
-  type ProviderDialogEffect,
-  type ProviderDialogEvent,
-} from "./dialog-machine"
-import { connectMethods, type ProviderConnectEffect, type ProviderConnectEvent } from "./machine"
+  connectMethods,
+  selectProviderConnectView,
+  startProviderConnect,
+  transitionProviderConnect,
+  type ProviderConnectEffect,
+  type ProviderConnectEvent,
+  type ProviderConnectState,
+  type ProviderConnectTransition,
+  type ProviderConnectView,
+} from "./machine"
 
-const signInDefaults = new Map([["google-ai-plan", { modelID: "gemini-4-hydrogen", variant: "high" }]])
+export const modelKey = (model: { providerID: string; id: string }) => `${model.providerID}:${model.id}`
+
+export type ModelChoice = { readonly providerID: string; readonly modelID: string }
+
+type Selected = {
+  readonly provider: string
+  readonly connect: ProviderConnectState
+  /** The user picked a model; the dialog is closing. */
+  readonly completed: boolean
+}
+
+// The dialog's whole lifecycle: the provider list, one provider's sign-in, its models, or gone.
+export type ProviderDialogState =
+  | { readonly status: "picker" }
+  | (Selected & { readonly status: "provider" })
+  | (Selected & { readonly status: "models" })
+  | { readonly status: "disposed" }
+
+export type ProviderDialogEvent =
+  | { readonly type: "provider.selected"; readonly provider: string }
+  | { readonly type: "provider.cleared" }
+  /** User input for the selected provider's sign-in. */
+  | { readonly type: "connect.input"; readonly event: ProviderConnectEvent }
+  /** An async sign-in result. `hasModels` comes with `refresh.succeeded`. */
+  | {
+      readonly type: "connect.result"
+      readonly provider: string
+      readonly event: ProviderConnectEvent
+      readonly hasModels?: boolean
+    }
+  | { readonly type: "model.confirmed"; readonly selection: ModelChoice }
+  /** A breadcrumb in the header: the provider list, or the provider's sign-in methods. */
+  | { readonly type: "navigate"; readonly target: "picker" | "methods" }
+  | { readonly type: "disposed" }
+
+export type ProviderDialogEffect =
+  | { readonly type: "connect.effect"; readonly provider: string; readonly effect: ProviderConnectEffect }
+  /** Mirrors the selected provider into the caller's controller. */
+  | { readonly type: "controller.sync"; readonly provider: string | undefined }
+  | { readonly type: "connected.notify"; readonly provider: string }
+  | { readonly type: "toast.connected"; readonly provider: string }
+  /** Shows the new connection's models past the picker's "latest per family" default. */
+  | { readonly type: "models.reveal" }
+  | { readonly type: "model.apply"; readonly selection: ModelChoice }
+  | { readonly type: "dialog.close" }
+
+export type ProviderDialogTransition = {
+  readonly state: ProviderDialogState
+  readonly effects: readonly ProviderDialogEffect[]
+}
+
+function unchanged(state: ProviderDialogState, effects: readonly ProviderDialogEffect[] = []): ProviderDialogTransition {
+  return { state, effects }
+}
+
+// Sign-in effects keep their provider so a late result can be matched to the state that asked for it.
+function wrap(provider: string, result: { effects: readonly ProviderConnectEffect[] }): ProviderDialogEffect[] {
+  return result.effects.flatMap((effect) =>
+    effect.type === "complete" ? [] : [{ type: "connect.effect", provider, effect } as const],
+  )
+}
+
+// Stops what the provider's sign-in left running: its poll timer and any server attempt still open.
+function disposeConnect(state: Selected): ProviderDialogEffect[] {
+  return wrap(state.provider, transitionProviderConnect(state.connect, { type: "disposed" }))
+}
+
+export function transitionProviderDialog(
+  state: ProviderDialogState,
+  event: ProviderDialogEvent,
+  standalone: boolean,
+): ProviderDialogTransition {
+  if (event.type === "disposed") {
+    const effects = state.status === "provider" || state.status === "models" ? disposeConnect(state) : []
+
+    return { state: { status: "disposed" }, effects }
+  }
+
+  if (state.status === "disposed") return unchanged(state)
+
+  if (event.type === "provider.selected") {
+    if ((state.status === "provider" || state.status === "models") && state.provider === event.provider)
+      return unchanged(state)
+    const start = startProviderConnect()
+
+    return {
+      state: { status: "provider", provider: event.provider, connect: start.state, completed: false },
+      effects: [
+        ...(state.status === "provider" || state.status === "models" ? disposeConnect(state) : []),
+        { type: "controller.sync", provider: event.provider },
+        ...wrap(event.provider, start),
+      ],
+    }
+  }
+
+  if (state.status === "picker") return unchanged(state)
+  const selected = state
+
+  if (event.type === "provider.cleared") {
+    if (standalone) return unchanged(state)
+
+    return {
+      state: { status: "picker" },
+      effects: [...disposeConnect(selected), { type: "controller.sync", provider: undefined }],
+    }
+  }
+
+  if (event.type === "model.confirmed") {
+    if (state.status !== "models") return unchanged(state)
+
+    return {
+      state: { ...state, completed: true },
+      effects: [{ type: "dialog.close" }, { type: "model.apply", selection: event.selection }],
+    }
+  }
+
+  if (state.status !== "provider") return unchanged(state)
+
+  if (event.type === "navigate") {
+    if (event.target === "picker") return transitionProviderDialog(state, { type: "provider.cleared" }, standalone)
+
+    return transitionProviderDialog(state, { type: "connect.input", event: { type: "back" } }, standalone)
+  }
+
+  if (event.type === "connect.input") return applyConnect(state, transitionProviderConnect(state.connect, event.event))
+
+  // A result for a provider the dialog has left can still have happened on the server: an attempt it
+  // opened late is cancelled, and a credential it saved still reaches the catalogs.
+  if (event.provider !== state.provider)
+    return unchanged(state, wrap(event.provider, transitionProviderConnect({ status: "disposed" }, event.event)))
+
+  return applyConnect(state, transitionProviderConnect(state.connect, event.event), event.hasModels)
+}
+
+// Applies a sign-in transition to the selected provider. A sign-in that completes moves the dialog on:
+// to the provider's models when it brought any, or straight to a close when it did not.
+function applyConnect(
+  state: Extract<ProviderDialogState, { status: "provider" }>,
+  result: ProviderConnectTransition,
+  hasModels?: boolean,
+): ProviderDialogTransition {
+  const complete = result.effects.find((effect) => effect.type === "complete")
+  const effects = wrap(state.provider, result)
+
+  if (complete === undefined) {
+    if (result.state === state.connect) return unchanged(state, effects)
+
+    return { state: { ...state, connect: result.state }, effects }
+  }
+
+  const notify: readonly ProviderDialogEffect[] = [
+    ...effects,
+    { type: "connected.notify", provider: state.provider },
+    { type: "toast.connected", provider: state.provider },
+  ]
+
+  if (hasModels ?? true)
+    return { state: { ...state, status: "models", connect: result.state }, effects: [...notify, { type: "models.reveal" }] }
+
+  return { state: { ...state, completed: true }, effects: [...notify, { type: "dialog.close" }] }
+}
+
+/** The header path of a provider step: the provider list, then the provider. A crumb with a `target` links back. */
+export type ProviderDialogCrumb =
+  | { readonly kind: "root"; readonly target?: "picker" }
+  | { readonly kind: "provider"; readonly target?: "methods" }
+
+export type ProviderDialogView = {
+  readonly frame: "picker" | "provider" | "models"
+  readonly provider: string | undefined
+  readonly connect: ProviderConnectView | undefined
+  readonly crumbs: readonly ProviderDialogCrumb[]
+  readonly completed: boolean
+  readonly preventBackdropDismiss: boolean
+}
+
+export function selectProviderDialogView(state: ProviderDialogState, standalone: boolean): ProviderDialogView {
+  if (state.status === "provider") {
+    const connect = selectProviderConnectView(state.connect)
+    // With one method there is no method list to go back to, so Back leads to the picker instead.
+    const target: "methods" | undefined =
+      connect.methods.length > 1 && connect.methodIndex !== undefined ? "methods" : undefined
+
+    return {
+      frame: "provider",
+      provider: state.provider,
+      connect,
+      crumbs: [
+        { kind: "root", target: standalone ? undefined : "picker" },
+        ...(target ? [{ kind: "provider" as const, target }] : []),
+      ],
+      completed: state.completed,
+      // Closing on a stray backdrop click would abandon a sign-in the user is finishing in the browser.
+      preventBackdropDismiss: connect.authorizing && !state.completed,
+    }
+  }
+
+  if (state.status === "models")
+    return {
+      frame: "models",
+      provider: state.provider,
+      connect: selectProviderConnectView(state.connect),
+      crumbs: [],
+      completed: state.completed,
+      preventBackdropDismiss: false,
+    }
+
+  return {
+    frame: "picker",
+    provider: undefined,
+    connect: undefined,
+    crumbs: [],
+    completed: false,
+    preventBackdropDismiss: false,
+  }
+}
 
 export function createProviderDialogController(options: {
   /** The Location a sign-in belongs to, fixed when the dialog opens. */
   directory: string | undefined
   standalone: boolean
-  /** The caller's selected provider opens at its accounts when it has any. */
-  accounts?: boolean
   /** The caller's selected provider; the dialog follows it and writes its own selection back. */
   selected: () => string | undefined
   onSelect: (provider: string | undefined) => void
@@ -53,45 +262,26 @@ export function createProviderDialogController(options: {
   const location = options.directory ? { directory: options.directory } : undefined
   const providers = useProviders(directory)
   const integrations = useIntegrations(directory)
-  const accountActions = useProviderAccountActions(directory)
   // Not createResource: the dialog is owned by whichever page opened it, so reading a pending
   // resource here would suspend that page's <Suspense> and blank the screen behind the dialog.
-  const [machine, setMachine] = createSignal(createProviderDialogState({ standalone: options.standalone }))
-  const view = createMemo(() => selectProviderDialogView(machine()))
+  const [machine, setMachine] = createSignal<ProviderDialogState>({ status: "picker" })
   const queue: ProviderDialogEvent[] = []
   let draining = false
-  // The machine decides when polling and the Claude check stop; these only hold the timers.
+  // The machine decides when polling stops; this only holds the timer.
   let pollTimer: ReturnType<typeof setTimeout> | undefined
-  let claudeTimer: ReturnType<typeof setTimeout> | undefined
 
   const provider = createMemo(() => {
     const state = machine()
 
-    return state.status === "provider" ? state.provider : undefined
+    return state.status === "provider" || state.status === "models" ? state.provider : undefined
   })
-
-  const serverAccounts = (id: string) => providerAccounts(integrations.list().find((item) => item.id === id))
-
-  // The server lists the active account first. For Claude Agent its status is the latest check of `claude`.
-  const accountsOf = (id: string): ProviderAccounts => {
-    const list = serverAccounts(id)
-
-    const identity = list.find((account) => account.experimental?.identity)?.experimental?.identity
-
-    return { count: list.length, activeID: list[0]?.id, problem: !!list[0]?.status, identity }
-  }
 
   const providerName = createMemo(() => {
     const id = provider()
 
     if (!id) return ""
 
-    return (
-      integrations.list().find((item) => item.id === id)?.name ??
-      providers.all().get(id)?.name ??
-      view().connect?.integration?.name ??
-      id
-    )
+    return integrations.list().find((item) => item.id === id)?.name ?? providers.all().get(id)?.name ?? id
   })
 
   const connectionProviders = createMemo(() => {
@@ -110,22 +300,6 @@ export function createProviderDialogController(options: {
     )
   })
 
-  // Google's recommended default right after sign-in, if the provider offers it.
-  const signInModel = (provider: string) => {
-    const preset = signInDefaults.get(provider)
-
-    const model =
-      preset && connectionModels().find((item) => item.providerID === provider && item.id === preset.modelID)
-
-    if (!model) return
-
-    return {
-      providerID: provider,
-      modelID: model.id,
-      variant: model.variants.some((variant) => variant.id === preset.variant) ? preset.variant : undefined,
-    }
-  }
-
   const connectionGroups = createMemo(() => {
     const models = connectionModels()
 
@@ -134,7 +308,7 @@ export function createProviderDialogController(options: {
       .filter((group) => group.models.length > 0)
   })
 
-  const hasModels = () => connectionGroups().length > 0
+  const view = createMemo(() => selectProviderDialogView(machine(), options.standalone))
 
   // Effects run in order and one that throws cannot stop the events queued after it.
   const dispatch = (event: ProviderDialogEvent) => {
@@ -146,7 +320,7 @@ export function createProviderDialogController(options: {
     try {
       while (queue.length > 0) {
         try {
-          const result = transitionProviderDialog(untrack(machine), queue[0])
+          const result = transitionProviderDialog(untrack(machine), queue[0], options.standalone)
           setMachine(result.state)
           result.effects.forEach((effect) => void Promise.try(() => run(effect)).catch(console.error))
         } finally {
@@ -159,89 +333,16 @@ export function createProviderDialogController(options: {
   }
 
   const run = (effect: ProviderDialogEffect) => {
-    if (effect.type === "connect.effect") return runConnect(effect)
+    if (effect.type === "connect.effect") return runConnect(effect.provider, effect.effect)
 
     if (effect.type === "controller.sync") return options.onSelect(effect.provider)
 
-    if (effect.type === "account.activate") {
-      const account = serverAccounts(effect.provider).find((item) => item.id === effect.accountID)
-      const name = providerName()
-      void Promise.try(
-        () => account && accountActions.activate({ integrationID: effect.provider, provider: name, account }),
-      )
-        .catch(() => undefined)
-        .then(() => dispatch({ type: "account.activate.settled", session: effect.session, attempt: effect.attempt }))
-
-      return
-    }
-
-    if (effect.type === "account.remove") {
-      const account = serverAccounts(effect.provider).find((item) => item.id === effect.accountID)
-      const name = providerName()
-      void Promise.try(
-        () =>
-          account &&
-          accountActions.remove({ integrationID: effect.provider, provider: name, account, final: effect.final }),
-      )
-        .catch(() => undefined)
-        .then(() => dispatch({ type: "account.remove.settled", session: effect.session, attempt: effect.attempt }))
-
-      return
-    }
-
-    if (effect.type === "claude.replace") {
-      void Promise.all(
-        effect.credentialIDs.map((credentialID) =>
-          serverSDK.api.credential.remove({ credentialID }).catch(() => undefined),
-        ),
-      )
-
-      return
-    }
-
-    if (effect.type === "claude.timer.start") {
-      clearTimeout(claudeTimer)
-      claudeTimer = setTimeout(
-        () => dispatch({ type: "claude.timed-out", session: effect.session, check: effect.check }),
-        effect.timeoutMs,
-      )
-
-      return
-    }
-
-    if (effect.type === "claude.timer.stop") {
-      clearTimeout(claudeTimer)
-      claudeTimer = undefined
-
-      return
-    }
-
-    // A signed-out `claude` still lists its models, and the login problem arrives in a separate event,
-    // so read the connection again before treating the models as a working login.
-    if (effect.type === "claude.confirm") {
-      data.location.integration.invalidate(location)
-      void data.location.integration
-        .sync(location)
-        .catch(() => undefined)
-        .then(() =>
-          dispatch({
-            type: "claude.confirmed",
-            session: effect.session,
-            check: effect.check,
-            hasProblem: accountsOf(CLAUDE_AGENT_INTEGRATION).problem,
-            hasModels: hasModels(),
-          }),
-        )
-
-      return
-    }
+    if (effect.type === "connected.notify") return options.onConnected?.(effect.provider)
 
     if (effect.type === "models.reveal")
       return global.models.show(
         connectionModels().map((model) => ({ providerID: model.providerID, modelID: model.id })),
       )
-
-    if (effect.type === "connected.notify") return options.onConnected?.(effect.provider)
 
     if (effect.type === "toast.connected") {
       const name = providerName()
@@ -258,33 +359,26 @@ export function createProviderDialogController(options: {
       return
     }
 
-    if (effect.type === "dialog.close") return dialog.close()
-
-    if (options.selection) {
-      options.selection.set(effect.selection)
-
-      if (effect.selection.variant) options.selection.variant.set(effect.selection.variant)
+    if (effect.type === "model.apply") {
+      if (options.selection) return options.selection.set(effect.selection)
+      void tabs.newDraft(
+        {
+          server: ServerConnection.key(serverSDK.server),
+          directory: options.directory ?? data.location.default().directory,
+        },
+        undefined,
+        effect.selection,
+      )
 
       return
     }
 
-    void tabs.newDraft(
-      {
-        server: ServerConnection.key(serverSDK.server),
-        directory: options.directory ?? data.location.default().directory,
-      },
-      undefined,
-      effect.selection,
-    )
+    if (effect.type === "dialog.close") return dialog.close()
   }
 
-  const runConnect = (input: Extract<ProviderDialogEffect, { type: "connect.effect" }>) => {
-    const effect = input.effect
-    const integrationID = input.provider
-    const isConsole = integrationID === CONSOLE_INTEGRATION
-
-    const result = (event: ProviderConnectEvent, catalog?: ProviderCatalogSnapshot) =>
-      dispatch({ type: "connect.result", session: input.session, provider: integrationID, event, catalog })
+  const runConnect = (integrationID: string, effect: ProviderConnectEffect) => {
+    const result = (event: ProviderConnectEvent, hasModels?: boolean) =>
+      dispatch({ type: "connect.result", provider: integrationID, event, hasModels })
 
     if (effect.type === "load") {
       void serverSDK.api.integration
@@ -303,7 +397,7 @@ export function createProviderDialogController(options: {
                 ? connectMethods(integration)
                 : [{ type: "key", label: language.t("provider.connect.method.apiKey") }],
             },
-            // The dialog machine decides from its step whether a lone method starts on its own.
+            // The machine decides from its step whether a lone method starts on its own.
             manual: false,
           }),
         )
@@ -353,8 +447,7 @@ export function createProviderDialogController(options: {
       pollTimer = undefined
 
       if (!effect.delay) return poll(effect, integrationID, result)
-      const interval = effect.signIn.kind === "command" ? 500 : isConsole ? 500 : 1_000
-      pollTimer = setTimeout(() => poll(effect, integrationID, result), interval)
+      pollTimer = setTimeout(() => poll(effect, integrationID, result), effect.signIn.kind === "command" ? 500 : 1_000)
 
       return
     }
@@ -418,6 +511,8 @@ export function createProviderDialogController(options: {
 
     if (effect.type === "sync") return void sync()
 
+    if (effect.type === "complete") return
+
     void refresh(effect, integrationID, result)
   }
 
@@ -426,7 +521,6 @@ export function createProviderDialogController(options: {
     integrationID: string,
     result: (event: ProviderConnectEvent) => void,
   ) => {
-    const isConsole = integrationID === CONSOLE_INTEGRATION
     const failed = (error: string) => result({ type: "start.failed", attempt: effect.attempt, error })
 
     if (effect.method.type === "command") {
@@ -450,17 +544,8 @@ export function createProviderDialogController(options: {
     }
 
     void serverSDK.api.integration.oauth.connect(input).then(
-      (response) => {
-        if (!isConsole || platform.platform !== "desktop")
-          return result({ type: "oauth.started", attempt: effect.attempt, authorization: response.data })
-        const url = new URL(response.data.url)
-        url.searchParams.set("client_id", "opencode-desktop")
-        // Lets the Console return link focus the window that started the sign-in.
-        url.searchParams.set("return_window", platform.windowID)
-        result({ type: "oauth.started", attempt: effect.attempt, authorization: { ...response.data, url: url.href } })
-      },
-      (error) =>
-        failed(isConsole ? language.t("provider.connect.console.startFailed") : formatServerError(error, language.t)),
+      (response) => result({ type: "oauth.started", attempt: effect.attempt, authorization: response.data }),
+      (error) => failed(formatServerError(error, language.t)),
     )
   }
 
@@ -469,8 +554,6 @@ export function createProviderDialogController(options: {
     integrationID: string,
     result: (event: ProviderConnectEvent) => void,
   ) => {
-    const isConsole = integrationID === CONSOLE_INTEGRATION
-
     const polled = (outcome: Extract<ProviderConnectEvent, { type: "polled" }>["outcome"]) =>
       result({ type: "polled", attempt: effect.attempt, outcome })
 
@@ -507,28 +590,11 @@ export function createProviderDialogController(options: {
           if (status.status === "complete") return polled({ status: "complete" })
 
           if (status.status === "expired")
-            return polled({
-              status: "failed",
-              error: language.t(isConsole ? "provider.connect.console.expired" : "provider.connect.oauth.expired"),
-            })
+            return polled({ status: "failed", error: language.t("provider.connect.oauth.expired") })
 
-          polled({
-            status: "failed",
-            error:
-              isConsole && status.message.includes("expired_token")
-                ? language.t("provider.connect.console.expired")
-                : isConsole && status.message.includes("access_denied")
-                  ? language.t("provider.connect.console.denied")
-                  : status.message,
-          })
+          polled({ status: "failed", error: status.message })
         },
-        (error) =>
-          polled({
-            status: "unreachable",
-            error: isConsole
-              ? language.t("provider.connect.console.statusFailed")
-              : formatServerError(error, language.t),
-          }),
+        (error) => polled({ status: "unreachable", error: formatServerError(error, language.t) }),
       )
   }
 
@@ -546,46 +612,19 @@ export function createProviderDialogController(options: {
       .catch(() => false)
   }
 
-  // Like the TUI, a sign-in reads the catalog once and moves on. The server loads a Console workspace's providers
-  // after the grant lands, and their `provider.updated` and `model.updated` events refresh the lists shown next.
   const refresh = async (
     effect: Extract<ProviderConnectEffect, { type: "refresh" }>,
     integrationID: string,
-    result: (event: ProviderConnectEvent, catalog?: ProviderCatalogSnapshot) => void,
+    result: (event: ProviderConnectEvent, hasModels?: boolean) => void,
   ) => {
-    const refreshed = await sync()
+    await sync()
 
-    if (integrationID === CONSOLE_INTEGRATION && !refreshed)
-      return result({
-        type: "refresh.failed",
-        attempt: effect.attempt,
-        error: language.t("provider.connect.console.refreshFailed"),
-      })
-
-    result(
-      { type: "refresh.succeeded", attempt: effect.attempt },
-      { hasModels: hasModels(), signInModel: signInModel(integrationID) },
-    )
+    result({ type: "refresh.succeeded", attempt: effect.attempt }, connectionModels().length > 0)
   }
-
-  const claudePhase = createMemo(() => {
-    const state = machine()
-
-    return state.status === "provider" && state.step.kind === "claude" ? state.step.phase.status : undefined
-  })
-
-  const claudeProblem = () =>
-    provider() === CLAUDE_AGENT_INTEGRATION ? serverAccounts(CLAUDE_AGENT_INTEGRATION)[0]?.status : undefined
 
   const initial = untrack(options.selected)
 
-  if (initial)
-    dispatch({
-      type: "provider.selected",
-      provider: initial,
-      fromPicker: !!options.accounts,
-      accounts: accountsOf(initial),
-    })
+  if (initial) dispatch({ type: "provider.selected", provider: initial })
 
   createEffect(
     on(
@@ -594,24 +633,10 @@ export function createProviderDialogController(options: {
         if (selected === untrack(provider)) return
 
         if (!selected) return dispatch({ type: "provider.cleared" })
-        dispatch({ type: "provider.selected", provider: selected, fromPicker: false, accounts: accountsOf(selected) })
+        dispatch({ type: "provider.selected", provider: selected })
       },
       { defer: true },
     ),
-  )
-
-  createEffect(() => {
-    const id = provider()
-
-    if (!id) return
-    const accounts = accountsOf(id)
-    untrack(() => dispatch({ type: "accounts.synced", accounts }))
-  })
-
-  createEffect(
-    on([claudePhase, () => !!claudeProblem(), hasModels], ([phase, hasProblem, hasModels]) => {
-      if (phase) dispatch({ type: "claude.status.changed", hasProblem, hasModels })
-    }),
   )
 
   onCleanup(() => dispatch({ type: "disposed" }))
@@ -622,48 +647,8 @@ export function createProviderDialogController(options: {
     providerName,
     connectionModels,
     connectionGroups,
-    claudeProblem,
-    // Sorted by name so rows stay put when the server moves the active account first.
-    accounts: () => {
-      const id = provider()
-
-      return id ? serverAccounts(id).toSorted((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)) : []
-    },
-    select: (id: string) =>
-      dispatch({ type: "provider.selected", provider: id, fromPicker: true, accounts: accountsOf(id) }),
+    select: (id: string) => dispatch({ type: "provider.selected", provider: id }),
     input: (event: ProviderConnectEvent) => dispatch({ type: "connect.input", event }),
-    rename: accountActions.rename,
-    navigate: (target: ProviderBackTarget) => dispatch({ type: "navigate", target }),
-    checkClaude: () => {
-      const id = provider()
-
-      if (id) dispatch({ type: "claude.check", replacing: serverAccounts(id).map((account) => account.id) })
-    },
-    // A connection that needs a fresh sign-in either has its own link or signs in again.
-    chooseAccount: (account: ProviderAccount) => {
-      if (account.status?.url) return void platform.openExternal(account.status.url)
-
-      if (account.status) return dispatch({ type: "account.add" })
-      dispatch({ type: "account.activate.requested", accountID: account.id })
-    },
-    copyLink: async () => {
-      const state = untrack(machine)
-      const authorization = untrack(view).connect?.authorization
-
-      if (!authorization) return
-
-      const copied = await Promise.resolve()
-        .then(() =>
-          platform.writeClipboardText
-            ? platform.writeClipboardText(authorization.url)
-            : navigator.clipboard.writeText(authorization.url),
-        )
-        .then(() => true)
-        .catch(() => false)
-
-      dispatch({ type: "link.copied", session: state.session, attemptID: authorization.attemptID, copied })
-    },
+    navigate: (target: "picker" | "methods") => dispatch({ type: "navigate", target }),
   }
 }
-
-export const modelKey = (model: { providerID: string; id: string }) => `${model.providerID}:${model.id}`

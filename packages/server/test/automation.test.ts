@@ -37,7 +37,6 @@ it.live(
         app: { version: "test" },
         database: { path: path.join(dir, "opencode.db") },
         config: { directory: global, project: true, claude: false },
-        models: { fetch: false },
         fs: { filewatcher: false },
       })
       const api = client(handler)
@@ -264,7 +263,6 @@ it.live("starts one child for a due automation when two servers share a database
           app: { version: "test" },
           database: { path: dbPath },
           config: { directory: dir, project: true, claude: false },
-          models: { fetch: false },
           fs: { filewatcher: false },
         })
         const seededApi = client(handler)
@@ -291,7 +289,6 @@ it.live("starts one child for a due automation when two servers share a database
         database: { path: dbPath },
         config: { directory: dir },
         fs: { filewatcher: false },
-        models: { fetch: false },
       })
     const [first] = yield* Effect.all([boot(), boot()], { concurrency: 2 })
     const base = `http://127.0.0.1:${"port" in first.address ? first.address.port : 0}`

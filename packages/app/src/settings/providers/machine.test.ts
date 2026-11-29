@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test"
-import type { ProviderAccount } from "./accounts"
 import {
   availableProviders,
   connectedProviders,
@@ -7,6 +6,7 @@ import {
   providerAccountView,
   providerRow,
   transitionSettingsProviders,
+  type ProviderAccount,
   type SettingsProvidersEffect,
   type SettingsProvidersEvent,
   type SettingsProvidersState,

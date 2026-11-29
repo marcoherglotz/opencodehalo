@@ -20,7 +20,6 @@ import { Global } from "@opencode/util/global"
 import { Npm } from "@opencode/util/npm"
 import { Bus } from "../../src/bus"
 import { Database } from "../../src/database/database"
-import { offlineModels } from "../fixture/models"
 import { tmpdir, tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
 import { makeLocationServiceMap } from "../fixture/location-service-map"
@@ -57,7 +56,6 @@ const instances = Layer.effect(
     const bindings: LayerNode.Replacements = [
       App.node.replace(App.configured({ channel: "latest" })),
       Global.node.replace(globalLayer),
-      offlineModels,
       Config.node.replace(Config.configured({ system: false })),
       ConfigPluginSource.node.replace(
         Layer.succeed(
@@ -91,7 +89,7 @@ const instances = Layer.effect(
 const it = testEffect(
   AppNodeBuilder.build(
     LayerNode.group([Database.node, Bus.node, Global.node, SdkPlugins.node, Project.node, LocationServiceMap.node]),
-    [Global.node.replace(globalLayer), offlineModels, LocationServiceMap.node.replace(instances)],
+    [Global.node.replace(globalLayer), LocationServiceMap.node.replace(instances)],
   ),
 )
 

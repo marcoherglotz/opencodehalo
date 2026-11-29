@@ -58,7 +58,6 @@ it.live("serves turn diffs by user message with range validation", () =>
         config: { directory: tmp.path, project: false },
         database: { path: ":memory:" },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       {
         overrides: [

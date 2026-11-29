@@ -46,7 +46,6 @@ import { SessionInboxTable, SessionPartTable, SessionTable } from "@opencode/cor
 import { fakeDaemon } from "./fixture/persistent-pty-daemon"
 import { recordingEnvironmentLayer } from "./fixture/environment"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { permissionLayer } from "./lib/permission"
@@ -130,7 +129,6 @@ const makeWorld = (fullCodemode = true) =>
               Watcher.node.replace(Watcher.configured({ enabled: false })),
               ...(snapshot ? [Snapshot.node.replace(snapshot)] : []),
               ...(version ? [App.node.replace(App.layer({ version }))] : []),
-              offlineModels,
               model,
             ],
           ),

@@ -14,7 +14,6 @@ import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
 import { resolveOpencodePty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
 import { NativeArch } from "../../../script/native-arch"
-import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
 
 const dir = path.resolve(import.meta.dirname, "..")
 const binary = "opencode"
@@ -36,7 +35,6 @@ const skipWebUi = process.argv.includes("--skip-web-ui")
 const skipRipgrep = process.argv.includes("--skip-ripgrep")
 const solidPlugin = createSolidTransformPlugin()
 const releaseAssets = new Map<string, Promise<Map<string, string>>>()
-const modelsSnapshot = modelsSnapshotPlugin(await bundledModelsSnapshot())
 
 const allTargets: {
   os: string
@@ -199,7 +197,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   const executablePath = await compileExecutable(item)
   console.log(`building ${name}`)
   const result = await Bun.build({
-    entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
+    entrypoints: ["./src/index.ts", "./src/photon-worker.ts"],
     tsconfig: "./tsconfig.json",
     plugins: [
       appAssetsPlugin,
@@ -211,7 +209,6 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       pluginRuntimePlugin,
       wsReexportPlugin,
       simulationGraphPlugin,
-      modelsSnapshot,
     ],
     external: ["node-gyp"],
     format: "esm",

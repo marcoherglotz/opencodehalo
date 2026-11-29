@@ -5,7 +5,6 @@ import { Bus } from "@opencode/core/bus"
 import { Database } from "@opencode/core/database/database"
 import { Watcher } from "@opencode/core/filesystem/watcher"
 import { LocationServiceMap } from "@opencode/core/location-service-map"
-import { ModelsDev } from "@opencode/core/models-dev"
 import { Session } from "@opencode/core/session"
 import { SessionExecution } from "@opencode/core/session/execution"
 import { Location } from "@opencode/schema/location"
@@ -35,7 +34,6 @@ it.live("admits synthetic messages and compaction requests without booting or re
       Database.node.replace(Database.node),
       Bus.node.replace(Bus.node),
       App.node.replace(App.node),
-      ModelsDev.node.replace(ModelsDev.configured({ fetch: false })),
       Watcher.node.replace(Watcher.configured({ enabled: false })),
       SessionExecution.node.replace(SessionExecution.noopLayer),
     ]

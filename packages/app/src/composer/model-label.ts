@@ -12,31 +12,9 @@ export function composerModelLabelKey(providerID: string, modelID: string) {
   return JSON.stringify([providerID, modelID])
 }
 
-// Native Console models need no provider. A managed provider says it routes through OpenCode only when the same
-// provider is also connected directly.
-export function composerProviderName(
-  providerID: string,
-  catalog: ReadonlyMap<string, Provider>,
-  connected?: readonly string[],
-) {
-  const provider = catalog.get(providerID)
-
-  if (!provider) return providerID
-
-  if (native(provider)) return
-
-  if (provider.integrationID !== "opencode" || !provider.canonical) return provider.name
-  const active = connected && new Set(connected)
-
-  const direct = [...catalog.values()].some(
-    (item) =>
-      !native(item) &&
-      item.integrationID !== "opencode" &&
-      (!active || active.has(item.id)) &&
-      (item.integrationID ?? item.id) === provider.canonical,
-  )
-
-  return direct ? `OpenCode / ${provider.name}` : provider.name
+// The provider's display name; unknown IDs fall back to the raw ID.
+export function composerProviderName(providerID: string, catalog: ReadonlyMap<string, Provider>) {
+  return catalog.get(providerID)?.name ?? providerID
 }
 
 export function composerModelLabels(
@@ -51,7 +29,7 @@ export function composerModelLabels(
     model.speed && provider.models[model.speed.base]
 
   const rows = providers.flatMap((provider) => {
-    const name = composerProviderName(provider.id, catalog, connected)
+    const name = composerProviderName(provider.id, catalog)
 
     return Object.values(provider.models)
       .filter((model) => !standard(provider, model))
@@ -106,8 +84,4 @@ function sharedPrefix(ids: string[]) {
   const common = differs === -1 ? first.length : differs
 
   return Array.from({ length: common + 1 }, (_, index) => common - index).find(boundary) ?? 0
-}
-
-function native(provider: Provider) {
-  return provider.id === "opencode" && (!provider.integrationID || provider.integrationID === "opencode")
 }

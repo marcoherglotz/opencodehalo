@@ -11,7 +11,6 @@ it.live("lists no forms for a Session whose Location is not live, and pending fo
       app: { version: "test" },
       database: { path: ":memory:" },
       fs: { filewatcher: false },
-      models: { fetch: false },
     })
     const request = (path: string, body?: unknown) =>
       Effect.promise(async () => {

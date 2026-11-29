@@ -20,7 +20,6 @@ it.live(
         database: { path: ":memory:" },
         config: { directory: path.join(tmp.path, "config") },
         fs: { filewatcher: false },
-        models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
       const url = new URL("/api/vcs/init", "http://opencode.local")
@@ -89,7 +88,6 @@ it.live(
         database: { path: ":memory:" },
         config: { directory: path.join(tmp.path, "config") },
         fs: { filewatcher: false },
-        models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
       const url = new URL("/api/vcs/init", "http://opencode.local")
@@ -119,7 +117,6 @@ it.live("returns 501 when a registered VCS provider has no initializer", () =>
         database: { path: ":memory:" },
         config: { directory: tmp.path },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       [
         SdkPlugins.node.replace(
@@ -177,7 +174,6 @@ describeHg("Mercurial initialization", () => {
         database: { path: ":memory:" },
         config: { directory: path.join(tmp.path, "config") },
         fs: { filewatcher: false },
-        models: { fetch: false },
       })
       yield* server.pluginsLoaded(tmp.path)
       const url = new URL("/api/vcs/init", "http://opencode.local")
@@ -281,7 +277,6 @@ it.live("maps a failing base provider to HTTP 503 instead of null metadata", () 
         database: { path: ":memory:" },
         config: { directory: tmp.path },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       {
         overrides: [

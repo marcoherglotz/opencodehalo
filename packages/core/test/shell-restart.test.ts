@@ -29,7 +29,6 @@ import { Global } from "@opencode/util/global"
 import { fakeDaemon } from "./fixture/persistent-pty-daemon"
 import { recordingEnvironmentLayer } from "./fixture/environment"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { permissionLayer } from "./lib/permission"
@@ -98,7 +97,6 @@ const world = Effect.gen(function* () {
           Environment.node.replace(recordingEnvironmentLayer(spawns)),
           Permission.node.replace(permissionLayer({ assert: () => Effect.void })),
           Watcher.node.replace(Watcher.configured({ enabled: false })),
-          offlineModels,
           model,
         ],
       ),

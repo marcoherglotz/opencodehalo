@@ -11,7 +11,6 @@ const makeRequest = Effect.fn(function* () {
     app: { version: "test" },
     database: { path: ":memory:" },
     fs: { filewatcher: false },
-    models: { fetch: false },
   })
   return (path: string, method: string, body?: unknown) =>
     Effect.promise(async () => {

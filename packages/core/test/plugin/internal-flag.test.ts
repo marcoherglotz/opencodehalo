@@ -31,7 +31,6 @@ import { Npm } from "@opencode/util/npm"
 import { Bus } from "../../src/bus"
 import { Database } from "../../src/database/database"
 import { tempGlobalLayer } from "../fixture/global"
-import { offlineModels } from "../fixture/models"
 import { tmpdirScoped } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
 import { toolDefinitions } from "../lib/tool"
@@ -50,7 +49,6 @@ const instances = Layer.effect(
     const bindings: LayerNode.Replacements = [
       App.node.replace(App.configured({ channel: "dev" })),
       Global.node.replace(tempGlobalLayer),
-      offlineModels,
       ConfigPluginSource.node.replace(
         Layer.succeed(
           ConfigPluginSource.Service,
@@ -83,7 +81,6 @@ const instances = Layer.effect(
 const it = testEffect(
   AppNodeBuilder.build(LayerNode.group([Database.node, Bus.node, SdkPlugins.node, LocationServiceMap.node]), [
     Global.node.replace(tempGlobalLayer),
-    offlineModels,
     LocationServiceMap.node.replace(instances),
   ]),
 )

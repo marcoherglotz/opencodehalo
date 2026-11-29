@@ -42,7 +42,6 @@ import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { Context, Deferred, Effect, Fiber, Layer, Ref, Result, Schema, Stream } from "effect"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { noToolCalls, registerToolPlugin } from "./lib/tool"
@@ -144,7 +143,6 @@ const harness = Effect.fnUntraced(function* () {
     AppNodeBuilder.build(nodes, [
       Database.node.replace(Database.configured({ path: ":memory:" })),
       Global.node.replace(Layer.succeedContext(global)),
-      offlineModels,
       PluginSupervisor.node.replace(pluginSupervisor(captured)),
       LayerNodePlatform.aiClient.replace(Layer.succeedContext(llmContext as Context.Context<AI.Service>)),
       SessionRunnerModel.node.replace(modelLayer),

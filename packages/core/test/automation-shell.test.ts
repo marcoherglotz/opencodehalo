@@ -22,14 +22,12 @@ import { eq } from "drizzle-orm"
 import { Clock, Effect, Fiber, Layer, Schedule } from "effect"
 import { rm } from "node:fs/promises"
 import path from "node:path"
-import { offlineModels } from "./fixture/models"
 import { disabledPersistentPtyLayer } from "./fixture/persistent-pty"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(
   AppNodeBuilder.build(LayerNode.group([Automation.node, Bus.node, Database.node, Instance.node, Session.node]), [
-    offlineModels,
     PersistentPty.node.replace(disabledPersistentPtyLayer),
     SessionExecution.node.replace(
       Layer.mock(SessionExecution.Service, { wake: () => Effect.die("Shell actions must not wake a session") }),

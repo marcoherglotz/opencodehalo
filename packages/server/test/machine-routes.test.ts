@@ -37,7 +37,6 @@ const start = Effect.fnUntraced(function* (machines: boolean) {
     password: "secret",
     app: { version: "test-version" },
     database: { path: ":memory:" },
-    models: { fetch: false },
     config: { directory, project: false, content: JSON.stringify({ experimental: { machines } }) },
     fs: { filewatcher: false },
     hostname: "127.0.0.1",

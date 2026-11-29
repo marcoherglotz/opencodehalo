@@ -9,11 +9,11 @@ test("lists models of a provider declared only in config", async () => {
     models: [
       {
         ...model("free"),
-        providerID: "opencode",
+        providerID: "halogen",
         name: "Free Model",
         cost: [freeCost],
       },
-      { ...model("local"), providerID: "ollama", name: "Local Model" },
+      { ...model("local"), providerID: "llama-cpp", name: "Local Model" },
     ],
     fetch: (url) => {
       if (url.pathname === "/api/integration")
@@ -21,8 +21,8 @@ test("lists models of a provider declared only in config", async () => {
           location: { directory },
           data: [
             {
-              id: "ollama",
-              name: "Ollama",
+              id: "llama-cpp",
+              name: "llama.cpp",
               methods: [{ type: "key" }],
               connections: [],
             },
@@ -33,14 +33,14 @@ test("lists models of a provider declared only in config", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
+              id: "halogen",
+              name: "Halogen",
               activation: "auto",
-              package: "opencode",
+              package: "halogen",
             },
             {
-              id: "ollama",
-              name: "Ollama",
+              id: "llama-cpp",
+              name: "llama.cpp",
               activation: "enabled",
               package: "openai-compatible",
             },
@@ -55,13 +55,13 @@ test("lists models of a provider declared only in config", async () => {
   expect(frame).toContain("Local Model")
 })
 
-test("opens the free models list without a connection or a configured provider", async () => {
+test("lists models without a connection or a configured provider", async () => {
   await using setup = await renderLocal({
     config: { experimental: { "new-designs": true } },
     models: [
       {
         ...model("free"),
-        providerID: "opencode",
+        providerID: "halogen",
         name: "Free Model",
         cost: [freeCost],
       },
@@ -72,10 +72,10 @@ test("opens the free models list without a connection or a configured provider",
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
+              id: "halogen",
+              name: "Halogen",
               activation: "auto",
-              package: "opencode",
+              package: "halogen",
             },
           ],
         })
@@ -83,7 +83,7 @@ test("opens the free models list without a connection or a configured provider",
   })
   setup.dialog.replace(() => <DialogModel />)
   await setup.renderOnce()
-  expect(setup.captureCharFrame()).toContain("Free models")
+  expect(setup.captureCharFrame()).toContain("Free Model")
 })
 
 test("checks the connection in the session location instead of the launch directory", async () => {
@@ -97,7 +97,7 @@ test("checks the connection in the session location instead of the launch direct
         return json({
           location,
           data: [
-            { ...model("free"), providerID: "opencode", name: "Free Model", cost: [freeCost] },
+            { ...model("free"), providerID: "halogen", name: "Free Model", cost: [freeCost] },
             ...(inSession ? [{ ...model("paid"), providerID: "deepseek", name: "Paid Model" }] : []),
           ],
         })
@@ -119,7 +119,7 @@ test("checks the connection in the session location instead of the launch direct
         return json({
           location,
           data: [
-            { id: "opencode", name: "OpenCode", activation: "auto", package: "opencode" },
+            { id: "halogen", name: "Halogen", activation: "auto", package: "halogen" },
             ...(inSession
               ? [
                   {
@@ -148,9 +148,8 @@ test("lists every provider of the integration just connected", async () => {
   await using setup = await renderLocal({
     config: { experimental: { "new-designs": true } },
     models: [
-      { ...model("zen"), providerID: "opencode", name: "Zen Model" },
-      { ...model("go"), providerID: "opencode-go", name: "Go Model" },
-      { ...model("local"), providerID: "ollama", name: "Local Model" },
+      { ...model("zen"), providerID: "halogen", name: "Zen Model" },
+      { ...model("local"), providerID: "llama-cpp", name: "Local Model" },
     ],
     fetch: (url) => {
       if (url.pathname === "/api/integration")
@@ -158,9 +157,9 @@ test("lists every provider of the integration just connected", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
-              methods: [{ type: "oauth", label: "OpenCode account" }],
+              id: "halogen",
+              name: "Halogen",
+              methods: [{ type: "oauth", label: "Halogen account" }],
               connections: [{ type: "credential", id: "cred_1", label: "Personal", active: true }],
             },
           ],
@@ -170,29 +169,21 @@ test("lists every provider of the integration just connected", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "Personal / OpenCode",
-              integrationID: "opencode",
+              id: "halogen",
+              name: "Personal / Halogen",
+              integrationID: "halogen",
               activation: "enabled",
-              package: "opencode",
+              package: "halogen",
             },
-            {
-              id: "opencode-go",
-              name: "OpenCode Go",
-              integrationID: "opencode",
-              activation: "enabled",
-              package: "opencode",
-            },
-            { id: "ollama", name: "Ollama", activation: "enabled", package: "openai-compatible" },
+            { id: "llama-cpp", name: "llama.cpp", activation: "enabled", package: "openai-compatible" },
           ],
         })
     },
   })
-  setup.dialog.replace(() => <DialogModel integrationID="opencode" />)
+  setup.dialog.replace(() => <DialogModel integrationID="halogen" />)
   await setup.renderOnce()
   const frame = setup.captureCharFrame()
   expect(frame).toContain("Zen Model")
-  expect(frame).toContain("Go Model")
   expect(frame).not.toContain("Local Model")
 })
 

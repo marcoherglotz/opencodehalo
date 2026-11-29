@@ -27,7 +27,6 @@ it.live("lists configured models filtered by type", () =>
       database: { path: ":memory:" },
       config: { directory: tmp.path },
       fs: { filewatcher: false },
-      models: { fetch: false },
     })
     yield* server.pluginsLoaded(tmp.path)
     const url = new URL("/api/model", "http://opencode.local")

@@ -8,7 +8,7 @@ import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import type { ModelSelection } from "@/providers/models/selection"
-import { limitResetAt } from "../usage-exceeded-dialogs"
+import { limitResetAt } from "./limit-reset"
 
 const GO_URL = "https://opencode.ai/go"
 

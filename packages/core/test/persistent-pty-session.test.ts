@@ -22,7 +22,6 @@ import { Pty } from "@opencode/schema/pty"
 import { fakeDaemon } from "./fixture/persistent-pty-daemon"
 import { it } from "./lib/effect"
 import { globalProjectNode } from "./lib/project"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 
 const transport = Layer.succeed(
@@ -274,7 +273,6 @@ const layer = (daemon: { readonly options: PersistentPty.Options }) =>
       SessionExecution.node.replace(SessionExecution.noopLayer),
       SessionModelTransport.node.replace(transport),
       PersistentPty.node.replace(PersistentPty.configured(daemon.options)),
-      offlineModels,
     ],
   )
 

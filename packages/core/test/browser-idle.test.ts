@@ -18,7 +18,6 @@ import { Session } from "@opencode/core/session"
 import { SessionExecution } from "@opencode/core/session/execution"
 import { SessionStore } from "@opencode/core/session/store"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -43,7 +42,6 @@ const it = testEffect(
     LayerNode.group([Database.node, Bus.node, Session.node, LocationServiceMap.node, LocationActivity.node]),
     [
       Global.node.replace(tempGlobalLayer),
-      offlineModels,
       LocationActivity.node.replace(
         makeGlobalNode({
           service: LocationActivity.Service,

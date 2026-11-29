@@ -17,7 +17,6 @@ const boot = Effect.gen(function* () {
     {
       app: { version: "test" },
       database: { path: path.join(dir.path, "opencode.db") },
-      models: { fetch: false },
       fs: { filewatcher: false },
     },
     [Global.node.replace(tempGlobalLayer)],

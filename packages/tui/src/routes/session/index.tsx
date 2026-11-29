@@ -69,7 +69,6 @@ import { statusLabel } from "../../component/dialog-workspace-file-changes"
 import { DialogMessage } from "./dialog-message"
 import { DialogFork } from "./dialog-fork"
 import { DialogTimeline } from "./dialog-timeline"
-import { DialogGoUpsell } from "../../component/dialog-go-upsell"
 import { UsageLimitNotice, useLimitNotice, useUsageAlerts } from "../../component/usage"
 import { useStorage } from "../../context/storage"
 import { Composer } from "./composer"
@@ -782,7 +781,6 @@ export function Session(props: {
       updateGoUpsellMemory((draft) => {
         draft.lastSeenAt = now
       })
-      let claimed = false
       void updateGoUpsell((draft) => {
         if (draft.dontShow) {
           updateGoUpsellMemory((mem) => {
@@ -804,31 +802,7 @@ export function Session(props: {
           return
         }
         draft.lastSeenAt = now
-        claimed = true
       })
-        .catch(() => {
-          claimed = true
-        })
-        .then(() => {
-          if (!claimed || !canOpen()) return
-          dialog.replace(() => (
-            <DialogGoUpsell
-              reset={freeLimitReset(event.data.error.retryAfterMs, event.created)}
-              canContinue={hasRecalledPrompt}
-              onDontShowAgain={() => {
-                updateGoUpsellMemory((draft) => {
-                  draft.dontShow = true
-                })
-                void updateGoUpsell((draft) => {
-                  draft.dontShow = true
-                }).catch(() => undefined)
-              }}
-              onSubscribe={() => {
-                prompt()?.submit()
-              }}
-            />
-          ))
-        })
     }),
   )
   const runPendingAction = createSingleFlight<string>()

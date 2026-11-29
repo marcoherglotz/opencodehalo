@@ -28,7 +28,6 @@ it.live("sends Code Mode opencode:// requests to the server's own router with th
         app: { version: "test-version" },
         database: { path: ":memory:" },
         config: { project: false, directory: root.path },
-        models: { fetch: false },
         fs: { filewatcher: false },
         password: "secret",
       }).pipe(Layer.provide(HttpServer.layerServices)),

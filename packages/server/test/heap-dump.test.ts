@@ -17,7 +17,6 @@ const server = Effect.fnUntraced(function* (root: string) {
       password: "secret",
       database: { path: ":memory:" },
       config: { project: false, directory: path.join(root, "config") },
-      models: { fetch: false },
       fs: { filewatcher: false },
     },
     { overrides: [Global.node.replace(Global.layerWith({ config: path.join(root, "config"), log }))] },

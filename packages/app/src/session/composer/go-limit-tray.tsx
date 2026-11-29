@@ -9,7 +9,7 @@ import { usePlatform } from "@/runtime/platform/platform"
 import { useWorkspaceLocation } from "@/workspaces/location"
 import { isFreeModel } from "@/providers/models/models"
 import type { ModelSelection } from "@/providers/models/selection"
-import { formatLimitReset } from "../usage-exceeded-dialogs"
+import { formatLimitReset } from "./limit-reset"
 import { Grow } from "./spring-height"
 
 // OpenCode Console names the workspace and the limit (5 hour, weekly or monthly) in its Go usage limit refusal.

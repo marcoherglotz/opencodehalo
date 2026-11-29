@@ -29,7 +29,6 @@ import { Location } from "@opencode/core/location"
 import { Machines } from "@opencode/core/machine/machines"
 import { Mcp } from "@opencode/core/mcp/index"
 import { Model } from "@opencode/core/model"
-import { ModelsDev } from "@opencode/core/models-dev"
 import { Npm } from "@opencode/util/npm"
 import { Plugin } from "@opencode/core/plugin"
 import { PluginHooks } from "@opencode/core/plugin/hooks"
@@ -58,7 +57,6 @@ import { WorktreeStrategies } from "@opencode/core/worktree/strategies"
 import { Effect, Layer } from "effect"
 import { tempLocationLayer } from "../fixture/location"
 import { emptyMcpLayer } from "../fixture/mcp"
-import { offlineModels } from "../fixture/models"
 
 const npmLayer = Layer.succeed(
   Npm.Service,
@@ -138,7 +136,6 @@ export const makePluginTestLayer = (
       BlobStore.node,
       Provider.node,
       Model.node,
-      ModelsDev.node,
       Command.node,
       InstructionDiscovery.node,
       Identity.node,
@@ -176,7 +173,6 @@ export const makePluginTestLayer = (
       Mcp.node.replace(emptyMcpLayer),
       Generate.node.replace(generate),
       Permission.node.replace(permission),
-      offlineModels,
       ...replacements,
     ],
   ).pipe(Layer.provideMerge(configLayer))

@@ -225,6 +225,7 @@ export type ModelType =
   | "realtime"
   | "embedding"
   | "transcription"
+  | "speech"
   | (string & {})
 
 export type ModelReasoningField = "reasoning" | "reasoning_content" | "reasoning_text" | (string & {})
@@ -2034,15 +2035,6 @@ export type LocationShutdown = {
   data: {}
 }
 
-export type ModelsDevRefreshed = {
-  id: EventID
-  created: number
-  metadata?: { [x: string]: any }
-  type: "models-dev.refreshed"
-  location?: LocationRef
-  data: {}
-}
-
 export type CredentialUpdated = {
   id: EventID
   created: number
@@ -3422,7 +3414,6 @@ export type SessionEventDurable =
 
 export type V2Event =
   | LocationShutdown
-  | ModelsDevRefreshed
   | CredentialUpdated
   | CredentialSwitched
   | IntegrationUpdated
@@ -4556,7 +4547,7 @@ export type ModelListInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
   readonly types?:
     | ReadonlyArray<
-        "chat" | "decision" | "image" | "video" | "realtime" | "embedding" | "transcription" | (string & {})
+        "chat" | "decision" | "image" | "video" | "realtime" | "embedding" | "transcription" | "speech" | (string & {})
       >
     | undefined
 }
@@ -5029,7 +5020,6 @@ export type EventSubscribeInput = {
   readonly types?:
     | ReadonlyArray<
         | "location.shutdown"
-        | "models-dev.refreshed"
         | "credential.updated"
         | "credential.switched"
         | "integration.updated"

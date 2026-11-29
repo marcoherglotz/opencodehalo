@@ -31,7 +31,6 @@ import { TestClock } from "effect/testing"
 import { eq } from "drizzle-orm"
 import { eventProducer } from "./fixture/event-server"
 import { hostEnvironmentLayer } from "./fixture/environment"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { advance } from "./lib/clock"
@@ -51,7 +50,6 @@ const it = testEffect(
     ]),
     [
       Bus.node.replace(Bus.configured({ persist: true })),
-      offlineModels,
       PluginSupervisor.node.replace(Layer.empty),
       Mcp.node.replace(
         Layer.mock(Mcp.Service, {

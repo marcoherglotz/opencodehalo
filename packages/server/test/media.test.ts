@@ -69,7 +69,6 @@ const serve = (database: string, mediaBlob: boolean) =>
       project: false,
       content: JSON.stringify(mediaBlob ? { experimental: { media_blob: true } } : {}),
     },
-    models: { fetch: false },
     fs: { filewatcher: false },
   })
 
@@ -297,7 +296,6 @@ it.live("follows experimental.media_blob from the session's project config and s
         app: { version: "test" },
         database: { path: database },
         config: { directory: global, project: true, claude: false },
-        models: { fetch: false },
         fs: { filewatcher: false },
       })
       const plain = client(handler)

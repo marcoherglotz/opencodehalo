@@ -16,7 +16,6 @@ import { SessionExecution } from "@opencode/core/session/execution"
 import { SessionStore } from "@opencode/core/session/store"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { location } from "./fixture/location"
-import { offlineModels } from "./fixture/models"
 import { testEffect } from "./lib/effect"
 import { globalProjectNode } from "./lib/project"
 
@@ -45,7 +44,6 @@ const it = testEffect(
         Config.node.replace(configTest),
         Project.node.replace(globalProjectNode),
         SessionExecution.node.replace(SessionExecution.noopLayer),
-        offlineModels,
       ],
     ),
     configTest,

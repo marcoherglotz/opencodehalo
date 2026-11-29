@@ -53,7 +53,6 @@ const runChannel = (channel: "dev" | "latest") =>
           app: { channel, version: "test" },
           database: { path: ":memory:" },
           config: { project: false, claude: false },
-          models: { fetch: false, snapshot: false },
           fs: { filewatcher: false, fff: false },
         },
         [

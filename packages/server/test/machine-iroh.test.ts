@@ -134,7 +134,6 @@ const home = Effect.fnUntraced(function* (
     password: "secret",
     app: { version: "test-version" },
     database: { path: ":memory:" },
-    models: { fetch: false },
     config: { directory, project: false, content: JSON.stringify({ experimental }) },
     fs: { filewatcher: false },
   }

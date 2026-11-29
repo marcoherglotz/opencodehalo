@@ -14,7 +14,7 @@ const integration = (value: Partial<IntegrationInfo> & Pick<IntegrationInfo, "id
 })
 
 describe("integrationOptions", () => {
-  test("keeps popular integrations first and sorts the rest alphabetically", () => {
+  test("sorts integrations alphabetically", () => {
     expect(
       integrationOptions([
         integration({ id: "mistral", name: "Mistral" }),
@@ -31,28 +31,15 @@ describe("integrationOptions", () => {
         }),
       ]).map((item) => item.id),
     ).toEqual([
-      "opencode",
-      "opencode-go",
-      "openai",
       "anthropic",
       "claude-agent",
       "github-copilot",
       "mistral",
+      "openai",
+      "opencode-go",
+      "opencode",
       "custom-z",
     ])
-  })
-
-  test("hides OpenCode Go until a Go key is saved", () => {
-    expect(
-      integrationOptions([
-        integration({ id: "opencode", name: "OpenCode Zen" }),
-        integration({
-          id: "opencode-go",
-          name: "OpenCode Go",
-          connections: [{ type: "env", name: "OPENCODE_API_KEY" }],
-        }),
-      ]).map((item) => item.id),
-    ).toEqual(["opencode"])
   })
 })
 

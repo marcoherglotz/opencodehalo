@@ -22,7 +22,6 @@ const request = (input: { channel: "dev" | "latest"; overrides?: string; project
       database: { path: ":memory:" },
       config: { directory: global, claude: false },
       fs: { filewatcher: false },
-      models: { fetch: false },
     }).pipe(Effect.provideService(Flag.Overrides, input.overrides))
     const url = new URL("/api/experimental/flag", "http://opencode.local")
     url.searchParams.set("location[directory]", project)

@@ -1,4 +1,6 @@
-import type { ProviderAccount } from "./accounts"
+import type { ConnectionInfo } from "@opencode/client/promise"
+
+export type ProviderAccount = Extract<ConnectionInfo, { type: "credential" }>
 
 export type DisconnectFailure =
   | { readonly kind: "no-credentials" }

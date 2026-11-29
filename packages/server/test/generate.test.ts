@@ -55,7 +55,6 @@ it.live("uses base configuration without depending on process.cwd()", () =>
         database: { path: ":memory:" },
         config: { directory: global },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       { overrides: [Generate.node.replace(generate)] },
     )
@@ -85,7 +84,6 @@ it.live("rejects unknown image and decision models and duplicate question names"
       database: { path: ":memory:" },
       config: { directory: tmp.path },
       fs: { filewatcher: false },
-      models: { fetch: false },
     })
     const model = { providerID: "nowhere", id: "nothing" }
     const question = { type: "predicate", name: "refund", instructions: "Is this a refund request?" }

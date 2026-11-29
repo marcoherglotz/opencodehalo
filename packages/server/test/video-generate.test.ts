@@ -41,7 +41,6 @@ const serve = (dir: string) =>
         directory: dir,
         project: false,
       },
-      models: { fetch: false },
       fs: { filewatcher: false },
     },
     // Blobs go under the test's own data directory.

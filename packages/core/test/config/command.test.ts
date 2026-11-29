@@ -33,7 +33,6 @@ import { emptyConfigLayer, emptyMcpLayer, testLocationLayer } from "../fixture/m
 import { location } from "../fixture/location"
 import { tmpdir, tmpdirScoped } from "../fixture/tmpdir"
 import { tempGlobalLayer } from "../fixture/global"
-import { offlineModels } from "../fixture/models"
 import { testEffect } from "../lib/effect"
 import { host } from "../plugin/host"
 
@@ -67,7 +66,6 @@ const it = testEffect(
       ShellSelect.node.replace(shellLayer),
       Global.node.replace(tempGlobalLayer),
       SessionExecution.node.replace(SessionExecution.noopLayer),
-      offlineModels,
     ],
   ),
 )

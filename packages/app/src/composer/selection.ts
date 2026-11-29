@@ -86,7 +86,7 @@ export function createComposerControls(input: { model?: ModelSelection; sessionI
     const variants = Object.keys(match.model.variants ?? {})
 
     return {
-      provider: composerProviderName(expected.model.providerID, match.all, match.connected),
+      provider: composerProviderName(expected.model.providerID, match.all),
       model: match.model.name.replace("(latest)", "").trim(),
       label: composerModelLabels(match.all, match.connected).get(
         composerModelLabelKey(expected.model.providerID, expected.model.modelID),
@@ -126,7 +126,6 @@ export function createComposerControls(input: { model?: ModelSelection; sessionI
           composerProviderName(
             key.providerID,
             providers.all(),
-            providers.connected().map((provider) => provider.id),
           ),
         label: key && modelLabels().get(composerModelLabelKey(key.providerID, key.modelID)),
         paid: providers.paid().length > 0,

@@ -75,7 +75,6 @@ const bootServer = (enabled = true) =>
       password: "secret",
       app: { version: "test-version" },
       database: { path: ":memory:" },
-      models: { fetch: false },
       fs: { filewatcher: false },
       config: {
         directory,

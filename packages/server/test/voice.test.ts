@@ -82,7 +82,6 @@ it.live("routes experimental voice models and session endpoints", () =>
         database: { path: ":memory:" },
         config: { directory: global },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       { overrides: [Voice.node.replace(voice)] },
     )

@@ -21,7 +21,6 @@ import { SessionExecution } from "@opencode/core/session/execution"
 import { SessionStore } from "@opencode/core/session/store"
 import { AbsolutePath } from "@opencode/core/schema"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { it } from "./lib/effect"
 
@@ -31,7 +30,6 @@ function host() {
   const replacements = [
     Global.node.replace(tempGlobalLayer),
     Watcher.node.replace(Watcher.configured({ enabled: false })),
-    offlineModels,
     LocationLifecycle.node.replace(
       LocationLifecycle.node.mapLayer((layer) =>
         layer.pipe(
@@ -209,7 +207,6 @@ describe("location services", () => {
       const replacements = [
         Global.node.replace(tempGlobalLayer),
         Watcher.node.replace(Watcher.configured({ enabled: false })),
-        offlineModels,
         LocationActivity.node.replace(
           makeGlobalNode({
             service: LocationActivity.Service,
@@ -269,7 +266,6 @@ describe("location services", () => {
       const replacements = [
         Global.node.replace(tempGlobalLayer),
         Watcher.node.replace(Watcher.configured({ enabled: false })),
-        offlineModels,
         LocationActivity.node.replace(
           makeGlobalNode({
             service: LocationActivity.Service,
@@ -324,7 +320,6 @@ describe("location services", () => {
         AppNodeBuilder.build(LocationServiceMap.node, [
           Global.node.replace(tempGlobalLayer),
           Watcher.node.replace(Watcher.configured({ enabled: false })),
-          offlineModels,
           LocationLifecycle.node.replace(
             LocationLifecycle.node.mapLayer((layer) =>
               layer.pipe(

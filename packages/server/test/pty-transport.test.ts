@@ -24,7 +24,6 @@ live(
         password: "secret",
         app: { version: "test-version" },
         database: { path: ":memory:" },
-        models: { fetch: false },
         config: { directory, project: false, content: "{}" },
         fs: { filewatcher: false },
       })
@@ -142,7 +141,6 @@ live(
         password: "secret",
         app: { version: "test-version" },
         database: { path: ":memory:" },
-        models: { fetch: false },
         config: { directory, project: false, content: "{}" },
         fs: { filewatcher: false },
       })

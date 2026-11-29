@@ -94,7 +94,6 @@ export default {
       app: { version: "test" },
       database: { path: path.join(dir, "opencode.db") },
       config: { directory: global, project: true, claude: false },
-      models: { fetch: false },
       fs: { filewatcher: false },
     })
     const handler = server.handler

@@ -13,7 +13,6 @@ import { Location } from "@opencode/core/location"
 import { LocationServiceMap } from "@opencode/core/location-service-map"
 import { AbsolutePath } from "@opencode/core/schema"
 import { tempGlobalLayer } from "./fixture/global"
-import { offlineModels } from "./fixture/models"
 import { tmpdirScoped } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -41,7 +40,6 @@ function codeModeApi(build: (locations: LocationServiceMap.Interface) => Effect.
     replacements: [
       Global.node.replace(tempGlobalLayer),
       Watcher.node.replace(Watcher.configured({ enabled: false })),
-      offlineModels,
       replacement,
     ],
   }

@@ -32,7 +32,6 @@ import { usePlatform } from "@/runtime/platform/platform"
 import { SettingsList } from "@/settings/list"
 import { createExtensionLoad, ExtensionLoadFailed } from "@/settings/extension-load"
 import type { SettingsView } from "@/settings/surface"
-import { ConsoleName, ConsoleReplaced, createConsoleSources } from "./console-link"
 import {
   createPluginUpdateState,
   pluginUpdateChecking,
@@ -85,8 +84,6 @@ export const SettingsExtensions: Component<{
 
   const toggle = (item: McpServer, enabled: boolean) =>
     mcp.dispatch({ type: "toggle.requested", name: item.name, enabled, status: item.status.status })
-
-  const sources = createConsoleSources(() => props.directory)
 
   const plugins = createExtensionLoad({
     key: () => serverSdk.scope,
@@ -231,23 +228,11 @@ export const SettingsExtensions: Component<{
 
                     const busy = () => row().busy
 
-                    const managed = () => sources.managed(item.name)
-
-                    const links = () => sources.links(item.name)
-
-                    const status = () =>
-                      managed()?.needsConnection && item.status.status === "connected"
-                        ? "needs_auth"
-                        : item.status.status
+                    const status = () => item.status.status
 
                     // The dot shows the status, as in the MCPs dialog; the words stay for assistive technology.
-                    const label = () => {
-                      if (managed()) return language.t("settings.extensions.console.temporary")
-
-                      return item.status.status === "pending" ? undefined : language.t(statusLabels[item.status.status])
-                    }
-
-                    const connect = () => sources.connect(item.name)
+                    const label = () =>
+                      item.status.status === "pending" ? undefined : language.t(statusLabels[item.status.status])
 
                     return (
                       <div class="settings-extension-row settings-mcp-row" data-status={status()}>
@@ -255,15 +240,7 @@ export const SettingsExtensions: Component<{
                           <span class="settings-mcp-status">
                             <span class="mcp-status-dot" data-status={status()} aria-hidden="true" />
                           </span>
-                          <Show
-                            when={managed() && links()}
-                            fallback={<TruncatedText text={item.name} class="settings-extension-name" />}
-                          >
-                            {(current) => <ConsoleName name={item.name} href={current().manage} />}
-                          </Show>
-                          <Show when={sources.mcp(item.name)?.overridden && links()}>
-                            {(current) => <ConsoleReplaced name={item.name} href={current().manage} />}
-                          </Show>
+                          <TruncatedText text={item.name} class="settings-extension-name" />
                         </div>
                         <div class="settings-extension-trailing">
                           <Show when={item.status.status === "failed"}>
@@ -279,45 +256,29 @@ export const SettingsExtensions: Component<{
                             </Button>
                           </Show>
                           <Show
-                            when={connect()}
+                            when={item.status.status === "needs_auth" && item.integrationID}
                             fallback={
-                              <Show
-                                when={item.status.status === "needs_auth" && item.integrationID}
-                                fallback={
-                                  <Switch
-                                    checked={item.status.status !== "disabled"}
-                                    disabled={row().pending}
-                                    description={label()}
-                                    class="[&_[data-slot=switch-description]]:sr-only"
-                                    onChange={(enabled) => toggle(item, enabled)}
-                                  >
-                                    <span class="sr-only">{item.name}</span>
-                                  </Switch>
-                                }
+                              <Switch
+                                checked={item.status.status !== "disabled"}
+                                disabled={row().pending}
+                                description={label()}
+                                class="[&_[data-slot=switch-description]]:sr-only"
+                                onChange={(enabled) => toggle(item, enabled)}
                               >
-                                <Button
-                                  size="small"
-                                  variant="ghost-muted"
-                                  disabled={busy()}
-                                  aria-busy={busy()}
-                                  aria-label={language.t("dialog.mcp.signIn.open", { name: item.name })}
-                                  onClick={() => toggle(item, true)}
-                                >
-                                  {language.t(busy() ? "dialog.mcp.signingIn" : "dialog.mcp.signIn")}
-                                </Button>
-                              </Show>
+                                <span class="sr-only">{item.name}</span>
+                              </Switch>
                             }
                           >
-                            {(href) => (
-                              <Button
-                                size="small"
-                                variant="ghost-muted"
-                                aria-label={language.t("settings.extensions.console.connect", { name: item.name })}
-                                onClick={() => platform.openExternal(href())}
-                              >
-                                {language.t("common.connect")}
-                              </Button>
-                            )}
+                            <Button
+                              size="small"
+                              variant="ghost-muted"
+                              disabled={busy()}
+                              aria-busy={busy()}
+                              aria-label={language.t("dialog.mcp.signIn.open", { name: item.name })}
+                              onClick={() => toggle(item, true)}
+                            >
+                              {language.t(busy() ? "dialog.mcp.signingIn" : "dialog.mcp.signIn")}
+                            </Button>
                           </Show>
                         </div>
                       </div>
@@ -325,13 +286,6 @@ export const SettingsExtensions: Component<{
                   }}
                 </For>
               </SettingsList>
-              <Show when={sources.view().status === "error"}>
-                <ExtensionLoadFailed
-                  message={language.t("settings.extensions.sources.loadFailed")}
-                  retry={language.t("common.retry")}
-                  onRetry={sources.retry}
-                />
-              </Show>
             </div>
           </Tabs.Content>
 
@@ -390,32 +344,16 @@ export const SettingsExtensions: Component<{
               </div>
               <SettingsList variant="catalog">
                 <For each={skills()}>
-                  {(skill) => {
-                    const link = () => sources.skill(skill)
-
-                    return (
-                      <div class="settings-extension-row">
-                        <div class="settings-extension-lead">
-                          <Icon name="post-skill" class="text-v2-icon-icon-muted shrink-0" />
-                          <Show
-                            when={link()}
-                            fallback={<span class="settings-extension-name truncate">{skill.name}</span>}
-                          >
-                            {(href) => <ConsoleName name={skill.name} href={href()} />}
-                          </Show>
-                        </div>
+                  {(skill) => (
+                    <div class="settings-extension-row">
+                      <div class="settings-extension-lead">
+                        <Icon name="post-skill" class="text-v2-icon-icon-muted shrink-0" />
+                        <span class="settings-extension-name truncate">{skill.name}</span>
                       </div>
-                    )
-                  }}
+                    </div>
+                  )}
                 </For>
               </SettingsList>
-              <Show when={sources.view().status === "error"}>
-                <ExtensionLoadFailed
-                  message={language.t("settings.extensions.sources.loadFailed")}
-                  retry={language.t("common.retry")}
-                  onRetry={sources.retry}
-                />
-              </Show>
             </div>
           </Tabs.Content>
         </Tabs>

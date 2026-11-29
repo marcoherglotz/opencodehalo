@@ -23,7 +23,6 @@ it.live("lists configured skills and reads their files", () =>
       database: { path: ":memory:" },
       config: { directory: tmp.path },
       fs: { filewatcher: false },
-      models: { fetch: false },
     })
     yield* server.pluginsLoaded(tmp.path)
     const url = new URL("/api/skill", "http://opencode.local")

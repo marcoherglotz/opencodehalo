@@ -20,7 +20,6 @@ import { Generate } from "@opencode/core/generate"
 import { Integration } from "@opencode/core/integration"
 import { IntegrationConnection } from "@opencode/core/integration/connection"
 import { ModelResolver } from "@opencode/core/model-resolver"
-import { ModelsDev } from "@opencode/core/models-dev"
 import { ID, Info, Model, Ref, VariantID } from "@opencode/core/model"
 import { Provider } from "@opencode/core/provider"
 import { Variant } from "@opencode/core/variant"
@@ -695,62 +694,17 @@ describe("image and decision generation", () => {
   )
 })
 
-// Decision models decoded from models.dev data the way the catalog is, so `media_input` flows from the source.
+// Decision models captured from the models.dev catalog decode before the catalog was removed from this fork, so
+// `media_input` flows from the source.
 function decisionCatalog() {
-  const model = (id: string, compatibility?: Record<string, string>) => ({
-    id,
-    type: "decision",
-    name: id,
-    description: "A decision model",
-    release_date: "2026-01-01",
-    modalities: { input: ["text", "image/png"], output: ["text"] },
-    capabilities: { tools: { supported: false }, reasoning: { supported: false }, temperature: false },
-    limit: { context: 65536, output: 0 },
-    api: {
-      systemone: {
-        base_url: "https://api.typesafe.ai/v1",
-        sdk: { opencodeai: "@opencode/ai/providers/typesafe-ai/decisions" },
-        ...(compatibility ? { compatibility } : {}),
-      },
-    },
-  })
-  const snapshot = Effect.runSync(
-    ModelsDev.decodeSnapshot(
-      JSON.stringify({
-        "decide-host": {
-          id: "decide-host",
-          name: "Decide Host",
-          env: [],
-          models: {
-            "decide-default": model("decide-default"),
-            "decide-root": model("decide-root", { media_input: "root" }),
-            "decide-state": model("decide-state", { media_input: "state" }),
-            "decide-unknown": model("decide-unknown", { media_input: "somewhere_new" }),
-            "decide-override": model("decide-override", { media_input: "state" }),
-            "decide-gemini": {
-              ...model("decide-gemini"),
-              api: {
-                "gemini-decisions": {
-                  base_url: "https://gemini.test/v1beta",
-                  sdk: { opencodeai: "@opencode/ai/providers/google/decisions" },
-                },
-              },
-            },
-          },
-        },
-      }),
-    ),
-  )
-  return snapshot.flatMap((entry) =>
-    entry.models.map((item) =>
-      Info.make({
-        ...item,
-        package: item.package ?? entry.info.package,
-        // What a config `compatibility` override merges in.
-        ...(item.id === "decide-override" ? { compatibility: { ...item.compatibility, mediaInput: "root" } } : {}),
-      }),
-    ),
-  )
+  return JSON.parse(`[
+  {"id":"decide-default","modelID":"decide-default","providerID":"decide-host","type":"decision","name":"decide-default","package":"@opencode/ai/providers/typesafe-ai/decisions","capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}},
+  {"id":"decide-root","modelID":"decide-root","providerID":"decide-host","type":"decision","name":"decide-root","compatibility":{"mediaInput":"root"},"package":"@opencode/ai/providers/typesafe-ai/decisions","capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}},
+  {"id":"decide-state","modelID":"decide-state","providerID":"decide-host","type":"decision","name":"decide-state","compatibility":{"mediaInput":"state"},"package":"@opencode/ai/providers/typesafe-ai/decisions","capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}},
+  {"id":"decide-unknown","modelID":"decide-unknown","providerID":"decide-host","type":"decision","name":"decide-unknown","package":"@opencode/ai/providers/typesafe-ai/decisions","capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}},
+  {"id":"decide-override","modelID":"decide-override","providerID":"decide-host","type":"decision","name":"decide-override","compatibility":{"mediaInput":"root"},"package":"@opencode/ai/providers/typesafe-ai/decisions","capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}},
+  {"id":"decide-gemini","modelID":"decide-gemini","providerID":"decide-host","type":"decision","name":"decide-gemini","package":"@opencode/ai/providers/google/decisions","settings":{"baseURL":"https://gemini.test/v1beta"},"capabilities":{"tools":false,"input":["text","image"],"output":["text"],"temperature":false},"variants":[],"time":{"released":1767225600000},"cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"status":"active","enabled":true,"limit":{"context":65536,"output":0}}
+]`) as Model.Info[]
 }
 
 const DECISION_RESPONSE =
