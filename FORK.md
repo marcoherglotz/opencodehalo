@@ -20,7 +20,8 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 - Self-update/upgrade: removed entirely — no `opencode upgrade`, no update checks, prompts or dialogs.
 - Providers: local OpenAI-compatible endpoints only (`halogen`, `llama-cpp` from `~/.config/opencode/opencode.json`); the models.dev cloud catalog, cloud provider plugins and Console/Go features are removed.
 - Auth: the service username is configurable (upstream hardcodes `opencode`; the default is kept for compatibility). Fork credentials: user `marcoherglotz`, password `[redacted]` — for the isolated OpenCodeHalo instance only.
-- Deployment rule (29.11.2026): OpenCodeHalo never replaces the system `opencode`. Upstream v2 keeps `/usr/bin/opencode`, `~/.config/opencode/service.json` and port 49374 with its original credentials; the fork gets its own binary, config and service.
+- Deployment rule (29.11.2026): OpenCodeHalo never replaces the system `opencode`. Upstream v2 keeps `/usr/bin/opencode`, `~/.config/opencode/service.json` and port 49374 with its original credentials.
+- Deployment layout: launcher `~/.local/bin/opencode-halo` execs `~/.local/lib/opencodehalo/opencode`; config directory is exactly `~/.config/opencodehalo` (preserve this spelling); state/data/cache live under `~/.local/state/opencodehalo`, `~/.local/share/opencodehalo` and `~/.cache/opencodehalo`; the user unit `opencodehalo-serve.service` binds `127.0.0.1:49375`.
 - Commits: conventional style `type(scope): summary`; branch names of at most three words, no `feat/` prefixes.
 
 ## Roadmap
