@@ -130,13 +130,22 @@ const onEvent = Effect.fnUntraced(function* (state: State, frame: string) {
   ] as const
 })
 
+/** Hosts that ignore `response_format` still answer in their own container, and the response header names it. */
+const declaredType = (header: string | undefined) => {
+  const type = header?.split(";")[0]?.trim().toLowerCase()
+  return type !== undefined && type.startsWith("audio/") && type !== "audio/unknown" ? type : undefined
+}
+
 const finish = (state: State, context: MediaProtocol.ResponseContext<Request>) => {
   if (isSse(context.body) && !state.done) return Effect.fail(route.incomplete())
   // The sent body reflects `native` and `http.body` overrides of `format`.
   const sent = context.body.type === "json" ? context.body.value.response_format : undefined
   const format = typeof sent === "string" ? sent : "mp3"
+  const container = format === "pcm" ? SpeechStream.pcm("pcm_s16le", PCM_SAMPLE_RATE) : SpeechStream.container(format)
+  const declared = declaredType(context.http.headers["content-type"])
   return SpeechStream.finish(route, state, {
-    ...(format === "pcm" ? SpeechStream.pcm("pcm_s16le", PCM_SAMPLE_RATE) : SpeechStream.container(format)),
+    ...container,
+    ...(declared === undefined ? {} : { mediaType: declared }),
     usage: state.usage,
   })
 }
