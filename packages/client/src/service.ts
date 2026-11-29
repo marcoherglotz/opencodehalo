@@ -54,4 +54,6 @@ export type Info = {
   readonly pid: number
   /** Private service password, when authentication is enabled. */
   readonly password?: string
+  /** Service username, when it differs from the default `opencode`. */
+  readonly username?: string
 }

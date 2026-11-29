@@ -157,6 +157,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
                   return yield* ServiceRegistration.register({
                     address,
                     password,
+                    username: config.username ?? "opencode",
                     id: instanceID,
                     file: registrationFile,
                     shutdown,

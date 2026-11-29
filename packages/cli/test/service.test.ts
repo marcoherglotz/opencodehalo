@@ -718,6 +718,7 @@ test.concurrent("service registration replaces a stale owner with the bound addr
       ServiceRegistration.register({
         address: NetAddress.inetAddressFromIpStringUnsafe("127.0.0.1", 4321),
         password: "secret",
+        username: "opencode",
         id: "owner",
         file: registration,
         shutdown: Effect.never,
@@ -729,6 +730,7 @@ test.concurrent("service registration replaces a stale owner with the bound addr
       url: "http://127.0.0.1:4321",
       pid: process.pid,
       password: "secret",
+      username: "opencode",
     })
     await Effect.runPromise(cleanup.pipe(Effect.provide(NodeFileSystem.layer)))
     expect(await Bun.file(registration).exists()).toBe(false)
@@ -836,6 +838,7 @@ const registered = Effect.fnUntraced(function* () {
   const cleanup = yield* ServiceRegistration.register({
     address: NetAddress.inetAddressFromIpStringUnsafe("127.0.0.1", 4321),
     password: "secret",
+    username: "opencode",
     id: "owner",
     file,
     shutdown: Deferred.succeed(stopped, undefined).pipe(Effect.asVoid),

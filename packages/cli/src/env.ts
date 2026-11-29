@@ -12,6 +12,9 @@ export const password = Config.Redacted("OPENCODE_PASSWORD").pipe(
   Config.withDefault(undefined),
 )
 
+// The matching username for clients connecting to an explicit --server.
+export const username = Config.String("OPENCODE_SERVER_USERNAME").pipe(Config.withDefault("opencode"))
+
 export function session() {
   return Object.fromEntries(
     Object.entries(process.env).filter(

@@ -14,6 +14,7 @@ const decodeInfo = Schema.decodeUnknownEffect(infoJson)
 export const register = Effect.fnUntraced(function* (options: {
   readonly address: NetAddress.SocketAddress
   readonly password: string
+  readonly username: string
   readonly id: string
   readonly file: string
   readonly shutdown: Effect.Effect<void>
@@ -28,6 +29,7 @@ export const register = Effect.fnUntraced(function* (options: {
     url: HttpServer.formatAddress(options.address),
     pid: process.pid,
     password: options.password,
+    username: options.username,
   }
   const encoded = yield* encodeInfo(info)
   const current = fs.readFileString(options.file).pipe(Effect.flatMap(decodeInfo))
@@ -36,7 +38,8 @@ export const register = Effect.fnUntraced(function* (options: {
     found.version === info.version &&
     found.url === info.url &&
     found.pid === info.pid &&
-    found.password === info.password
+    found.password === info.password &&
+    found.username === info.username
   yield* fs
     .writeFileString(temp, encoded, { mode: 0o600 })
     .pipe(
