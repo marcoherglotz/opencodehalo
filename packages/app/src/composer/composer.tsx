@@ -1,4 +1,4 @@
-import { Show, createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
+import { Show, createEffect, createMemo, createSignal, onCleanup, untrack, type JSX } from "solid-js"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { createMediaQuery } from "@solid-primitives/media"
 import { Badge } from "@opencode/ui/badge"
@@ -37,6 +37,7 @@ export function Composer(props: {
   borderUnderlay?: boolean
   readOnly?: boolean
   suggestionBoundary?: () => HTMLElement | undefined
+  voiceControl?: JSX.Element
 }) {
   const command = useCommand()
   const language = useLanguage()
@@ -100,6 +101,7 @@ export function Composer(props: {
         queueFirstLabel={language.t("session.queue.first")}
         exitShellKeybind={[formatKeybind("esc", language.t)]}
         suggestionBoundary={props.suggestionBoundary}
+        voiceControl={props.voiceControl}
         secrets={envSecrets() ? composerSecrets.attached(secretScope()) : undefined}
         secretLabel={language.t("settings.secrets.action.add")}
         onAddSecret={envSecrets() ? () => composerSecrets.open(secretScope()) : undefined}

@@ -9,6 +9,7 @@ import { Match } from "effect"
 import { createEffect, createMemo, mapArray, on, onCleanup, onMount, Show, type Accessor } from "solid-js"
 import { Composer } from "@/composer/composer"
 import { VoiceComposer } from "@/voice/composer"
+import { HaloMic } from "@/voice-input/halo-mic"
 import { useComposerState } from "@/composer/persistence"
 import { createComposerControls } from "@/composer/selection"
 import { setCursorPosition } from "@/composer/editor/dom"
@@ -446,6 +447,18 @@ export function ActiveSessionComposerRegion(props: {
   const server = useServerSDK()
   const language = useLanguage()
   const openRoute = useOpenSessionRoute()
+  const prompt = useComposerState()
+
+  const appendTranscript = (text: string) => {
+    const parts = prompt.current()
+    const last = parts.at(-1)
+    const content = last?.type === "text" ? `${last.content} ${text}`.trimStart() : text
+    const next =
+      last?.type === "text"
+        ? [...parts.slice(0, -1), { ...last, content, end: content.length }]
+        : [...parts, { type: "text" as const, content, start: 0, end: content.length }]
+    prompt.set(next, content.length)
+  }
 
   // Only the server's LocationNotFoundError for the session's own Location replaces the composer.
   // A refetched session info (on reconnect) must not remount the keyed view and close its open menu.
@@ -702,6 +715,13 @@ export function ActiveSessionComposerRegion(props: {
                     borderUnderlay
                     readOnly={props.model.queue.undoing()}
                     suggestionBoundary={props.suggestionBoundary}
+                    voiceControl={
+                      <HaloMic
+                        directory={location().directory}
+                        disabled={props.model.queue.undoing()}
+                        onText={appendTranscript}
+                      />
+                    }
                   />
                 </VoiceComposer>
               </Show>

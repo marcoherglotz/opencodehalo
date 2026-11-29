@@ -106,6 +106,7 @@ export type ComposerEditorProps = {
   borderUnderlay?: boolean
   class?: string
   modelControl?: JSX.Element
+  voiceControl?: JSX.Element
   modelControlsVisible?: boolean
   /** The model control sets the variant and speed itself, so their own selects stay out of the composer. */
   modelControlTunes?: boolean
@@ -596,6 +597,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 )}
               </Show>
               <Show when={props.modelControlsVisible ?? true}>
+                {props.voiceControl}
                 {props.modelControl}
                 <Show when={!props.modelControlTunes && view.variant} keyed>
                   {(control) => (

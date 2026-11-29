@@ -2,6 +2,12 @@ import { DESKTOP_NATIVE_ENGLISH } from "./desktop-native"
 
 export const dict = {
   "experiment.voiceCalls": "Voice calls",
+  "halo.voice.input": "Voice input",
+  "halo.voice.stop": "Stop and transcribe",
+  "halo.voice.transcribing": "Transcribing…",
+  "halo.voice.noTranscriptionModel": "No transcription model is configured",
+  "halo.voice.transcriptionFailed": "Transcription failed: {{message}}",
+  "halo.voice.microphoneUnavailable": "Microphone unavailable: {{message}}",
   "automations.title": "Automations",
   "automations.new": "New automation",
   "automations.search": "Search",
