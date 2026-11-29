@@ -86,6 +86,7 @@ function isRouteNotFound(error: unknown) {
 // default-src 'self' and are blocked. On password-protected servers media elements cannot carry the Authorization
 // header, so video and audio load through the authenticated API into blob: URLs and need media-src blob:.
 function csp(hash = "") {
+  // blob: is allowed for media because the local speech playback hands a Blob URL to an <audio> element.
   return `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'${hash ? ` 'sha256-${hash}'` : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src * data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'self' blob:`
 }
 

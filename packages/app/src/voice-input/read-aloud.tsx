@@ -49,6 +49,7 @@ export function useReadAloud(directory: () => string): ReadAloudSource {
       await audio.play()
     } catch (error) {
       if (current !== run) return
+      console.error("[halo-voice] speech failed", error)
       release()
       showToast(language.t("halo.voice.speechFailed", { message: errorMessage(error) }))
     }
