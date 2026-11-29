@@ -389,6 +389,11 @@ export function fromPromise(plugin: Plugin) {
             generate: {
               text: adaptApiMethod(GenerateEndpoints["generate.text"], host.experimental.generate.text),
               image: adaptApiMethod(GenerateEndpoints["generate.image"], host.experimental.generate.image),
+              speech: adaptApiMethod(GenerateEndpoints["generate.speech"], host.experimental.generate.speech),
+              transcription: adaptApiMethod(
+                GenerateEndpoints["generate.transcription"],
+                host.experimental.generate.transcription,
+              ),
               decisions: adaptApiMethod(GenerateEndpoints["generate.decisions"], host.experimental.generate.decisions),
             },
             artifact: {

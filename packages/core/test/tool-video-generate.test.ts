@@ -88,6 +88,8 @@ const it = testEffect(
               ),
             }
           }),
+        speech: () => Effect.die("unused"),
+        transcription: () => Effect.die("unused"),
         video: {
           start: (input) =>
             Effect.suspend(() => {

@@ -15,6 +15,10 @@ import type {
   DecisionResult,
   ImageRequest,
   ImageResult,
+  SpeechRequest,
+  SpeechResult,
+  TranscriptionRequest,
+  TranscriptionResult,
   VideoRequest,
 } from "@opencode/schema/generate"
 import { Money } from "@opencode/schema/money"
@@ -119,6 +123,8 @@ export interface Interface {
   readonly text: (input: TextInput) => Effect.Effect<string, Error>
   readonly image: (input: ImageRequest) => Effect.Effect<ImageResult, Error>
   readonly decisions: (input: DecisionRequest) => Effect.Effect<DecisionResult, Error>
+  readonly speech: (input: SpeechRequest) => Effect.Effect<SpeechResult, Error>
+  readonly transcription: (input: TranscriptionRequest) => Effect.Effect<TranscriptionResult, Error>
   /**
    * A video is a job: `start` submits it and returns the provider's job ID, which `status`, `result` and `cancel` read.
    * `result` returns every video the job made, at least one.
@@ -167,7 +173,7 @@ export const layer = Layer.effect(
 
     // A ref no model of this type has: another type's model (422) or no model at all (404).
     const missing = Effect.fnUntraced(function* (ref: Model.Ref, type: Model.Type) {
-      const other = (yield* models.available(["chat", "image", "video", "decision"])).find(
+      const other = (yield* models.available(["chat", "image", "video", "decision", "speech", "transcription"])).find(
         (model) => model.providerID === ref.providerID && model.id === ref.id,
       )
       if (other)
@@ -256,6 +262,62 @@ export const layer = Layer.effect(
       } satisfies DecisionResult
     })
 
+    const speech = Effect.fn("Generate.speech")(function* (input: SpeechRequest) {
+      const model = yield* resolver
+        .resolveSpeech(input.model)
+        .pipe(Effect.mapError((error) => resolutionError(input.model, "speech", error)))
+      if (!model) return yield* missing(input.model, "speech")
+      const response = yield* ai.speech
+        .generate({
+          model,
+          text: input.text,
+          ...(input.voice === undefined ? {} : { voice: input.voice }),
+          ...(input.format === undefined ? {} : { format: input.format }),
+          ...(input.language === undefined ? {} : { language: input.language }),
+          ...(input.instructions === undefined ? {} : { instructions: input.instructions }),
+          ...(input.speed === undefined ? {} : { speed: input.speed }),
+        })
+        .pipe(
+          Effect.provideService(AI.Service, llm),
+          ModelRetry.retryOneShot,
+          Effect.mapError((error) => providerError(input.model, error)),
+        )
+      const data = yield* response.audio.base64().pipe(
+        Effect.provideService(HttpClient.HttpClient, http),
+        Effect.mapError((error) => providerError(input.model, error)),
+      )
+      return {
+        audio: { data, mime: response.audio.mediaType },
+        ...(response.timestamps === undefined ? {} : { timestamps: response.timestamps }),
+      } satisfies SpeechResult
+    })
+
+    const transcription = Effect.fn("Generate.transcription")(function* (input: TranscriptionRequest) {
+      const model = yield* resolver
+        .resolveTranscription(input.model)
+        .pipe(Effect.mapError((error) => resolutionError(input.model, "transcription", error)))
+      if (!model) return yield* missing(input.model, "transcription")
+      const response = yield* ai.transcription
+        .generate({
+          model,
+          audio: Media.base64(input.audio.data, input.audio.mime),
+          ...(input.language === undefined ? {} : { language: input.language }),
+          ...(input.prompt === undefined ? {} : { prompt: input.prompt }),
+          ...(input.timestamps === undefined ? {} : { timestamps: input.timestamps }),
+        })
+        .pipe(
+          Effect.provideService(AI.Service, llm),
+          ModelRetry.retryOneShot,
+          Effect.mapError((error) => providerError(input.model, error)),
+        )
+      return {
+        text: response.text,
+        ...(response.segments === undefined ? {} : { segments: response.segments }),
+        ...(response.language === undefined ? {} : { language: response.language }),
+        ...(response.durationSeconds === undefined ? {} : { durationSeconds: response.durationSeconds }),
+      } satisfies TranscriptionResult
+    })
+
     const video = Effect.fnUntraced(function* <A, R>(
       ref: Model.Ref,
       run: (model: VideoModel) => Effect.Effect<A, AIError, R>,
@@ -303,6 +365,8 @@ export const layer = Layer.effect(
       text: (input) => credentials(runText(input)),
       image: (input) => credentials(image(input)),
       decisions: (input) => credentials(decisions(input)),
+      speech: (input) => credentials(speech(input)),
+      transcription: (input) => credentials(transcription(input)),
       video: {
         // Submitting is paid and not idempotent, so it is never retried.
         start: (input) => credentials(video(input.model, (model) => ai.video.start({ ...input, model }))),

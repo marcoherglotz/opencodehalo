@@ -11,7 +11,14 @@ import {
   ServiceUnavailableError,
   UnsupportedModelError,
 } from "@opencode/protocol/errors"
-import type { DecisionRequest, VideoID, ImageRequest, VideoRequest } from "@opencode/schema/generate"
+import type {
+  DecisionRequest,
+  VideoID,
+  ImageRequest,
+  SpeechRequest,
+  TranscriptionRequest,
+  VideoRequest,
+} from "@opencode/schema/generate"
 import { Global } from "@opencode/util/global"
 import { Model } from "@opencode/schema/model"
 import { Effect } from "effect"
@@ -37,6 +44,22 @@ export const GenerateHandler = HttpApiBuilder.group(Api, "server.generate", (han
       function* (request: { readonly payload: ImageRequest }) {
         const generate = yield* Generate.Service
         return { data: yield* generate.image(request.payload).pipe(Effect.mapError(generateError)) }
+      },
+      Effect.provide(services),
+      locationErrors,
+    )
+    const speech = Effect.fn("server.generate.speech")(
+      function* (request: { readonly payload: SpeechRequest }) {
+        const generate = yield* Generate.Service
+        return { data: yield* generate.speech(request.payload).pipe(Effect.mapError(generateError)) }
+      },
+      Effect.provide(services),
+      locationErrors,
+    )
+    const transcription = Effect.fn("server.generate.transcription")(
+      function* (request: { readonly payload: TranscriptionRequest }) {
+        const generate = yield* Generate.Service
+        return { data: yield* generate.transcription(request.payload).pipe(Effect.mapError(generateError)) }
       },
       Effect.provide(services),
       locationErrors,
@@ -78,6 +101,8 @@ export const GenerateHandler = HttpApiBuilder.group(Api, "server.generate", (han
       .handle("generate.text", text)
       .handle("generate.textLegacy", text)
       .handle("generate.image", image)
+      .handle("generate.speech", speech)
+      .handle("generate.transcription", transcription)
       .handle("generate.decisions", decisions)
       .handle("generate.video.create", videoCreate)
       .handle("generate.video.get", videoGet)

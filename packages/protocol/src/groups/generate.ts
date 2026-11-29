@@ -71,6 +71,36 @@ export const GenerateGroup = HttpApiGroup.make("server.generate")
     ),
   )
   .add(
+    HttpApiEndpoint.post("generate.speech", "/api/experimental/generate/speech", {
+      payload: Generate.SpeechRequest,
+      success: Schema.Struct({ data: Generate.SpeechResult }).annotate({ identifier: "GenerateSpeechResponse" }),
+      error: errors,
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.generate.speech",
+        summary: "Generate speech",
+        description:
+          "Turn text into audio with a speech model using the server's base configuration and return the audio as base64. Stateless: nothing is stored.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("generate.transcription", "/api/experimental/generate/transcription", {
+      payload: Generate.TranscriptionRequest,
+      success: Schema.Struct({ data: Generate.TranscriptionResult }).annotate({
+        identifier: "GenerateTranscriptionResponse",
+      }),
+      error: errors,
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "experimental.generate.transcription",
+        summary: "Transcribe audio",
+        description:
+          "Transcribe base64 audio with a transcription model using the server's base configuration. Stateless: nothing is stored.",
+      }),
+    ),
+  )
+  .add(
     HttpApiEndpoint.post("generate.video.create", "/api/experimental/generate/video", {
       payload: Generate.VideoRequest,
       success: Schema.Struct({ data: Generate.VideoRunning }).annotate({ identifier: "GenerateVideoCreateResponse" }),

@@ -301,6 +301,8 @@ export const makeFactory = Effect.fn("PluginHost.makeFactory")(function* (plugin
       generate: {
         text: generateText,
         image: generate.image,
+        speech: generate.speech,
+        transcription: generate.transcription,
         decisions: generate.decisions,
       },
       artifact: {

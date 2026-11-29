@@ -290,3 +290,62 @@ export const DecisionResult = Schema.Struct({
   tokens: Usage.pipe(optional),
   native: Native.pipe(optional),
 }).annotate({ identifier: "Generate.DecisionResult" })
+
+// ---------------------------------------------------------------------------
+// Speech and transcription
+// ---------------------------------------------------------------------------
+
+/** Audio sent to a transcription model, as base64 with its MIME type. */
+export interface AudioFile extends Schema.Schema.Type<typeof AudioFile> {}
+export const AudioFile = Schema.Struct({
+  ...File.fields,
+  mime: Schema.String.check(Schema.isPattern(/^audio\//iu)),
+}).annotate({ identifier: "Generate.AudioFile" })
+
+export interface SpeechRequest extends Schema.Schema.Type<typeof SpeechRequest> {}
+export const SpeechRequest = Schema.Struct({
+  model: Model.Ref,
+  text: Schema.String,
+  voice: Schema.Union([Schema.String, Schema.Struct({ id: Schema.String })]).pipe(optional),
+  format: Schema.String.pipe(optional),
+  language: Schema.String.pipe(optional),
+  instructions: Schema.String.pipe(optional),
+  speed: Schema.Number.pipe(optional),
+}).annotate({ identifier: "Generate.SpeechRequest" })
+
+export interface SpeechResult extends Schema.Schema.Type<typeof SpeechResult> {}
+export const SpeechResult = Schema.Struct({
+  audio: File,
+  timestamps: Schema.Array(
+    Schema.Struct({
+      text: Schema.String,
+      startSeconds: Schema.Number,
+      endSeconds: Schema.Number,
+    }),
+  ).pipe(optional),
+}).annotate({ identifier: "Generate.SpeechResult" })
+
+export interface TranscriptionRequest extends Schema.Schema.Type<typeof TranscriptionRequest> {}
+export const TranscriptionRequest = Schema.Struct({
+  model: Model.Ref,
+  audio: AudioFile,
+  language: Schema.String.pipe(optional),
+  prompt: Schema.String.pipe(optional),
+  timestamps: Schema.Literals(["none", "segment", "word"]).pipe(optional),
+}).annotate({ identifier: "Generate.TranscriptionRequest" })
+
+export interface TranscriptionResult extends Schema.Schema.Type<typeof TranscriptionResult> {}
+export const TranscriptionResult = Schema.Struct({
+  text: Schema.String,
+  segments: Schema.Array(
+    Schema.Struct({
+      text: Schema.String,
+      startSeconds: Schema.Number,
+      endSeconds: Schema.Number,
+      speaker: Schema.String.pipe(optional),
+      confidence: Schema.Number.pipe(optional),
+    }),
+  ).pipe(optional),
+  language: Schema.String.pipe(optional),
+  durationSeconds: Schema.Number.pipe(optional),
+}).annotate({ identifier: "Generate.TranscriptionResult" })

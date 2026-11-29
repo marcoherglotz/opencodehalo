@@ -8,6 +8,8 @@ import {
   ProviderConfigurationError,
   type DecisionModel,
   type ImageModel,
+  type SpeechModel,
+  type TranscriptionModel,
   type VideoModel,
 } from "@opencode/ai/effect"
 import { Context, Effect, Layer, Schema, Struct } from "effect"
@@ -155,6 +157,10 @@ export interface Interface {
   readonly resolveVideo: (ref: Ref) => Effect.Effect<VideoModel | undefined, MediaError>
   /** An enabled decision model by ref, or undefined when no decision model has that ref. */
   readonly resolveDecision: (ref: Ref) => Effect.Effect<DecisionModel | undefined, MediaError>
+  /** An enabled speech model by ref, or undefined when no speech model has that ref. */
+  readonly resolveSpeech: (ref: Ref) => Effect.Effect<SpeechModel | undefined, MediaError>
+  /** An enabled transcription model by ref, or undefined when no transcription model has that ref. */
+  readonly resolveTranscription: (ref: Ref) => Effect.Effect<TranscriptionModel | undefined, MediaError>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/ModelResolver") {}
@@ -348,11 +354,12 @@ const loadCatalogPackage = Effect.fn("ModelResolver.loadCatalogPackage")(functio
   return { resolved, configured, module, settings }
 })
 
-type MediaModel = ImageModel | VideoModel | DecisionModel
+type MediaModel = ImageModel | VideoModel | DecisionModel | SpeechModel | TranscriptionModel
 
 /**
- * Builds an image, video or decision model from its catalog package. The entrypoint (`providers/<P>/images`) exports
- * the same `model(modelID, settings)` as chat; a package that returns another kind of model cannot serve this type.
+ * Builds an image, video, decision, speech or transcription model from its catalog package. The entrypoint
+ * (`providers/<P>/images`) exports the same `model(modelID, settings)` as chat; a package that returns another
+ * kind of model cannot serve this type.
  */
 const fromCatalogMedia = Effect.fn("ModelResolver.fromCatalogMedia")(function* <Runtime extends MediaModel>(
   model: RuntimeInfo,
@@ -631,6 +638,12 @@ export const layer = Layer.effect(
       }),
       resolveDecision: Effect.fn("ModelResolver.resolveDecision")(function* (ref) {
         return yield* loadMedia(ref, "decision")
+      }),
+      resolveSpeech: Effect.fn("ModelResolver.resolveSpeech")(function* (ref) {
+        return yield* loadMedia(ref, "speech")
+      }),
+      resolveTranscription: Effect.fn("ModelResolver.resolveTranscription")(function* (ref) {
+        return yield* loadMedia(ref, "transcription")
       }),
     })
   }),

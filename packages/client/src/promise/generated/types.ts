@@ -250,6 +250,19 @@ export type GenerateUsage = { input?: number; output?: number }
 
 export type GenerateNative = { [x: string]: JsonValue }
 
+export type GenerateTranscriptionResult = {
+  text: string
+  segments?: Array<{
+    text: string
+    startSeconds: number | "Infinity" | "-Infinity" | "NaN"
+    endSeconds: number | "Infinity" | "-Infinity" | "NaN"
+    speaker?: string
+    confidence?: number | "Infinity" | "-Infinity" | "NaN"
+  }>
+  language?: string
+  durationSeconds?: number | "Infinity" | "-Infinity" | "NaN"
+}
+
 export type GenerateVideoID = string
 
 export type BlobID = string
@@ -606,6 +619,8 @@ export type SessionRevert = {
 
 export type GenerateImageOutput2 = { type: "image"; data: PromptBase64; mime: string; name?: string }
 
+export type GenerateFile = { data: PromptBase64; mime: string; name?: string }
+
 export type PromptFileAttachment = {
   data: PromptBase64
   mime: string
@@ -907,6 +922,8 @@ export type ModelCost = {
   output: MoneyUSDPerMillionTokens
   cache: { read: MoneyUSDPerMillionTokens; write: MoneyUSDPerMillionTokens }
 }
+
+export type GenerateTranscriptionResponse = { data: GenerateTranscriptionResult }
 
 export type GenerateVideoRunning = { id: GenerateVideoID; status: "running" }
 
@@ -1434,6 +1451,15 @@ export type GenerateImageResult = {
   cost?: MoneyUSD
   tokens?: GenerateUsage
   native?: GenerateNative
+}
+
+export type GenerateSpeechResult = {
+  audio: GenerateFile
+  timestamps?: Array<{
+    text: string
+    startSeconds: number | "Infinity" | "-Infinity" | "NaN"
+    endSeconds: number | "Infinity" | "-Infinity" | "NaN"
+  }>
 }
 
 export type SessionInboxUserPayload = {
@@ -3092,6 +3118,8 @@ export type UsageLimitsInfo = {
 
 export type GenerateImageResponse = { data: GenerateImageResult }
 
+export type GenerateSpeechResponse = { data: GenerateSpeechResult }
+
 export type SessionInboxUser = {
   id: SessionMessageID
   sessionID: SessionID
@@ -4575,6 +4603,28 @@ export type ExperimentalGenerateImageInput = {
 }
 
 export type ExperimentalGenerateImageOutput = GenerateImageResponse["data"]
+
+export type ExperimentalGenerateSpeechInput = {
+  readonly model: { readonly id: string; readonly providerID: string; readonly variant?: string }
+  readonly text: string
+  readonly voice?: string | { readonly id: string } | undefined
+  readonly format?: string | undefined
+  readonly language?: string | undefined
+  readonly instructions?: string | undefined
+  readonly speed?: number | "Infinity" | "-Infinity" | "NaN" | undefined
+}
+
+export type ExperimentalGenerateSpeechOutput = GenerateSpeechResponse["data"]
+
+export type ExperimentalGenerateTranscriptionInput = {
+  readonly model: { readonly id: string; readonly providerID: string; readonly variant?: string }
+  readonly audio: { readonly data: string; readonly mime: string; readonly name?: string }
+  readonly language?: string | undefined
+  readonly prompt?: string | undefined
+  readonly timestamps?: "none" | "segment" | "word" | undefined
+}
+
+export type ExperimentalGenerateTranscriptionOutput = GenerateTranscriptionResponse["data"]
 
 export type ExperimentalGenerateVideoCreateInput = {
   readonly model: { readonly id: string; readonly providerID: string; readonly variant?: string }
