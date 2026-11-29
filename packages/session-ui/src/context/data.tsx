@@ -1,3 +1,4 @@
+import type { Accessor } from "solid-js"
 import type {
   ExperimentalMcpAppCallInput,
   FileDiffInfo,
@@ -62,6 +63,13 @@ export type SessionHrefFn = (sessionID: string) => string
 export type ReadMediaUrlFn = (uri: string, mime: string, signal?: AbortSignal) => Promise<string | undefined>
 
 export type PeekMediaUrlFn = (uri: string, mime: string) => string | undefined
+
+/** Local speech playback for assistant text; the host keeps the audio bytes, the session UI only renders the control. */
+export type ReadAloudSource = {
+  playing: Accessor<boolean>
+  speak: (text: string) => void
+  stop: () => void
+}
 
 /** A file in the result of a call in a Session, by the call's ID and the file's position in the call's content. */
 export type ToolFileInput = { sessionID: string; callID: string; index: number; mime: string }
@@ -131,6 +139,7 @@ export const {
     turnDiff?: TurnDiffSource
     readMedia?: ReadMediaUrlFn
     peekMedia?: PeekMediaUrlFn
+    readAloud?: ReadAloudSource
     toolFile?: ToolFileSource
     mcpApp?: McpAppSource
     secretRequest?: SecretRequestHost
@@ -168,6 +177,7 @@ export const {
       },
       readMedia: props.readMedia,
       peekMedia: props.peekMedia,
+      readAloud: props.readAloud,
       toolFile: props.toolFile,
       mcpApp: props.mcpApp,
       get secretRequest() {

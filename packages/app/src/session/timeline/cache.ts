@@ -132,6 +132,7 @@ export function createTimelineCache(
                 },
                 readMedia: data.readMedia,
                 peekMedia: data.peekMedia,
+                readAloud: data.readAloud,
                 toolFile: data.toolFile,
                 mcpApp: data.mcpApp,
                 shellRunning: data.shellRunning,

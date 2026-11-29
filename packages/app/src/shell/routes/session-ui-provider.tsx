@@ -23,6 +23,7 @@ import { findSessionTab, useTabs } from "@/shell/tabs/tabs"
 import { readLocalImage } from "@/runtime/server/image"
 import { mediaExperiment, setMediaExperimentEnabled } from "@opencode/session-ui/media/experiment"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useReadAloud } from "@/voice-input/read-aloud"
 import { showToast } from "@/shell/notifications/toast"
 import { SessionExportProvider } from "@/session/commands/export-session"
 import { createTurnDiffCache } from "@/session/timeline/turn-diffs"
@@ -57,6 +58,7 @@ export function SessionUIProvider(
   const settings = useSettings()
   const platform = usePlatform()
   const directory = () => props.directory
+  const readAloud = useReadAloud(directory)
 
   createEffect(() => setMediaExperimentEnabled(settings.general.transcriptMedia()))
 
@@ -381,6 +383,7 @@ export function SessionUIProvider(
         shellOutput={(input) => serverSDK.api.shell.output(input)}
         readMedia={(uri, mime, signal) => serverSDK.media.load(uri, mime, signal)}
         peekMedia={(uri, mime) => serverSDK.media.peek(uri, mime)}
+        readAloud={readAloud}
         toolFile={toolFile}
         mcpApp={mcpApp()}
         turnDiff={turnDiff()}

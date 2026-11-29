@@ -1265,7 +1265,30 @@ export function AssistantTextContent(props: {
 
   function copyFooter() {
     return (
-      <div data-slot="text-part-copy-wrapper" data-keep-copy-visible={props.keepCopyVisible ? "" : undefined}>
+      <div
+        data-slot="text-part-copy-wrapper"
+        data-keep-copy-visible={props.keepCopyVisible ? "" : undefined}
+        data-interrupted={interrupted() ? "" : undefined}
+      >
+        <Show when={data.readAloud}>
+          {(voice) => (
+            <Tooltip
+              appearance="compact"
+              value={voice().playing() ? i18n.t("halo.voice.stopReading") : i18n.t("halo.voice.readAloud")}
+              placement="top"
+              gutter={4}
+            >
+              <IconButton
+                icon={<Icon name={voice().playing() ? "outline-wave-audio" : "outline-audio"} />}
+                size="small"
+                variant="ghost-muted"
+                onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                onClick={() => (voice().playing() ? voice().stop() : void voice().speak(props.text))}
+                aria-label={voice().playing() ? i18n.t("halo.voice.stopReading") : i18n.t("halo.voice.readAloud")}
+              />
+            </Tooltip>
+          )}
+        </Show>
         <MessageActionButton
           copied={copy.copied()}
           size="small"
