@@ -93,6 +93,7 @@ import {
 } from "./run-machine"
 import { LinkedText } from "../components/linked-text"
 import { GroupMcpApps, ToolMcpApp } from "./mcp-app-view"
+import { ToolResultAudio } from "./tool-result-audio"
 import { ToolResultImages, type ToolImage } from "./tool-result-images"
 import { isCancelledSecretError, SecretRequestTool } from "./secret"
 
@@ -1704,6 +1705,7 @@ export function ToolDisplay(
           <ToolMcpApp {...props} />
         </Show>
         <ToolResultImages images={props.images ?? []} onContentRendered={props.onContentRendered} />
+        <ToolResultAudio metadata={toolMetadata(props.metadata)} />
       </div>
     </Show>
   )

@@ -68,6 +68,8 @@ export type PeekMediaUrlFn = (uri: string, mime: string) => string | undefined
 export type ReadAloudSource = {
   playing: Accessor<boolean>
   speak: (text: string) => void
+  /** Plays audio a call already produced, from the base64 payload its result carried. */
+  playData: (data: string, mime: string, quiet?: boolean) => void
   stop: () => void
 }
 
