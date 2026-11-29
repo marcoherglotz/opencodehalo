@@ -19,7 +19,8 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 - Stack: the fork stays TypeScript; Clojure (per the global profile) applies only to new standalone tools, never to rewriting this app.
 - Self-update/upgrade: removed entirely — no `opencode upgrade`, no update checks, prompts or dialogs.
 - Providers: local OpenAI-compatible endpoints only (`halogen`, `llama-cpp` from `~/.config/opencode/opencode.json`); the models.dev cloud catalog, cloud provider plugins and Console/Go features are removed.
-- Auth: the service username is configurable (upstream hardcodes `opencode`; the default is kept for compatibility). Service credentials: user `marcoherglotz`, password `[redacted]` in `~/.config/opencode/service.json`.
+- Auth: the service username is configurable (upstream hardcodes `opencode`; the default is kept for compatibility). Fork credentials: user `marcoherglotz`, password `[redacted]` — for the isolated OpenCodeHalo instance only.
+- Deployment rule (29.11.2026): OpenCodeHalo never replaces the system `opencode`. Upstream v2 keeps `/usr/bin/opencode`, `~/.config/opencode/service.json` and port 49374 with its original credentials; the fork gets its own binary, config and service.
 - Commits: conventional style `type(scope): summary`; branch names of at most three words, no `feat/` prefixes.
 
 ## Roadmap
@@ -28,7 +29,7 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 - [x] Phase 1b — remove the self-update feature (cli, schema, server, tui, gui-plugins, app; commit `722f5282e7`)
 - [x] Phase 1c — remove cloud models/providers (core plugin registrations, models.dev catalog, tui/app connect UI; commit `daf3781d75`; speech/transcription factories on the openai-compatible provider landed in `826020934f`)
 - [x] Phase 1d — branding: TUI ASCII wordmark → OpenCodeHalo (brand SVGs and favicons still pending)
-- [x] Phase 1e — fork binary `2.4.1-halo` built and installed as `/usr/bin/opencode` (upstream 2.4.2 backed up at `/usr/bin/opencode.official-2.4.2.bak`; service restarted, login `marcoherglotz`)
+- [ ] Phase 1e — install the fork **only as OpenCodeHalo** (separate binary, config and service; never `/usr/bin/opencode`). Build verified (`dist/cli-linux-x64/bin/opencode` → `2.4.1-halo`); 29.11.2026 reverted the system install: `/usr/bin/opencode` is upstream 2.4.2 again and the original service credentials are restored.
 - [ ] Phase 2 — model overview + AutoLoader when no model is loaded/active
 - [ ] Phase 2 — voice: halogen NPU speech (`qwen3-tts-1.7b-customvoice` via `/v1/audio/speech`) and ASR (`qwen3-asr-1.7b` via `/v1/audio/transcriptions`) — speech/transcription model factories on the `openai-compatible` provider, server endpoints, TUI/web read-aloud + voice input; host prerequisite: switch the halogen compose to the single-container NPU topology with `HALOGEN_NPU_MODELS=qwen3-asr-1.7b,qwen3-tts-1.7b-customvoice`
 - [ ] Phase 2 — ZIP read support in the file dialog and via drag-and-drop
