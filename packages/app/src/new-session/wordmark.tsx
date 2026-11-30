@@ -16,7 +16,10 @@ import {
 } from "./wordmark-machine"
 import "./wordmark.css"
 
-// Each letter in the 234×42 logo viewBox, with its counter shadow, stem, and bottom-centre pivot.
+// Each letter in the 352×42 logo viewBox, with its counter shadow, stem, and bottom-centre pivot.
+// "halo" (indices 8–11) carries the fire gradient instead of a theme token.
+const HALO_FIRE = "url(#wordmark-halo-fire)"
+
 const LETTERS = [
   {
     cx: 12,
@@ -66,10 +69,34 @@ const LETTERS = [
     fill: "var(--icon-strong-base)",
     stem: "M216 12V18H228V12H216ZM234 24H216V30H234V36H210V6H234V24Z",
   },
+  {
+    cx: 251.65,
+    weak: "M257.66 35.86H245.57V11.86H257.66V35.86Z",
+    fill: HALO_FIRE,
+    stem: "M257.66 11.86H245.64L245.57 35.86H257.66ZM263.67 35.86H239.63V0H245.64V5.86H263.67Z",
+  },
+  {
+    cx: 280.95,
+    weak: "M286.96 30.14H274.94V24.14H286.96V30.14Z",
+    fill: HALO_FIRE,
+    stem: "M286.96 30.14V24.14L274.94 24.14V30.14ZM268.93 18.14H274.94L277.95 18.14L282.45 18.14L286.96 18.14V12.14L268.93 12.14V6.14H274.94L280.95 6.14L286.96 6.14L292.97 6.14V36.14H268.93V31.64V27.14V24.14Z",
+  },
+  {
+    cx: 310.25,
+    weak: "",
+    fill: HALO_FIRE,
+    stem: "M304.24 12.23V18.23ZM304.24 24.23V30.23H322.28V36.23H298.23V0H304.24Z",
+  },
+  {
+    cx: 339.56,
+    weak: "M345.57 30.14H333.55V12.14H345.57V30.14Z",
+    fill: HALO_FIRE,
+    stem: "M345.57 12.14H333.55V30.14H345.57ZM351.58 36.14H327.53V6.14H351.58Z",
+  },
 ] as const
 
-// Lodger geometry, in the logo's 234×42 viewBox units. The lodger is drawn from its bottom centre.
-const W = 234
+// Lodger geometry, in the logo's 352×42 viewBox units. The lodger is drawn from its bottom centre.
+const W = 352
 
 const H = 42
 
@@ -81,7 +108,7 @@ const PIN_SLOT = { x: 226.5, y: 10.5 }
 
 const GROUND = 36
 
-const HOME = 246
+const HOME = 364
 
 const SLIP = 60
 
@@ -175,7 +202,7 @@ export function NewSessionWordmark(props: {
           props.ref(el)
         }}
         data-slot="wordmark-box"
-        class="relative mx-auto aspect-[234/42] w-4/5"
+        class="relative mx-auto aspect-[352/42] w-4/5"
       >
         <Show when={lodger}>
           <WordmarkLodger
@@ -233,7 +260,14 @@ function WordmarkLodger(props: {
   return (
     <div ref={stage} class="absolute">
       <div ref={flat} data-slot="wordmark-flat" class="absolute inset-0">
-        <svg viewBox="0 0 234 42" fill="none" class="block size-full overflow-visible">
+        <svg viewBox="0 0 352 42" fill="none" class="block size-full overflow-visible">
+          <defs>
+            <linearGradient id="wordmark-halo-fire" x1="0" y1="0" x2="0" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ff5400" />
+              <stop offset="0.45" stop-color="#d90429" />
+              <stop offset="1" stop-color="#660708" />
+            </linearGradient>
+          </defs>
           <For each={LETTERS}>
             {(item, i) => (
               <g ref={(el) => (letters[i()] = el)}>
@@ -261,7 +295,7 @@ function WordmarkLodger(props: {
       <svg
         ref={svg}
         data-slot="wordmark-lodger"
-        viewBox="0 0 234 42"
+        viewBox="0 0 352 42"
         class="absolute inset-0 size-full overflow-visible"
       >
         <line ref={neck} stroke="var(--lodger-body)" stroke-linecap="round" style={{ opacity: 0 }} />
@@ -412,11 +446,11 @@ function mountLodger(
 
     if (!l.width) return
     const s = parts.box.closest('[data-component="new-session"]')?.getBoundingClientRect()
-    const pitch = Math.max(3, Math.round(l.width / 78))
+    const pitch = Math.max(3, Math.round(l.width / 117))
 
     const x = s
-      ? Math.round(l.left - s.left + (l.width - pitch * 78) / 2) - (l.left - s.left)
-      : (l.width - pitch * 78) / 2
+      ? Math.round(l.left - s.left + (l.width - pitch * 117) / 2) - (l.left - s.left)
+      : (l.width - pitch * 117) / 2
 
     const y = s
       ? Math.round(l.top - s.top + (l.height - pitch * 14) / 2) - (l.top - s.top)
@@ -424,7 +458,7 @@ function mountLodger(
 
     parts.stage.style.left = `${x}px`
     parts.stage.style.top = `${y}px`
-    parts.stage.style.width = `${pitch * 78}px`
+    parts.stage.style.width = `${pitch * 117}px`
     parts.stage.style.height = `${pitch * 14}px`
     measure()
   }
@@ -438,7 +472,7 @@ function mountLodger(
     }
 
     parts.grip.style.display = ""
-    const box = where === "hidden" ? { x: 213, y: 8, w: 18, h: 14 } : { x: 234, y: 18, w: 24, h: 24 }
+    const box = where === "hidden" ? { x: 213, y: 8, w: 18, h: 14 } : { x: 352, y: 18, w: 24, h: 24 }
     parts.grip.style.left = `${(box.x / W) * 100}%`
     parts.grip.style.top = `${(box.y / H) * 100}%`
     parts.grip.style.width = `${(box.w / W) * 100}%`
@@ -544,7 +578,7 @@ function mountLodger(
     send(SETTLED.snap)
     restHidden()
 
-    if (sound()) PinSound.slot(70, 78, c.x, W)
+    if (sound()) PinSound.slot(70, 117, c.x, W)
     blinkOnce()
   }
 
@@ -593,7 +627,7 @@ function mountLodger(
     {
       at: 1.35,
       run: () => {
-        if (sound()) PinSound.slot(75, 78, PIN_SLOT.x, W)
+        if (sound()) PinSound.slot(75, 117, PIN_SLOT.x, W)
       },
     },
     { at: 1.72, run: () => land(0.32) },
@@ -618,7 +652,7 @@ function mountLodger(
     c.pinOpacity = t < 1.35 ? 1 : 0
 
     poses.forEach((p, i) => {
-      const start = (7 - i) * 0.08
+      const start = (11 - i) * 0.08
       const u = seg(t, start, start + 0.28)
       p.opacity = 1 - u
       p.x = 0
@@ -804,14 +838,14 @@ function mountLodger(
     {
       at: 0.95,
       run: () => {
-        if (sound()) PinSound.slot(75, 78, HOLE.x, W)
+        if (sound()) PinSound.slot(75, 117, HOLE.x, W)
       },
     },
     // The pin board unmounts once this cue has run (`selectPinBoard`).
     { at: 1.14, run: () => blinkOnce() },
   ]
 
-  // Reverse sequence: the lodger hops into the "e" hole, grabs the corner pin, and reels all 800 pins
+  // Reverse sequence: the lodger hops into the "e" hole, grabs the corner pin, and reels all 860 pins
   // from left ("o") back into the "e" before tucking itself back inside.
   const pack = (t: number, cue: number) => {
     const reached = runCues(packCues, cue, t)
@@ -825,7 +859,7 @@ function mountLodger(
     }
 
     poses.forEach((p, i) => {
-      const start = 0.32 + (i / 7) * 0.48
+      const start = 0.32 + (i / 11) * 0.48
       const u = seg(t, start, start + 0.32)
       p.opacity = u
       p.x = 0
