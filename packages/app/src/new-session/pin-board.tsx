@@ -1025,14 +1025,13 @@ function readColors(stage: HTMLElement) {
 
   const token = (name: string, fallback: string) => rgb(style.getPropertyValue(name).trim(), fallback)
   const bg = rgb(style.backgroundColor, "#161616")
-  const faint = token("--v2-icon-icon-faint", "#5c5c5c")
 
   const levels = [
     bg,
-    mix(bg, faint, 0.5),
-    // "open" and "code" share one grey, matching the brand wordmark (was: muted for "open").
-    token("--v2-icon-icon-base", "#dbdbdb"),
-    token("--v2-icon-icon-base", "#dbdbdb"),
+    [0x28, 0x28, 0x28], // counter shadow: fixed brand value from the wordmark SVG
+    // "open" and "code" share the brand grey of the wordmark file, fixed like the file itself.
+    [0x5a, 0x58, 0x58],
+    [0x5a, 0x58, 0x58],
     [0xd9, 0x04, 0x29], // "halo" pins: the fixed brand fire red, not a theme token
   ]
 

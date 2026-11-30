@@ -3,7 +3,7 @@ import { createUniqueId, For, Show, type ComponentProps } from "solid-js"
 // OpenCodeHalo wordmark: "open" and "code" in brand grey, "halo" in the fire gradient
 // (orange -> red -> dark red, after the Halogen runtime). Geometry, counter shadows and
 // kerning follow the approved brand SVGs in packages/app/public/brand/.
-const GREY = "#dbdbdb"
+const GREY = "#5a5858"
 const SHADOW = "#282828"
 
 const COUNTERS = [
