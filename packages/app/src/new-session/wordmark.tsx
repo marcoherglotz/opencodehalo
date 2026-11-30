@@ -48,25 +48,25 @@ const LETTERS = [
   {
     cx: 132,
     weak: "M144 30H126V18H144V30Z",
-    fill: "var(--icon-strong-base)",
+    fill: "var(--icon-base)",
     stem: "M144 12H126V30H144V36H120V6H144V12Z",
   },
   {
     cx: 162,
     weak: "M168 30H156V18H168V30Z",
-    fill: "var(--icon-strong-base)",
+    fill: "var(--icon-base)",
     stem: "M168 12H156V30H168V12ZM174 36H150V6H174V36Z",
   },
   {
     cx: 192,
     weak: "M198 30H186V18H198V30Z",
-    fill: "var(--icon-strong-base)",
+    fill: "var(--icon-base)",
     stem: "M198 12H186V30H198V12ZM204 36H180V6H198V0H204V36Z",
   },
   {
     cx: 222,
     weak: "M234 24V30H216V24H234Z",
-    fill: "var(--icon-strong-base)",
+    fill: "var(--icon-base)",
     stem: "M216 12V18H228V12H216ZM234 24H216V30H234V36H210V6H234V24Z",
   },
   {

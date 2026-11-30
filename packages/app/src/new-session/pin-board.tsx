@@ -1030,7 +1030,8 @@ function readColors(stage: HTMLElement) {
   const levels = [
     bg,
     mix(bg, faint, 0.5),
-    token("--v2-icon-icon-muted", "#808080"),
+    // "open" and "code" share one grey, matching the brand wordmark (was: muted for "open").
+    token("--v2-icon-icon-base", "#dbdbdb"),
     token("--v2-icon-icon-base", "#dbdbdb"),
     [0xd9, 0x04, 0x29], // "halo" pins: the fixed brand fire red, not a theme token
   ]
