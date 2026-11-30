@@ -8,7 +8,7 @@ import type { ImageAttachmentPart, PathAttachmentPart } from "../state"
 import { insertAttachmentMention, isAttachment } from "../prompt-parts"
 import type { AttachmentDestination } from "./destination"
 import { uploads } from "./uploads"
-import { extractZip, MAX_ZIP_BYTES, type ZipOutcome } from "./zip"
+import { extractZip, type ZipOutcome } from "./zip"
 
 type PromptTarget = {
   /** The draft the prompt belongs to, which owns uploads started for it across composer remounts. */
@@ -142,12 +142,6 @@ export function createComposerAttachments(
   // while its entries are read and queued. The outcome (added files, skipped entries) is reported
   // to the host once every entry has an attachment or an upload of its own.
   const expandZip = async (file: File, target: NonNullable<ReturnType<typeof capture>>) => {
-    if (file.size > MAX_ZIP_BYTES) {
-      input.onZipResult?.({ archive: file.name, added: 0, skipped: [{ path: file.name, reason: "too-large" }] })
-
-      return
-    }
-
     const extraction = await extractZip(file, attachmentMime).catch((error) => {
       input.onUploadError(error)
 

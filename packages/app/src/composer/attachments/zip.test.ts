@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { attachmentMime } from "./attachments"
-import { extractZip, isArchiveName, isHiddenPath, prefilter, uniqueName } from "./zip"
+import { archiveSkip, extractZip, isArchiveName, isHiddenPath, MAX_ZIP_BYTES, prefilter, uniqueName } from "./zip"
 
 test("classifies archive names", () => {
   expect(isArchiveName("archive.zip")).toBe(true)
@@ -31,6 +31,11 @@ test("prefilters hidden entries, nested archives and empty files", () => {
   expect(prefilter({ path: "inner.zip", size: 4 })).toEqual({ path: "inner.zip", reason: "nested-archive" })
   expect(prefilter({ path: "empty.md", size: 0 })).toEqual({ path: "empty.md", reason: "empty" })
   expect(prefilter({ path: "docs/report.md", size: 4 })).toBeUndefined()
+})
+
+test("skips archives above the size limit before reading a byte", () => {
+  expect(archiveSkip({ name: "huge.zip", size: MAX_ZIP_BYTES + 1 })).toEqual({ path: "huge.zip", reason: "too-large" })
+  expect(archiveSkip({ name: "exact.zip", size: MAX_ZIP_BYTES })).toBeUndefined()
 })
 
 test("extracts recognized entries and reports the rest", async () => {

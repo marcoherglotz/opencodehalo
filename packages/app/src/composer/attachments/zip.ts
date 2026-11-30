@@ -44,6 +44,11 @@ export function prefilter(entry: { path: string; size: number }): SkippedZipEntr
   return undefined
 }
 
+/** The archive-level skip that ends extraction before a single byte is read. */
+export function archiveSkip(file: { name: string; size: number }): SkippedZipEntry | undefined {
+  return file.size > MAX_ZIP_BYTES ? { path: file.name, reason: "too-large" } : undefined
+}
+
 /**
  * Reads the entries of a zip archive and keeps only the files the system recognizes: every entry
  * the composer can name a mime for (see `attachmentMime`), up to `MAX_ZIP_BYTES` in total. Bytes
@@ -51,6 +56,9 @@ export function prefilter(entry: { path: string; size: number }): SkippedZipEntr
  * more than the limit; a password-protected entry makes the whole extraction fail.
  */
 export async function extractZip(file: File, classify: (file: File) => Promise<string>) {
+  const skip = archiveSkip(file)
+  if (skip) return { files: [] as File[], skipped: [skip] }
+
   const { BlobReader, BlobWriter, ZipReader } = await import("@zip.js/zip.js")
   const reader = new ZipReader(new BlobReader(file))
   const files: File[] = []
