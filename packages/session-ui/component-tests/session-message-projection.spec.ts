@@ -45,6 +45,20 @@ test("omits turn speed when a model step has no streaming time", async ({ mount 
   await expect(meta.locator('[data-slot="text-part-meta-speed"]')).toHaveCount(0)
 })
 
+test("shows the thought rate in the expanded reasoning body", async ({ mount }) => {
+  const timeline = await mount("current-session-timeline-rows--response-speed")
+
+  const thought = timeline.locator('[data-component="reasoning-part"]')
+  await expect(thought).toHaveCount(1)
+  const trigger = thought.locator("button").first()
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+
+  await trigger.click()
+  await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  // 100 reasoning tokens over the thought's 2s of thinking.
+  await expect(thought.locator('[data-slot="reasoning-part-meta"]')).toHaveText("50.0 tok/s")
+})
+
 test.describe("response duration tooltip", () => {
   test.use({ timezoneId: "America/New_York" })
 

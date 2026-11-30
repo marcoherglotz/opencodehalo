@@ -76,7 +76,7 @@ export const ResponseSpeed = {
   render: (args: { measured: boolean; steered: boolean }) => (
     <CurrentSessionTimelineLab
       title="Response speed"
-      description="Hover the response to reveal tokens per second across both model steps."
+      description="Hover the response to reveal tokens per second across both model steps; expand the thought to see its own rate."
       width="720px"
       document={{
         sessionID: CURRENT_SESSION_ID,
@@ -117,7 +117,14 @@ export const ResponseSpeed = {
             type: "assistant",
             agent: "build",
             model: LAB_MODEL,
-            content: [{ type: "text", text: "The timeline checks passed. No performance regressions were found." }],
+            content: [
+              {
+                type: "reasoning",
+                text: "Weighing the timeline measurements against the earlier runs.",
+                time: { created: LAB_TIME + 290_000, completed: LAB_TIME + 292_000 },
+              },
+              { type: "text", text: "The timeline checks passed. No performance regressions were found." },
+            ],
             tokens: { input: 2000, output: 500, reasoning: 100, cache: { read: 0, write: 0 } },
             time: {
               created: LAB_TIME + 290_000,
