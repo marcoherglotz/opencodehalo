@@ -629,16 +629,10 @@
   }
 
   [data-slot="text-part-meta-speed"] {
-    display: none;
+    display: inline-flex;
     flex: none;
     align-items: center;
     gap: 4px;
-  }
-
-  @media (hover: hover) {
-    [data-slot="text-part-meta-speed"] {
-      display: inline-flex;
-    }
   }
 
   [data-slot="text-part-meta-separator"] {
@@ -672,6 +666,14 @@
   width: 100%;
   color: var(--v2-text-text-muted);
   line-height: var(--line-height-normal);
+
+  [data-slot="reasoning-part-meta"] {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.05px;
+    color: var(--v2-text-text-faint);
+    margin-bottom: 4px;
+  }
 
   [data-component="markdown"] {
     margin-top: 0;

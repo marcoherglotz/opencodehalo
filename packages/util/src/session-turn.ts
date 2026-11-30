@@ -55,6 +55,30 @@ export function tokensPerSecond(messages: readonly Message[], message: Message, 
   return output / (total / 1_000)
 }
 
+/** The timing a reasoning part carries; client reasoning parts satisfy it as they are. */
+export interface ReasoningPart {
+  readonly time?: { readonly created: number; readonly completed?: number }
+}
+
+/**
+ * Reasoning tokens per second for the thoughts of a message, or undefined while any of them still streams.
+ *
+ * Providers report tokens per message, not per part, so the message's reasoning total is attributed to the parts
+ * by their share of the combined reasoning time — which yields one rate shared by every part of the message.
+ * A message without usage, or a part without a completion time, yields undefined.
+ */
+export function reasoningTokensPerSecond(reasoning: number | undefined, parts: readonly ReasoningPart[]) {
+  if (reasoning === undefined || reasoning <= 0 || parts.length === 0) return
+  let total = 0
+  for (const part of parts) {
+    const time = part.time
+    if (time?.completed === undefined) return
+    total += Math.max(0, time.completed - time.created)
+  }
+  if (total <= 0) return
+  return reasoning / (total / 1_000)
+}
+
 export function legacy(messages: readonly Message[]) {
   return !messages.some((message) => message.type === "idle")
 }

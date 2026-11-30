@@ -48,6 +48,29 @@ test("omits turn throughput when a stream boundary is unavailable", () => {
   expect(SessionTurn.tokensPerSecond([final], final)).toBeUndefined()
 })
 
+test("measures a thought's rate from the message's reasoning tokens", () => {
+  expect(SessionTurn.reasoningTokensPerSecond(30, [{ time: { created: 6_000, completed: 8_000 } }])).toBe(15)
+})
+
+test("shares reasoning tokens across parts by duration, one rate per message", () => {
+  const parts = [{ time: { created: 6_000, completed: 8_000 } }, { time: { created: 8_000, completed: 15_000 } }]
+
+  // 30 tokens over the 9s both parts spent thinking: each part's share keeps every part at the same rate.
+  expect(SessionTurn.reasoningTokensPerSecond(30, parts)).toBe(30 / 9)
+})
+
+test("omits the thought rate without usage, without parts, or while a part streams", () => {
+  expect(SessionTurn.reasoningTokensPerSecond(undefined, [{ time: { created: 1, completed: 2 } }])).toBeUndefined()
+  expect(SessionTurn.reasoningTokensPerSecond(0, [{ time: { created: 1, completed: 2 } }])).toBeUndefined()
+  expect(SessionTurn.reasoningTokensPerSecond(30, [])).toBeUndefined()
+  expect(SessionTurn.reasoningTokensPerSecond(30, [{ time: { created: 1 } }])).toBeUndefined()
+  expect(SessionTurn.reasoningTokensPerSecond(30, [{ time: { created: 1, completed: 2 } }, { time: { created: 2 } }])).toBeUndefined()
+})
+
+test("omits the thought rate when the parts have no duration", () => {
+  expect(SessionTurn.reasoningTokensPerSecond(30, [{ time: { created: 5, completed: 5 } }])).toBeUndefined()
+})
+
 test.each([false, true])(
   "measures historical footers without later inputs or incomplete steps (indexed: %s)",
   (indexed) => {

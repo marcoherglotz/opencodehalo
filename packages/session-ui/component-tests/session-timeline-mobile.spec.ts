@@ -26,7 +26,7 @@ test.describe("touch timeline", () => {
     await expect(responseMeta).not.toContainText("Build")
     await expect(responseMeta).not.toContainText("Sonnet")
     await expect(responseMeta.locator('[data-slot="text-part-meta-speed"]')).toHaveText("·60.0 tok/s")
-    await expect(responseMeta.locator('[data-slot="text-part-meta-speed"]')).toBeHidden()
+    await expect(responseMeta.locator('[data-slot="text-part-meta-speed"]')).toBeVisible()
   })
 
   test("keeps the always-shown chevron clear of the prompt's text", async ({ mount }) => {

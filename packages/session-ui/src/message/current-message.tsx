@@ -76,6 +76,8 @@ export function SessionAssistantContent(props: {
   keepCopyVisible?: boolean
   turnDurationMs?: number | null
   turnTokensPerSecond?: number
+  /** The reasoning rate for the current part, forwarded to its expanded body. */
+  reasoningTokensPerSecond?: number
   sources?: TurnSources
   onOpenSources?: () => void
   media?: TurnMediaFiles
@@ -109,6 +111,7 @@ export function SessionAssistantContent(props: {
             id={props.contentID}
             content={content()}
             streaming={false}
+            tokensPerSecond={props.reasoningTokensPerSecond}
             defaultOpen={props.reasoningDefaultOpen}
             open={props.toolOpen}
             onOpenChange={props.onToolOpenChange}

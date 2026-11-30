@@ -700,6 +700,22 @@ export function createSessionTimelineRowRenderer(input: {
       })
     })
 
+    // The rate shown in a reasoning part's expanded body, attributed from the message's reasoning tokens.
+    const reasoningTokensPerSecond = createMemo(() => {
+      const item = content()
+
+      if (item?.type !== "reasoning") return undefined
+
+      const assistant = message()
+
+      if (!assistant) return undefined
+
+      return SessionTurn.reasoningTokensPerSecond(
+        assistant.tokens?.reasoning,
+        assistant.content.flatMap((part) => (part.type === "reasoning" ? [part] : [])),
+      )
+    })
+
     const disclosureKey = () => (content()?.type === "reasoning" ? ref()!.partID : row().group.key)
 
     return (
@@ -715,6 +731,7 @@ export function createSessionTimelineRowRenderer(input: {
                 keepCopyVisible={latestCopyTurn() === row().userMessageID}
                 turnDurationMs={duration(row().userMessageID)}
                 turnTokensPerSecond={turnTokensPerSecond()}
+                reasoningTokensPerSecond={reasoningTokensPerSecond()}
                 sources={turnSourcesValue()}
                 onOpenSources={() => sourcesHost?.open(row().userMessageID)}
                 media={turnMediaValue()}

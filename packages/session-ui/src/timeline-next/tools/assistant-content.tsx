@@ -25,6 +25,8 @@ export function AssistantContent(props: {
   keepCopyVisible?: boolean
   turnDurationMs?: number | null
   turnTokensPerSecond?: number
+  /** The reasoning rate for the current part, forwarded to its expanded body. */
+  reasoningTokensPerSecond?: number
   sources?: TurnSources
   onOpenSources?: () => void
   media?: TurnMediaFiles
@@ -58,6 +60,7 @@ export function AssistantContent(props: {
           <ThoughtRow
             parts={[{ ...content(), id: props.contentID }]}
             streaming={false}
+            tokensPerSecond={props.reasoningTokensPerSecond}
             defaultOpen={props.reasoningDefaultOpen}
             open={props.toolOpen}
             onOpenChange={props.onToolOpenChange}

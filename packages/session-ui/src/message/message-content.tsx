@@ -1321,6 +1321,8 @@ export function AssistantReasoningContent(props: {
   /** Finished thoughts that follow this one with nothing between, shown and timed with it. */
   more?: { id: string; content: SessionMessageAssistantReasoning }[]
   streaming: boolean
+  /** The message's reasoning rate, shown in the expanded body; see SessionTurn.reasoningTokensPerSecond. */
+  tokensPerSecond?: number
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -1330,6 +1332,15 @@ export function AssistantReasoningContent(props: {
   const heading = createMemo(() => (props.streaming ? reasoningHeading(props.content.text) : ""))
 
   const parts = createMemo(() => [{ id: props.id, content: props.content }, ...(props.more ?? [])])
+
+  const speed = createMemo(() => {
+    const value = props.tokensPerSecond
+    if (value === undefined) return undefined
+
+    return i18n.t("ui.message.tokensPerSecond", {
+      value: new Intl.NumberFormat(i18n.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
+    })
+  })
 
   const duration = createMemo(() => {
     const times = parts().flatMap((part) => {
@@ -1400,6 +1411,9 @@ export function AssistantReasoningContent(props: {
           </div>
         )}
       >
+        <Show when={speed()}>
+          {(value) => <div data-slot="reasoning-part-meta">{value()}</div>}
+        </Show>
         <Show
           when={props.more?.length}
           fallback={<PacedMarkdown text={props.content.text} cacheKey={props.id} streaming={props.streaming} />}

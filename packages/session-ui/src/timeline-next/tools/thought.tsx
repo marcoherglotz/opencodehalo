@@ -14,12 +14,23 @@ export type ThoughtPart = SessionMessageAssistantReasoning & { id: string; strea
 export function ThoughtRow(props: {
   parts: ThoughtPart[]
   streaming: boolean
+  /** The message's reasoning rate, shown in the expanded body; see SessionTurn.reasoningTokensPerSecond. */
+  tokensPerSecond?: number
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
   onContentRendered?: () => void
 }) {
   const i18n = useI18n()
+
+  const speed = createMemo(() => {
+    const value = props.tokensPerSecond
+    if (value === undefined) return undefined
+
+    return i18n.t("ui.message.tokensPerSecond", {
+      value: new Intl.NumberFormat(i18n.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
+    })
+  })
 
   const duration = createMemo(() => {
     const durations = props.parts.flatMap((part) =>
@@ -70,6 +81,9 @@ export function ThoughtRow(props: {
           </div>
         }
       >
+        <Show when={speed()}>
+          {(value) => <div data-slot="reasoning-part-meta">{value()}</div>}
+        </Show>
         <div data-slot="reasoning-part-run">
           <Index each={props.parts}>
             {(part) => (
