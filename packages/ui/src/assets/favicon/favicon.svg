@@ -1,7 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512"><svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="512" height="512" fill="#131010"></rect>
-<path d="M320 224V352H192V224H320Z" fill="#5A5858"></path>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z" fill="white"></path>
+  <rect width="512" height="512" fill="#131010"/>
+  <defs>
+    <linearGradient id="fire" x1="0" y1="0" x2="0" y2="110.143" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff5400"/>
+      <stop offset="0.45" stop-color="#d90429"/>
+      <stop offset="1" stop-color="#660708"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(102.2 35.7) scale(4) translate(-736 0)">
+    <rect x="735.66" y="54.69" width="73.73" height="55.35" fill="#282828"/>
+    <path d="m 791.384,36.4286 h -36.923 l -0.2,73.7144 h 37.123 z m 18.462,73.7144 H 736 V 0 h 18.461 v 18 h 55.385 z" fill="url(#fire)"/>
+  </g>
+
 </svg><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
 @media (prefers-color-scheme: dark) { :root { filter: none; } }
 </style></svg>
