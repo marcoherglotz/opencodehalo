@@ -8,6 +8,7 @@ import type { ImageAttachmentPart, PathAttachmentPart } from "../state"
 import { insertAttachmentMention, isAttachment } from "../prompt-parts"
 import type { AttachmentDestination } from "./destination"
 import { uploads } from "./uploads"
+import { extractZip, MAX_ZIP_BYTES, type ZipOutcome } from "./zip"
 
 type PromptTarget = {
   /** The draft the prompt belongs to, which owns uploads started for it across composer remounts. */
@@ -30,6 +31,8 @@ export type ComposerAttachmentConfig = {
   onError: (error: unknown) => void
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- a failed upload is opaque; the host formats it
   onUploadError: (error: unknown) => void
+  /** Reports how an expanded archive turned out: the files it added and the entries it skipped. */
+  onZipResult?: (result: ZipOutcome) => void
   readClipboardImage?: () => Promise<File | null>
   getPathForFile?: (file: File) => string
   onDragCancel?: (callback: () => void) => () => void
@@ -85,7 +88,21 @@ export function createComposerAttachments(
   // tools open; those bytes never enter the store, and never get base64-encoded into the request.
   const add = async (file: File, target = capture(), options?: AddOptions) => {
     if (!target) return false
-    const mime = await attachmentMime(file)
+    if (isZipUpload(file)) {
+      void expandZip(file, target)
+
+      return true
+    }
+
+    return addFile(file, await attachmentMime(file), target, options)
+  }
+
+  const addFile = async (
+    file: File,
+    mime: string,
+    target: NonNullable<ReturnType<typeof capture>>,
+    options?: AddOptions,
+  ) => {
     const destination = input.destination()
 
     if (native(mime, destination.input) && file.size <= MAX_INLINE_BYTES) return addInline(file, mime, target, options)
@@ -119,6 +136,35 @@ export function createComposerAttachments(
     }
 
     target.prompt.set(next, cursor)
+  }
+
+  // An archive is expanded off the call path like a staged upload: the prompt can be written on
+  // while its entries are read and queued. The outcome (added files, skipped entries) is reported
+  // to the host once every entry has an attachment or an upload of its own.
+  const expandZip = async (file: File, target: NonNullable<ReturnType<typeof capture>>) => {
+    if (file.size > MAX_ZIP_BYTES) {
+      input.onZipResult?.({ archive: file.name, added: 0, skipped: [{ path: file.name, reason: "too-large" }] })
+
+      return
+    }
+
+    const extraction = await extractZip(file, attachmentMime).catch((error) => {
+      input.onUploadError(error)
+
+      return undefined
+    })
+
+    if (!extraction) return
+    const added = await extraction.files.reduce(
+      async (count, entry) => {
+        const previous = await count
+
+        return (await addFile(entry, await attachmentMime(entry), target)) ? previous + 1 : previous
+      },
+      Promise.resolve(0),
+    )
+
+    input.onZipResult?.({ archive: file.name, added, skipped: extraction.skipped })
   }
 
   const addInline = async (
@@ -353,6 +399,12 @@ function dragType(data: DataTransfer | null) {
   return null
 }
 
+// Zips are expanded into their entries before routing; drag sources often omit the file type, so
+// the extension decides together with it.
+function isZipUpload(file: File) {
+  return file.type === "application/zip" || file.name.toLowerCase().endsWith(".zip")
+}
+
 const imageMimes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"])
 
 // The server rejects inline attachments above this size, so larger media takes the path route.
@@ -387,7 +439,7 @@ const textMimes = new Set([
 
 // Text-like files normalize to text/plain so the chip labels them as text; every other file keeps
 // a binary type. Delivery is decided separately: native media inline, everything else by path.
-async function attachmentMime(file: File) {
+export async function attachmentMime(file: File) {
   const type = file.type.split(";", 1)[0]?.trim().toLowerCase() ?? ""
 
   if (imageMimes.has(type) || type === "application/pdf") return type

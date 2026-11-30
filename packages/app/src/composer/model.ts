@@ -37,6 +37,7 @@ import { createComposerSubmit } from "./submit"
 import { composerSubmitView } from "./machine"
 import { isComposerPopoverOpen } from "./suggestions/machine"
 import { useAttachmentDestination } from "./attachments/destination"
+import { MAX_ZIP_BYTES } from "./attachments/zip"
 import { parseClientSlashCommand } from "./client-slash-command"
 import { composerSecrets, secretScopeKey } from "@/secrets/composer-secret-state"
 
@@ -601,6 +602,25 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
           title: language.t("prompt.toast.uploadFailed.title"),
           description: composerErrorMessage(language, error),
         }),
+      onZipResult: (result) =>
+        showToast(
+          result.skipped[0]?.reason === "too-large"
+            ? {
+                variant: "error",
+                title: language.t("prompt.toast.zipTooLarge.title"),
+                description: language.t("prompt.toast.zipTooLarge.description", {
+                  archive: result.archive,
+                  limit: String(Math.round(MAX_ZIP_BYTES / (1024 * 1024))),
+                }),
+              }
+            : {
+                title: language.t("prompt.toast.zipExpanded.title", { archive: result.archive }),
+                description: language.t("prompt.toast.zipExpanded.description", {
+                  added: String(result.added),
+                  skipped: String(result.skipped.length),
+                }),
+              },
+        ),
       onError: (error) =>
         showToast({
           variant: "error",

@@ -358,6 +358,10 @@ export const dict = {
   "session.child.backToParent": "Zurück zur Hauptsitzung.",
   "prompt.action.attachFile": "Datei anhängen",
   "prompt.toast.attachmentDuplicate.title": "Diese Datei wurde bereits hochgeladen",
+  "prompt.toast.zipTooLarge.title": "Archiv zu groß",
+  "prompt.toast.zipTooLarge.description": "{{archive}} überschreitet das Limit von {{limit}} MB für Archive.",
+  "prompt.toast.zipExpanded.title": "Archiv {{archive}} entpackt",
+  "prompt.toast.zipExpanded.description": "{{added}} Dateien hinzugefügt, {{skipped}} übersprungen.",
   "prompt.toast.modelAgentRequired.title": "Wählen Sie einen Agenten und ein Modell",
   "prompt.toast.modelAgentRequired.description":
     "Wählen Sie einen Agenten und ein Modell, bevor Sie eine Eingabe senden.",
