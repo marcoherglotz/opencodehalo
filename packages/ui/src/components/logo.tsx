@@ -36,14 +36,14 @@ export const Splash = (props: Pick<ComponentProps<"svg">, "ref" | "class">) => {
   )
 }
 
-// The 352×42 OpenCodeHalo wordmark: "open" and "code" in theme tokens, "halo" in the fire gradient.
+// The 354×42 OpenCodeHalo wordmark: "open" and "code" in theme tokens, "halo" in the fire gradient.
 export const Logo = (props: { class?: string }) => {
   const fire = createUniqueId()
 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 352 42"
+      viewBox="0 0 354 42"
       fill="none"
       classList={{ [props.class ?? ""]: !!props.class }}
     >
@@ -71,17 +71,14 @@ export const Logo = (props: { class?: string }) => {
         <path d="M198 12H186V30H198V12ZM204 36H180V6H198V0H204V36Z" fill="#5a5858" />
         <path d="M234 24V30H216V24H234Z" fill="#282828" />
         <path d="M216 12V18H228V12H216ZM234 24H216V30H234V36H210V6H234V24Z" fill="#5a5858" />
-        <path d="M239.8 35.95H263.82V17.86H239.8Z" fill="#282828" />
-        <path d="M257.66 11.86H245.64L245.57 35.86H257.66ZM263.67 35.86H239.63V0H245.64V5.86H263.67Z" fill={`url(#${fire})`} />
-        <path d="M286.96 30.14H274.94V24.14H286.96V30.14Z" fill="#282828" />
-        <path
-          d="M286.96 30.14V24.14L274.94 24.14V30.14ZM268.93 18.14H274.94L277.95 18.14L282.45 18.14L286.96 18.14V12.14L268.93 12.14V6.14H274.94L280.95 6.14L286.96 6.14L292.97 6.14V36.14H268.93V31.64V27.14V24.14Z"
-          fill={`url(#${fire})`}
-        />
-        <path d="M298.59 36.34H322.61V18.26H298.59Z" fill="#282828" />
-        <path d="M304.24 24.23V30.23H322.28V36.23H298.23V0H304.24Z" fill={`url(#${fire})`} />
-        <path d="M345.57 30.14H333.55V12.14H345.57V30.14Z" fill="#282828" />
-        <path d="M345.57 12.14H333.55V30.14H345.57ZM351.58 36.14H327.53V6.14H351.58Z" fill={`url(#${fire})`} />
+        <path d="M240 36H264V18H240Z" fill="#282828" />
+        <path d="M258 12H246L246 36H258ZM264 36H240V0H246V6H264Z" fill={`url(#${fire})`} />
+        <path d="M288 30H276V24H288V30Z" fill="#282828" />
+        <path d="M288 30V24L276 24V30ZM270 18H276L279 18L283 18L288 18V12L270 12V6H276L282 6L288 6L294 6V36H270V32V27V24Z" fill={`url(#${fire})`} />
+        <path d="M300 36H324V18H300Z" fill="#282828" />
+        <path d="M306 12V18ZM306 24V30H324V36H300V0H306Z" fill={`url(#${fire})`} />
+        <path d="M348 30H336V12H348V30Z" fill="#282828" />
+        <path d="M348 12H336V30H348ZM354 36H330V6H354Z" fill={`url(#${fire})`} />
       </g>
     </svg>
   )
