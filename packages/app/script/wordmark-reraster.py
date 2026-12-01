@@ -183,8 +183,8 @@ def write_png(path, grid):
             ch = grid[r][c]
             rgba = (0, 0, 0, 0) if ch == "." else (*SHADOW, 255) if ch == "1" else (
                 (*GREY_INK, 255) if ch in "23" else (*fire_color(CELL * r + CELL / 2), 255))
-            line += bytes(rgba)
-        body += (b"\x00" + bytes(line)) * PX
+            line += bytes(rgba) * PX  # horizontal upscale: one raster point -> PX px wide
+        body += (b"\x00" + bytes(line)) * PX  # vertical upscale: repeat the scanline PX times
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)

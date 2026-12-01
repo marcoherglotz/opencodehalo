@@ -89,7 +89,7 @@ const LETTERS = [
   },
   {
     cx: 342,
-    weak: "M348 30H336V12H348V30Z",
+    weak: "M348 30H336V18H348V30Z",
     fill: HALO_FIRE,
     stem: "M348 12H336V30H348ZM354 36H330V6H354Z",
   },

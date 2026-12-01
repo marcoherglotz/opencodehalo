@@ -77,7 +77,7 @@ export const Logo = (props: { class?: string }) => {
         <path d="M288 30V24L276 24V30ZM270 18H276L279 18L283 18L288 18V12L270 12V6H276L282 6L288 6L294 6V36H270V32V27V24Z" fill={`url(#${fire})`} />
         <path d="M300 36H324V18H300Z" fill="#282828" />
         <path d="M306 12V18ZM306 24V30H324V36H300V0H306Z" fill={`url(#${fire})`} />
-        <path d="M348 30H336V12H348V30Z" fill="#282828" />
+        <path d="M348 30H336V18H348V30Z" fill="#282828" />
         <path d="M348 12H336V30H348ZM354 36H330V6H354Z" fill={`url(#${fire})`} />
       </g>
     </svg>
