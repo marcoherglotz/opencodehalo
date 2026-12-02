@@ -287,6 +287,15 @@ describe("ocr_document", () => {
     }),
   )
 
+  it.live("puts the Markdown next to the document, not next to the session", () =>
+    Effect.sync(() => {
+      expect(OcrDocumentTool.defaultOutput("scan.png", "/run")).toBe("scan.ocr.md")
+      expect(OcrDocumentTool.defaultOutput("docs/deep/cert.pdf", "/run")).toBe("docs/deep/cert.ocr.md")
+      expect(OcrDocumentTool.defaultOutput("/tmp/opencode-ocr-test.png", "/run")).toBe("/tmp/opencode-ocr-test.ocr.md")
+      expect(OcrDocumentTool.defaultOutput("https://example.com/cert.pdf", "/run")).toBe("/run/cert.ocr.md")
+    }),
+  )
+
   it.live("accepts only well-formed page ranges", () =>
     Effect.sync(() => {
       expect(OcrDocumentTool.isPageRange("1-3")).toBe(true)

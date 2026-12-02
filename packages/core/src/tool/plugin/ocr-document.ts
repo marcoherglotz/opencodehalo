@@ -439,9 +439,11 @@ function stem(file: string) {
 }
 
 /** Where the Markdown goes when `output` is unset: beside the file, or in the run folder for a URL. */
-function defaultOutput(document: string, directory: string) {
+export function defaultOutput(document: string, directory: string) {
   const name = `${stem(path.basename(document))}.ocr.md`
-  return /^https?:\/\//i.test(document) ? path.join(directory, name) : name
+  // Keeping the document's own directory matters: a bare name would resolve to the session
+  // directory instead, so an outside document would not get its Markdown next to it.
+  return /^https?:\/\//i.test(document) ? path.join(directory, name) : path.join(path.dirname(document), name)
 }
 
 /** `[1,2,4]` → `"1-2,4"`: the pages a result says it covered. */
