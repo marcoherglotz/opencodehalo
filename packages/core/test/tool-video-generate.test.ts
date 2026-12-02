@@ -71,6 +71,7 @@ const it = testEffect(
       Generate.Service.of({
         text: () => Effect.succeed(""),
         image: () => Effect.die("unused"),
+        embeddings: () => Effect.die("unused"),
         decisions: (input) =>
           Effect.sync(() => {
             fixture.decisions.push(input)

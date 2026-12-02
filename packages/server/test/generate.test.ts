@@ -25,6 +25,7 @@ const generate = makeLocationNode({
             ),
           ),
         image: () => Effect.die("unused"),
+        embeddings: () => Effect.die("unused"),
         decisions: () => Effect.die("unused"),
         speech: () => Effect.die("unused"),
         transcription: () => Effect.die("unused"),

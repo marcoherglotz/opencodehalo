@@ -15,6 +15,8 @@ import {
 import type {
   DecisionRequest,
   DecisionResult,
+  EmbeddingRequest,
+  EmbeddingResult,
   ImageFile,
   ImageRequest,
   ImageResult,
@@ -132,6 +134,7 @@ export type Error =
 export interface Interface {
   readonly text: (input: TextInput) => Effect.Effect<string, Error>
   readonly image: (input: ImageRequest) => Effect.Effect<ImageResult, Error>
+  readonly embeddings: (input: EmbeddingRequest) => Effect.Effect<EmbeddingResult, Error>
   readonly decisions: (input: DecisionRequest) => Effect.Effect<DecisionResult, Error>
   readonly speech: (input: SpeechRequest) => Effect.Effect<SpeechResult, Error>
   readonly transcription: (input: TranscriptionRequest) => Effect.Effect<TranscriptionResult, Error>
@@ -197,9 +200,15 @@ export const layer = Layer.effect(
 
     // A ref no model of this type has: another type's model (422) or no model at all (404).
     const missing = Effect.fnUntraced(function* (ref: Model.Ref, type: Model.Type) {
-      const other = (yield* models.available(["chat", "image", "video", "decision", "speech", "transcription"])).find(
-        (model) => model.providerID === ref.providerID && model.id === ref.id,
-      )
+      const other = (yield* models.available([
+        "chat",
+        "image",
+        "video",
+        "decision",
+        "speech",
+        "transcription",
+        "embedding",
+      ])).find((model) => model.providerID === ref.providerID && model.id === ref.id)
       if (other)
         return yield* new UnsupportedModelError({
           providerID: ref.providerID,
@@ -253,6 +262,30 @@ export const layer = Layer.effect(
           : { tokens: { input: usage.inputTokens, output: usage.outputTokens } }),
         ...(response.native ? { native: plainJson(response.native) } : {}),
       } satisfies ImageResult
+    })
+
+    const embeddings = Effect.fn("Generate.embeddings")(function* (input: EmbeddingRequest) {
+      const model = yield* resolver
+        .resolveEmbedding(input.model)
+        .pipe(Effect.mapError((error) => resolutionError(input.model, "embedding", error)))
+      if (!model) return yield* missing(input.model, "embedding")
+      const response = yield* ai.embedding
+        .generate({
+          model,
+          values: input.texts,
+          ...(input.inputType === undefined ? {} : { inputType: input.inputType }),
+          ...(input.dimensions === undefined ? {} : { dimensions: input.dimensions }),
+        })
+        .pipe(
+          Effect.provideService(AI.Service, llm),
+          ModelRetry.retryOneShot,
+          Effect.mapError((error) => providerError(input.model, error)),
+        )
+      return {
+        embeddings: response.embeddings,
+        ...(response.usage?.inputTokens === undefined ? {} : { tokens: { input: response.usage.inputTokens } }),
+        ...(response.native ? { native: plainJson(response.native) } : {}),
+      } satisfies EmbeddingResult
     })
 
     const decisions = Effect.fn("Generate.decisions")(function* (input: DecisionRequest) {
@@ -388,6 +421,7 @@ export const layer = Layer.effect(
     return Service.of({
       text: (input) => credentials(runText(input)),
       image: (input) => credentials(image(input)),
+      embeddings: (input) => credentials(embeddings(input)),
       decisions: (input) => credentials(decisions(input)),
       speech: (input) => credentials(speech(input)),
       transcription: (input) => credentials(transcription(input)),

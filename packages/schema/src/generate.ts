@@ -349,3 +349,25 @@ export const TranscriptionResult = Schema.Struct({
   language: Schema.String.pipe(optional),
   durationSeconds: Schema.Number.pipe(optional),
 }).annotate({ identifier: "Generate.TranscriptionResult" })
+
+// ---------------------------------------------------------------------------
+// Embeddings
+// ---------------------------------------------------------------------------
+
+export interface EmbeddingRequest extends Schema.Schema.Type<typeof EmbeddingRequest> {}
+export const EmbeddingRequest = Schema.Struct({
+  model: Model.Ref,
+  texts: Schema.Array(Schema.String)
+    .check(Schema.isMinLength(1), Schema.isMaxLength(32))
+    .annotate(description("The texts to embed, in order; between 1 and 32 of them")),
+  inputType: Schema.Literals(["query", "document"]).pipe(optional),
+  dimensions: PositiveInt.pipe(optional),
+}).annotate({ identifier: "Generate.EmbeddingRequest" })
+
+// One vector per text, in the order the texts were given.
+export interface EmbeddingResult extends Schema.Schema.Type<typeof EmbeddingResult> {}
+export const EmbeddingResult = Schema.Struct({
+  embeddings: Schema.Array(Schema.Array(Schema.Number)),
+  tokens: Usage.pipe(optional),
+  native: Native.pipe(optional),
+}).annotate({ identifier: "Generate.EmbeddingResult" })

@@ -14,6 +14,7 @@ const generate = makeLocationNode({
     Generate.Service.of({
       text: () => Effect.succeed(42 as unknown as string),
       image: () => Effect.die("unused"),
+      embeddings: () => Effect.die("unused"),
       decisions: () => Effect.die("unused"),
       speech: () => Effect.die("unused"),
       transcription: () => Effect.die("unused"),

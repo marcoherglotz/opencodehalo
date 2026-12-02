@@ -81,6 +81,7 @@ import { GlobTool } from "../tool/plugin/glob.js"
 import { GrepTool } from "../tool/plugin/grep.js"
 import { ClassifyTool } from "../tool/plugin/classify.js"
 import { ImageGenerateTool } from "../tool/plugin/image-generate.js"
+import { GenerateEmbeddingTool } from "../tool/plugin/generate-embedding.js"
 import { OcrDocumentTool } from "../tool/plugin/ocr-document.js"
 import { SpeakTool } from "../tool/plugin/speak.js"
 import { VideoGenerateTool } from "../tool/plugin/video-generate.js"
@@ -235,6 +236,7 @@ const pre = [
   GlobTool.Plugin,
   GrepTool.Plugin,
   ImageGenerateTool.Plugin,
+  GenerateEmbeddingTool.Plugin,
   OcrDocumentTool.Plugin,
   SpeakTool.Plugin,
   VideoGenerateTool.Plugin,

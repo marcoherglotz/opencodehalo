@@ -78,6 +78,7 @@ const it = testEffect(
               Effect.suspend(() => (fixture.failure ? Effect.fail(fixture.failure) : Effect.succeed(fixture.result))),
             ),
           ),
+        embeddings: () => Effect.die("unused"),
         decisions: () => Effect.die("unused"),
         speech: () => Effect.die("unused"),
         transcription: () => Effect.die("unused"),

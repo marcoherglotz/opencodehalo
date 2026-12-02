@@ -7,6 +7,7 @@ import {
   LanguageModel,
   ProviderConfigurationError,
   type DecisionModel,
+  type EmbeddingModel,
   type ImageModel,
   type SpeechModel,
   type TranscriptionModel,
@@ -161,6 +162,8 @@ export interface Interface {
   readonly resolveSpeech: (ref: Ref) => Effect.Effect<SpeechModel | undefined, MediaError>
   /** An enabled transcription model by ref, or undefined when no transcription model has that ref. */
   readonly resolveTranscription: (ref: Ref) => Effect.Effect<TranscriptionModel | undefined, MediaError>
+  /** An enabled embedding model by ref, or undefined when no embedding model has that ref. */
+  readonly resolveEmbedding: (ref: Ref) => Effect.Effect<EmbeddingModel | undefined, MediaError>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@opencode/ModelResolver") {}
@@ -354,7 +357,7 @@ const loadCatalogPackage = Effect.fn("ModelResolver.loadCatalogPackage")(functio
   return { resolved, configured, module, settings }
 })
 
-type MediaModel = ImageModel | VideoModel | DecisionModel | SpeechModel | TranscriptionModel
+type MediaModel = ImageModel | VideoModel | DecisionModel | SpeechModel | TranscriptionModel | EmbeddingModel
 
 /**
  * Builds an image, video, decision, speech or transcription model from its catalog package. The entrypoint
@@ -644,6 +647,9 @@ export const layer = Layer.effect(
       }),
       resolveTranscription: Effect.fn("ModelResolver.resolveTranscription")(function* (ref) {
         return yield* loadMedia(ref, "transcription")
+      }),
+      resolveEmbedding: Effect.fn("ModelResolver.resolveEmbedding")(function* (ref) {
+        return yield* loadMedia(ref, "embedding")
       }),
     })
   }),
