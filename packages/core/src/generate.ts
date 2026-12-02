@@ -5,7 +5,9 @@ import {
   AI,
   AIError,
   Media,
+  MediaPart,
   Message,
+  TextPart,
   type VideoAspectRatio,
   type VideoModel,
   type VideoStatus,
@@ -13,6 +15,7 @@ import {
 import type {
   DecisionRequest,
   DecisionResult,
+  ImageFile,
   ImageRequest,
   ImageResult,
   SpeechRequest,
@@ -35,6 +38,13 @@ import { ModelRetry } from "./model-retry.js"
 export interface TextInput {
   readonly prompt: string
   readonly model?: Model.Ref
+  /**
+   * Images the model reads next to `prompt`, in order: what turns a text-only call into a vision
+   * or an OCR one. `prompt` becomes the text part of the same user message.
+   */
+  readonly images?: readonly ImageFile[]
+  readonly maxTokens?: number
+  readonly temperature?: number
 }
 
 export interface VideoInput {
@@ -155,14 +165,28 @@ export const layer = Layer.effect(
       if (!resolved && input.model) return yield* missing(input.model, "chat")
       if (!resolved)
         return yield* new UnavailableError({ message: "No model specified and no supported model is available" })
+      const generation = {
+        ...(input.maxTokens === undefined ? {} : { maxTokens: input.maxTokens }),
+        ...(input.temperature === undefined ? {} : { temperature: input.temperature }),
+      }
+      // Gateways require session attribution even for a stateless call; no Session is stored.
+      const headers = { "x-opencode-session": SessionID.create() }
       const response = yield* llm
         .generate(
-          ai.request({
-            model: resolved.model,
-            prompt: input.prompt,
-            // Gateways require session attribution even for a stateless call; no Session is stored.
-            http: { headers: { "x-opencode-session": SessionID.create() } },
-          }),
+          input.images?.length
+            ? ai.request({
+                model: resolved.model,
+                // `prompt` becomes the text part of the message the images are attached to.
+                messages: [
+                  Message.user([
+                    TextPart.make(input.prompt),
+                    ...input.images.map((image) => MediaPart.make(Media.base64(image.data, image.mime))),
+                  ]),
+                ],
+                ...generation,
+                http: { headers },
+              })
+            : ai.request({ model: resolved.model, prompt: input.prompt, ...generation, http: { headers } }),
         )
         .pipe(
           ModelRetry.retryOneShot,
