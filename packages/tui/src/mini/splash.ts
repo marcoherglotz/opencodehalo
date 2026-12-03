@@ -15,7 +15,7 @@ import {
 } from "@opentui/core"
 import { Locale } from "../util/locale"
 import { stringWidth } from "../util/string-width"
-import { go } from "../logo"
+import { wordmark } from "../logo"
 import { monoTruncate } from "./mono"
 import type { RunSplashTheme } from "./theme"
 
@@ -36,35 +36,6 @@ type SplashWriterInput = SplashInput & {
 export type SplashMeta = {
   title: string
   session_id: string
-}
-
-type Cell = {
-  char: string
-  mark: "text" | "full" | "mix" | "top"
-}
-
-function cells(line: string): Cell[] {
-  const list: Cell[] = []
-  for (const char of line) {
-    if (char === "_") {
-      list.push({ char: " ", mark: "full" })
-      continue
-    }
-
-    if (char === "^") {
-      list.push({ char: "▀", mark: "mix" })
-      continue
-    }
-
-    if (char === "~") {
-      list.push({ char: "▀", mark: "top" })
-      continue
-    }
-
-    list.push({ char, mark: "text" })
-  }
-
-  return list
 }
 
 function title(text: string | undefined, mono = false): string {
@@ -147,24 +118,11 @@ function draw(
     top: number
     fg: ColorInput
     shadow: ColorInput
-    attrs?: number
   },
 ) {
   let x = input.left
-  for (const cell of cells(row)) {
-    if (cell.mark === "full" || cell.mark === "mix") {
-      push(lines, x, input.top, cell.char, input.fg, input.shadow, input.attrs)
-      x += 1
-      continue
-    }
-
-    if (cell.mark === "top") {
-      push(lines, x, input.top, cell.char, input.shadow, undefined, input.attrs)
-      x += 1
-      continue
-    }
-
-    push(lines, x, input.top, cell.char, input.fg, undefined, input.attrs)
+  for (const cell of row) {
+    if (cell !== " ") push(lines, x, input.top, "█", cell === "S" ? input.shadow : input.fg)
     x += 1
   }
 }
@@ -176,7 +134,8 @@ function buildExit(input: SplashWriterInput, ctx: ScrollbackRenderContext): Scro
   const left = input.theme.left
   const right = input.theme.right
   const leftShadow = input.theme.leftShadow
-  const mark = input.mono ? ["[O]"] : go.right.slice(1)
+  // The mark's first and last grid rows are empty padding; the banner wants the inked rows only.
+  const mark = input.mono ? ["[O]"] : wordmark("mark").filter((row) => row.trim())
   const top = 1
   const body_left = (mark[0]?.length ?? 0) + 2
   const session = "Session  "
@@ -187,6 +146,11 @@ function buildExit(input: SplashWriterInput, ctx: ScrollbackRenderContext): Scro
 
   if (wide) {
     for (let i = 0; i < mark.length; i += 1) {
+      if (input.mono) {
+        push(lines, 0, top + i, mark[i] ?? "", left)
+        continue
+      }
+
       draw(lines, mark[i] ?? "", {
         left: 0,
         top: top + i,

@@ -1,82 +1,53 @@
-import { RGBA, TextAttributes } from "@opentui/core"
-import { For, type JSX } from "solid-js"
+import { RGBA } from "@opentui/core"
+import { For } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
-import { go, halo, logo } from "../logo"
+import { brand, fit, wordmark } from "../logo"
+
+// The brand gradient is vertical, so each wordmark row carries its own fire colour.
+const fire = brand.fire.map((hex) => RGBA.fromHex(hex))
+
+/** Groups a row into runs of one cell kind, so a row costs a few renderables instead of 118. */
+function runs(row: string) {
+  const out: { cell: string; text: string }[] = []
+  for (const cell of row) {
+    const last = out[out.length - 1]
+    if (last?.cell === cell) last.text += cell
+    else out.push({ cell, text: cell })
+  }
+  return out
+}
 
 export function Logo() {
   const theme = useTheme()
   const dimensions = useTerminalDimensions()
-
-  const renderLine = (line: string, fg: RGBA, bold: boolean): JSX.Element[] => {
-    const shadow = tint(theme.background.base, fg, 0.25)
-    const attrs = bold ? TextAttributes.BOLD : undefined
-    return Array.from(line).map((char) => {
-      if (char === "_") {
-        return (
-          <text fg={fg} bg={shadow} attributes={attrs} selectable={false}>
-            {" "}
-          </text>
-        )
-      }
-      if (char === "^") {
-        return (
-          <text fg={fg} bg={shadow} attributes={attrs} selectable={false}>
-            ▀
-          </text>
-        )
-      }
-      if (char === "~") {
-        return (
-          <text fg={shadow} attributes={attrs} selectable={false}>
-            ▀
-          </text>
-        )
-      }
-      if (char === ",") {
-        return (
-          <text fg={shadow} attributes={attrs} selectable={false}>
-            ▄
-          </text>
-        )
-      }
-      return (
-        <text fg={fg} attributes={attrs} selectable={false}>
-          {char}
-        </text>
-      )
-    })
+  const shadow = () => tint(theme.background.base, theme.text.base, 0.25)
+  const rows = () => {
+    const variant = fit(dimensions().width)
+    return variant === undefined || dimensions().height < 12 ? [] : wordmark(variant)
   }
+
+  // Grey ink and counter shadow follow the theme so the wordmark survives light themes; the
+  // fire gradient is the fork's signature and stays fixed.
+  const color = (cell: string, row: number) =>
+    cell === "S" ? shadow() : cell === "F" ? (fire[row] ?? fire[fire.length - 1]) : theme.text.base
 
   return (
     <box>
-      {dimensions().height < 12 ? null : dimensions().width < 22 ? (
-        <For each={go.right.slice(1)}>
-          {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
-        </For>
-      ) : dimensions().width < 44 ? (
-        <>
-          <For each={logo.left.slice(1)}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>}
-          </For>
-          <For each={logo.right}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
-          </For>
-        </>
-      ) : (
-        <For each={logo.left}>
-          {(line, index) => (
-            <box flexDirection="row" gap={1}>
-              <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>
-              <box flexDirection="row">{renderLine(logo.right[index()], theme.text.base, true)}</box>
-              {dimensions().width >= 59 ? (
-                <box flexDirection="row">{renderLine(halo[index()], theme.text.base, true)}</box>
-              ) : null}
-            </box>
-          )}
-        </For>
-      )}
+      <For each={rows()}>
+        {(row, index) => (
+          <box flexDirection="row">
+            <For each={runs(row)}>
+              {(run) => (
+                <text fg={color(run.cell, index())} selectable={false}>
+                  {run.cell === " " ? run.text : "█".repeat(run.text.length)}
+                </text>
+              )}
+            </For>
+          </box>
+        )}
+      </For>
     </box>
   )
 }

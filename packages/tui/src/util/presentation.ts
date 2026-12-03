@@ -1,25 +1,21 @@
-import { logo } from "../logo"
+import { cellColor, fit, wordmark } from "../logo"
 
 const reset = "\x1b[0m"
 const bold = "\x1b[1m"
 const dim = "\x1b[90m"
 
-function wordmark(pad = "") {
-  const draw = (line: string, fg: string, shadow: string, bg: string) =>
-    [...line]
-      .map((char) => {
-        if (char === "_") return `${bg} ${reset}`
-        if (char === "^") return `${fg}${bg}▀${reset}`
-        if (char === "~") return `${shadow}▀${reset}`
-        if (char === " ") return " "
-        return `${fg}${char}${reset}`
-      })
-      .join("")
+// The epilogue is written to plain stdout, so the wordmark carries its own truecolour escapes.
+function ansi(hex: string) {
+  const value = Number.parseInt(hex.slice(1), 16)
+  return `\x1b[38;2;${(value >> 16) & 255};${(value >> 8) & 255};${value & 255}m`
+}
 
-  return logo.left.map((line, index) => {
-    const left = draw(line, dim, "\x1b[38;5;235m", "\x1b[48;5;235m")
-    const right = draw(logo.right[index] ?? "", reset, "\x1b[38;5;238m", "\x1b[48;5;238m")
-    return `${pad}${left} ${right}`
+function banner(pad: string) {
+  const variant = fit(process.stdout.columns ?? 80) ?? "mark"
+  return wordmark(variant).map((row, index) => {
+    let line = pad
+    for (const cell of row) line += cell === " " ? " " : `${ansi(cellColor(cell, index))}█${reset}`
+    return line
   })
 }
 
@@ -30,7 +26,7 @@ export function epilogue(input: { readonly session?: SessionEpilogue }) {
   if (!input.session) return
   const row = (label: string, value: string) => `  ${dim}${label.padEnd(10, " ")}${reset}${bold}${value}${reset}`
   return [
-    ...wordmark("  "),
+    ...banner("  "),
     "",
     row("Session", input.session.title),
     row("Continue", `opencode -s ${input.session.sessionID}`),
