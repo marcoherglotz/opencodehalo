@@ -354,10 +354,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "Buscar proveedores",
   "dialog.provider.empty": "No se encontraron proveedores",
   "dialog.provider.group.popular": "Populares",
-  "dialog.provider.tag.recommended": "Recomendado",
-  "dialog.provider.opencode.note": "Selección de modelos como Claude, GPT, Gemini y otros",
-  "dialog.provider.opencode.tagline": "Modelos optimizados y fiables",
-  "dialog.provider.opencodeGo.tagline": "Suscripción económica para todos",
   "dialog.provider.copilot.note": "Modelos de IA para asistencia de codificación a través de GitHub Copilot",
   "dialog.provider.openai.note": "Modelos GPT para tareas de IA generales rápidas y capaces",
   "dialog.provider.google.note": "Modelos Gemini para respuestas rápidas y estructuradas",
@@ -481,8 +477,6 @@ export const dict = {
   "dialog.project.edit.color.select": "Seleccionar color {{color}}",
   "dialog.project.edit.worktree.startup": "Script de inicio del espacio de trabajo",
   "dialog.project.edit.worktree.startup.placeholder": "p. ej. bun install",
-
-  "dialog.usageExceeded.dontShowAgain": "No volver a mostrar",
 
   "toast.permissions.autoaccept.on.title": "Aceptando permisos automáticamente",
   "toast.permissions.autoaccept.on.description": "Las solicitudes de permisos se aprobarán automáticamente",
@@ -1185,14 +1179,6 @@ export const dict = {
   "session.tabs.closed.empty": "No hay sesiones cerradas recientemente",
   "home.sessions.load.failed": "No se pudieron cargar las sesiones",
   "home.sessions.load.timeout": "El servidor tardó demasiado en responder",
-  "tips.browse.title": "Controla tu navegador",
-  "tips.browse.description":
-    "Deja que OpenCode trabaje en tu navegador con tus pestañas, inicios de sesión y extensiones.",
-  "tips.browse.install": "Instalar",
-  "tips.hex.title": "Usa tu voz",
-  "tips.hex.description":
-    "Hex te permite mantener pulsada una tecla y dictar tus prompts. Se ejecuta en tu equipo y funciona en cualquier aplicación.",
-  "tips.hex.install": "Instalar Hex",
   "session.tab.more": "Más...",
   "session.tab.recentHint": "Mantén pulsado {{key}} para ver las cerradas recientemente",
   "session.tab.showMore": "Mostrar más",
@@ -1209,17 +1195,6 @@ export const dict = {
   "session.error.signedOut.description":
     "{{server}} ya no acepta el inicio de sesión de esta aplicación. Vuelve a iniciar sesión para continuar.",
   "session.error.signedOut.signIn": "Volver a iniciar sesión",
-  "session.freeLimit.title": "Límite gratuito alcanzado",
-  "session.freeLimit.reset":
-    "El uso gratuito se restablece a las {{time}}. Conecta un proveedor o suscríbete a Go para continuar.",
-  "session.freeLimit.noReset": "Conecta un proveedor o suscríbete a Go para continuar.",
-  "session.freeLimit.connect": "Conectar proveedor",
-  "session.freeLimit.subscribe": "Suscribirse a Go · 10 US$/mes",
-  "session.goLimit.title": "Se alcanzó el límite de uso de Go.",
-  "session.goLimit.titleNamed": "Se alcanzó el límite de uso de Go {{name}}.",
-  "session.goLimit.reset": "Se restablece a las {{time}}.",
-  "session.goLimit.extraUsage": "Activar uso adicional",
-  "session.goLimit.switchFree": "Cambiar a un modelo gratuito",
   "session.queue.first": "Poner primero en la cola",
   "session.queue.undo": "Deshacer",
   "session.queue.undoShell": "Sal del modo shell antes de deshacer un prompt en cola",

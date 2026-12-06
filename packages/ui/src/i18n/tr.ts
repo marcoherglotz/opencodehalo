@@ -76,14 +76,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "deneme #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - deneme #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini şu anda aşırı yoğun",
-  "ui.sessionTurn.error.freeUsageExceeded": "Ücretsiz kullanım aşıldı",
-  "ui.sessionTurn.error.addCredits": "Kredi ekle",
-
-  "dialog.usageExceeded.freeTier.title": "Ücretsiz sınıra ulaşıldı",
-  "dialog.usageExceeded.freeTier.description":
-    "En iyi açık kaynaklı modellere güvenilir erişim için aylık $10 karşılığında OpenCode Go'ya abone olun.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abone ol",
-
   "ui.sessionTurn.status.delegating": "Görev devrediliyor",
   "ui.sessionTurn.status.planning": "Sonraki adımlar planlanıyor",
   "ui.sessionTurn.status.gatheringContext": "Keşfediliyor",
@@ -282,8 +274,6 @@ export const dict = {
   "ui.commentCard.editComment": "Yorumu düzenle",
   "ui.sessionTurn.diffs.failed": "Fark kullanılamıyor",
   "ui.sessionTurn.diffs.retry": "Yeniden dene",
-  "ui.sessionTurn.freeLimit.title": "Bugünkü ücretsiz mesajlarınızı kullandınız.",
-  "ui.sessionTurn.freeLimit.lineReset": "Bugünkü ücretsiz mesajlarınızı kullandınız. {{time}} itibarıyla sıfırlanır.",
   "ui.sessionTurn.budgetLimit.all":
     "Çalışma alanı bütçesine ulaşıldı · ücretli modeller {{time}} tarihine kadar duraklatıldı · ücretsiz modeller çalışmaya devam ediyor",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -292,9 +282,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model bütçesine ulaşıldı · bu model sıfırlanana kadar duraklatıldı",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Ücretsiz bir model kullan",
   "ui.sessionTurn.budgetLimit.switchModel": "Model değiştir",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go kullanım sınırınıza ulaştınız.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go kullanım sınırınıza ulaştınız. {{time}} itibarıyla sıfırlanır.",
-  "dialog.usageExceeded.freeTier.reset": "Ücretsiz mesajlarınız {{time}} itibarıyla sıfırlanır.",
   "ui.messagePart.compaction.queued": "Oturum sıkıştırması sıraya alındı",
   "ui.messagePart.compaction.done": "Sıkıştırıldı",
   "ui.messagePart.context.matchCount.one": "{{count}} eşleşme",

@@ -157,10 +157,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "Пошук провайдерів",
   "dialog.provider.empty": "Провайдерів не знайдено",
   "dialog.provider.group.popular": "Популярні",
-  "dialog.provider.tag.recommended": "Рекомендовані",
-  "dialog.provider.opencode.note": "Відібрані моделі, включаючи Claude, GPT, Gemini та інші",
-  "dialog.provider.opencode.tagline": "Надійні оптимізовані моделі",
-  "dialog.provider.opencodeGo.tagline": "Недорога підписка для всіх",
   "dialog.provider.copilot.note": "Моделі ШІ для допомоги в кодуванні через GitHub Copilot",
   "dialog.provider.openai.note": "Моделі GPT для швидких і універсальних завдань ШІ",
   "dialog.provider.google.note": "Моделі Gemini для швидких структурованих відповідей",
@@ -286,8 +282,6 @@ export const dict = {
   "dialog.project.edit.color.select": "Вибрати колір {{color}}",
   "dialog.project.edit.worktree.startup": "Скрипт запуску робочого дерева",
   "dialog.project.edit.worktree.startup.placeholder": "напр. bun install",
-
-  "dialog.usageExceeded.dontShowAgain": "Більше не показувати",
 
   "toast.permissions.autoaccept.on.title": "Автоматичне прийняття дозволів",
   "toast.permissions.autoaccept.on.description": "Запити дозволів будуть автоматично схвалюватися",
@@ -1179,14 +1173,6 @@ export const dict = {
   "session.tabs.closed.empty": "Немає нещодавно закритих сесій",
   "home.sessions.load.failed": "Не вдалося завантажити сесії",
   "home.sessions.load.timeout": "Сервер не відповідав занадто довго",
-  "tips.browse.title": "Керуйте своїм браузером",
-  "tips.browse.description":
-    "Дозвольте OpenCode працювати у вашому браузері з вашими вкладками, входами та розширеннями.",
-  "tips.browse.install": "Встановити",
-  "tips.hex.title": "Використовуйте голос",
-  "tips.hex.description":
-    "Hex дає змогу затиснути клавішу й диктувати запити. Він працює на вашому комп’ютері в будь-якій програмі.",
-  "tips.hex.install": "Встановити Hex",
   "session.tab.more": "Більше...",
   "session.tab.recentHint": "Утримуйте {{key}} для нещодавно закритих",
   "session.tab.showMore": "Показати більше",
@@ -1203,17 +1189,6 @@ export const dict = {
   "session.error.signedOut.description":
     "{{server}} більше не приймає вхід цього застосунку. Увійдіть знову, щоб продовжити.",
   "session.error.signedOut.signIn": "Увійти знову",
-  "session.freeLimit.title": "Безкоштовний ліміт вичерпано",
-  "session.freeLimit.reset":
-    "Безкоштовне використання скинеться о {{time}}. Підключіть провайдера або оформіть підписку Go, щоб продовжити.",
-  "session.freeLimit.noReset": "Підключіть провайдера або оформіть підписку Go, щоб продовжити.",
-  "session.freeLimit.connect": "Підключити провайдера",
-  "session.freeLimit.subscribe": "Підписатися на Go · $10/міс",
-  "session.goLimit.title": "Досягнуто ліміту використання Go.",
-  "session.goLimit.titleNamed": "Досягнуто ліміту використання Go {{name}}.",
-  "session.goLimit.reset": "Він скинеться о {{time}}.",
-  "session.goLimit.extraUsage": "Увімкнути додаткове використання",
-  "session.goLimit.switchFree": "Перейти на безкоштовну модель",
   "session.queue.first": "На початок черги",
   "session.queue.undo": "Скасувати",
   "session.queue.undoShell": "Вийдіть із режиму термінала, перш ніж скасовувати запит у черзі",

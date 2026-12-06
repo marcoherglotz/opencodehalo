@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "lần thử #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - lần thử #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini dạo này đang hot quá",
-  "ui.sessionTurn.error.freeUsageExceeded": "Đã vượt quá mức sử dụng miễn phí",
-  "ui.sessionTurn.error.addCredits": "Thêm số dư",
-  "dialog.usageExceeded.freeTier.title": "Đã đạt đến giới hạn miễn phí",
-  "dialog.usageExceeded.freeTier.description":
-    "Đăng ký OpenCode Go với giá $10/tháng để có quyền truy cập đáng tin cậy vào các mô hình nguồn mở tốt nhất.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Đăng ký",
   "ui.sessionTurn.status.delegating": "Phân công công việc",
   "ui.sessionTurn.status.planning": "Lập kế hoạch các bước tiếp theo",
   "ui.sessionTurn.status.gatheringContext": "Khám phá",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Chỉnh sửa bình luận",
   "ui.sessionTurn.diffs.failed": "Diff không khả dụng",
   "ui.sessionTurn.diffs.retry": "Thử lại",
-  "ui.sessionTurn.freeLimit.title": "Bạn đã dùng hết tin nhắn miễn phí hôm nay.",
-  "ui.sessionTurn.freeLimit.lineReset": "Bạn đã dùng hết tin nhắn miễn phí hôm nay. Hạn mức sẽ đặt lại lúc {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Đã đạt ngân sách không gian làm việc · mô hình trả phí tạm dừng đến {{time}} · mô hình miễn phí vẫn hoạt động",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -267,9 +259,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Đã đạt ngân sách mô hình · mô hình này tạm dừng đến khi đặt lại",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Dùng mô hình miễn phí",
   "ui.sessionTurn.budgetLimit.switchModel": "Đổi mô hình",
-  "ui.sessionTurn.goLimit.title": "Bạn đã đạt giới hạn sử dụng OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Bạn đã đạt giới hạn sử dụng OpenCode Go. Giới hạn sẽ đặt lại lúc {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Tin nhắn miễn phí của bạn sẽ đặt lại lúc {{time}}.",
   "ui.messagePart.compaction.queued": "Đã xếp hàng nén phiên",
   "ui.messagePart.compaction.done": "Đã nén",
   "ui.messagePart.context.matchCount.one": "{{count}} kết quả khớp",

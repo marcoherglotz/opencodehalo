@@ -70,14 +70,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ครั้งที่ {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - ครั้งที่ {{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "ขณะนี้ Gemini มีการใช้งานหนาแน่นมาก",
-  "ui.sessionTurn.error.freeUsageExceeded": "เกินขีดจำกัดการใช้งานฟรี",
-  "ui.sessionTurn.error.addCredits": "เพิ่มเครดิต",
-
-  "dialog.usageExceeded.freeTier.title": "ถึงขีดจำกัดฟรีแล้ว",
-  "dialog.usageExceeded.freeTier.description":
-    "สมัครสมาชิก OpenCode Go ในราคา $10/เดือน เพื่อการเข้าถึงโมเดลโอเพนซอร์สที่ดีที่สุดอย่างเชื่อถือได้",
-  "dialog.usageExceeded.freeTier.actionLabel": "สมัครสมาชิก",
-
   "ui.sessionTurn.status.delegating": "กำลังมอบหมายงาน",
   "ui.sessionTurn.status.planning": "กำลังวางแผนขั้นตอนถัดไป",
   "ui.sessionTurn.status.gatheringContext": "กำลังสำรวจ",
@@ -277,8 +269,6 @@ export const dict = {
   "ui.commentCard.editComment": "แก้ไขความคิดเห็น",
   "ui.sessionTurn.diffs.failed": "diff ไม่พร้อมใช้งาน",
   "ui.sessionTurn.diffs.retry": "ลองใหม่",
-  "ui.sessionTurn.freeLimit.title": "คุณใช้ข้อความฟรีของวันนี้หมดแล้ว",
-  "ui.sessionTurn.freeLimit.lineReset": "คุณใช้ข้อความฟรีของวันนี้หมดแล้ว จะรีเซ็ตเวลา {{time}}",
   "ui.sessionTurn.budgetLimit.all":
     "ถึงงบประมาณพื้นที่ทำงานแล้ว · โมเดลแบบชำระเงินหยุดชั่วคราวจนถึง {{time}} · โมเดลฟรียังใช้งานได้",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -287,9 +277,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ถึงงบประมาณโมเดลแล้ว · โมเดลนี้หยุดชั่วคราวจนกว่าจะรีเซ็ต",
   "ui.sessionTurn.budgetLimit.useFreeModel": "ใช้โมเดลฟรี",
   "ui.sessionTurn.budgetLimit.switchModel": "เปลี่ยนโมเดล",
-  "ui.sessionTurn.goLimit.title": "คุณใช้งาน OpenCode Go ถึงขีดจำกัดแล้ว",
-  "ui.sessionTurn.goLimit.lineReset": "คุณใช้งาน OpenCode Go ถึงขีดจำกัดแล้ว จะรีเซ็ตเวลา {{time}}",
-  "dialog.usageExceeded.freeTier.reset": "ข้อความฟรีของคุณจะรีเซ็ตเวลา {{time}}",
   "ui.messagePart.compaction.queued": "การบีบอัดเซสชันอยู่ในคิว",
   "ui.messagePart.compaction.done": "บีบอัดแล้ว",
   "ui.messagePart.context.matchCount.one": "ตรงกัน {{count}} รายการ",

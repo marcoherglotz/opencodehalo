@@ -74,14 +74,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "المحاولة رقم {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - المحاولة رقم {{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini مزدحم جدًا حاليًا",
-  "ui.sessionTurn.error.freeUsageExceeded": "تم تجاوز حد الاستخدام المجاني",
-  "ui.sessionTurn.error.addCredits": "إضافة رصيد",
-
-  "dialog.usageExceeded.freeTier.title": "تم الوصول إلى الحد المجاني",
-  "dialog.usageExceeded.freeTier.description":
-    "اشترك في OpenCode Go مقابل $10/شهر للحصول على وصول موثوق إلى أفضل النماذج مفتوحة المصدر.",
-  "dialog.usageExceeded.freeTier.actionLabel": "اشترك",
-
   "ui.sessionTurn.status.delegating": "جارٍ تفويض العمل",
   "ui.sessionTurn.status.planning": "تخطيط الخطوات التالية",
   "ui.sessionTurn.status.gatheringContext": "استكشاف",
@@ -333,8 +325,6 @@ export const dict = {
   "ui.commentCard.editComment": "تحرير التعليق",
   "ui.sessionTurn.diffs.failed": "الفروقات غير متاحة",
   "ui.sessionTurn.diffs.retry": "إعادة المحاولة",
-  "ui.sessionTurn.freeLimit.title": "لقد استخدمت رسائل اليوم المجانية.",
-  "ui.sessionTurn.freeLimit.lineReset": "لقد استخدمت رسائل اليوم المجانية. يُعاد تعيينها في {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "تم بلوغ ميزانية مساحة العمل · النماذج المدفوعة متوقفة مؤقتًا حتى {{time}} · لا تزال النماذج المجانية تعمل",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -343,9 +333,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "تم بلوغ ميزانية النموذج · هذا النموذج متوقف مؤقتًا حتى إعادة التعيين",
   "ui.sessionTurn.budgetLimit.useFreeModel": "استخدام نموذج مجاني",
   "ui.sessionTurn.budgetLimit.switchModel": "تبديل النموذج",
-  "ui.sessionTurn.goLimit.title": "لقد بلغت حد استخدام OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "لقد بلغت حد استخدام OpenCode Go. يُعاد تعيينه في {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "يُعاد تعيين رسائلك المجانية في {{time}}.",
   "ui.messagePart.compaction.queued": "ضغط الجلسة في قائمة الانتظار",
   "ui.messagePart.compaction.done": "تم الضغط",
   "ui.messagePart.context.matchCount.zero": "{{count}} تطابقات",

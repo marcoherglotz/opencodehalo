@@ -69,14 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "{{attempt}}回目",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - {{attempt}}回目",
   "ui.sessionTurn.retry.geminiHot": "gemini が混雑しています",
-  "ui.sessionTurn.error.freeUsageExceeded": "無料使用制限に達しました",
-  "ui.sessionTurn.error.addCredits": "クレジットを追加",
-
-  "dialog.usageExceeded.freeTier.title": "無料制限に達しました",
-  "dialog.usageExceeded.freeTier.description":
-    "OpenCode Go にサブスクライブして、最高のオープンソースモデルに安定してアクセスできます。月額 $10。",
-  "dialog.usageExceeded.freeTier.actionLabel": "サブスクライブ",
-
   "ui.sessionTurn.status.delegating": "作業を委任中",
   "ui.sessionTurn.status.planning": "次のステップを計画中",
   "ui.sessionTurn.status.gatheringContext": "探索中",
@@ -276,8 +268,6 @@ export const dict = {
   "ui.commentCard.editComment": "コメントを編集",
   "ui.sessionTurn.diffs.failed": "差分を表示できません",
   "ui.sessionTurn.diffs.retry": "再試行",
-  "ui.sessionTurn.freeLimit.title": "本日の無料メッセージを使い切りました。",
-  "ui.sessionTurn.freeLimit.lineReset": "本日の無料メッセージを使い切りました。{{time}}にリセットされます。",
   "ui.sessionTurn.budgetLimit.all":
     "ワークスペースの予算に達しました · 有料モデルは{{time}}まで一時停止 · 無料モデルは引き続き使用可能",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -286,9 +276,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "モデルの予算に達しました · このモデルはリセットまで一時停止",
   "ui.sessionTurn.budgetLimit.useFreeModel": "無料モデルを使用",
   "ui.sessionTurn.budgetLimit.switchModel": "モデルを切り替え",
-  "ui.sessionTurn.goLimit.title": "OpenCode Goの利用上限に達しました。",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Goの利用上限に達しました。{{time}}にリセットされます。",
-  "dialog.usageExceeded.freeTier.reset": "無料メッセージは{{time}}にリセットされます。",
   "ui.messagePart.compaction.queued": "セッションの圧縮をキューに追加しました",
   "ui.messagePart.compaction.done": "圧縮済み",
   "ui.messagePart.context.matchCount.one": "{{count}}件一致",

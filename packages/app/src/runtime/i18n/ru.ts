@@ -138,10 +138,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "Поиск провайдеров",
   "dialog.provider.empty": "Провайдеры не найдены",
   "dialog.provider.group.popular": "Популярные",
-  "dialog.provider.tag.recommended": "Рекомендуемые",
-  "dialog.provider.opencode.note": "Отобранные модели, включая Claude, GPT, Gemini и другие",
-  "dialog.provider.opencode.tagline": "Надёжные оптимизированные модели",
-  "dialog.provider.opencodeGo.tagline": "Доступная подписка для всех",
   "dialog.provider.copilot.note": "ИИ-модели для помощи в кодировании через GitHub Copilot",
   "dialog.provider.openai.note": "Модели GPT для быстрых и мощных задач общего ИИ",
   "dialog.provider.google.note": "Модели Gemini для быстрых и структурированных ответов",
@@ -265,8 +261,6 @@ export const dict = {
 
   "dialog.project.edit.worktree.startup": "Скрипт запуска рабочего пространства",
   "dialog.project.edit.worktree.startup.placeholder": "например, bun install",
-  "dialog.usageExceeded.dontShowAgain": "Больше не показывать",
-
   "toast.permissions.autoaccept.on.title": "Разрешения принимаются автоматически",
   "toast.permissions.autoaccept.on.description": "Запросы на разрешения будут одобряться автоматически",
   "toast.permissions.autoaccept.off.title": "Автоматическое принятие разрешений остановлено",
@@ -1188,14 +1182,6 @@ export const dict = {
   "session.tabs.closed.empty": "Нет недавно закрытых сессий",
   "home.sessions.load.failed": "Не удалось загрузить сессии",
   "home.sessions.load.timeout": "Сервер слишком долго не отвечал",
-  "tips.browse.title": "Управляйте браузером",
-  "tips.browse.description":
-    "Позвольте OpenCode работать в вашем браузере с вашими вкладками, входами в аккаунты и расширениями.",
-  "tips.browse.install": "Установить",
-  "tips.hex.title": "Используйте голос",
-  "tips.hex.description":
-    "Hex позволяет удерживать клавишу и надиктовывать запросы. Он работает на вашем компьютере и в любом приложении.",
-  "tips.hex.install": "Установить Hex",
   "session.tab.more": "Ещё...",
   "session.tab.recentHint": "Удерживайте {{key}}, чтобы увидеть недавно закрытые",
   "session.tab.showMore": "Показать больше",
@@ -1212,17 +1198,6 @@ export const dict = {
   "session.error.signedOut.description":
     "{{server}} больше не принимает вход этого приложения. Войдите снова, чтобы продолжить.",
   "session.error.signedOut.signIn": "Войти снова",
-  "session.freeLimit.title": "Достигнут бесплатный лимит",
-  "session.freeLimit.reset":
-    "Бесплатный лимит сбросится в {{time}}. Чтобы продолжить, подключите провайдера или оформите подписку Go.",
-  "session.freeLimit.noReset": "Чтобы продолжить, подключите провайдера или оформите подписку Go.",
-  "session.freeLimit.connect": "Подключить провайдера",
-  "session.freeLimit.subscribe": "Подписаться на Go · $10/мес.",
-  "session.goLimit.title": "Достигнут лимит использования Go.",
-  "session.goLimit.titleNamed": "Достигнут лимит использования Go ({{name}}).",
-  "session.goLimit.reset": "Он сбросится в {{time}}.",
-  "session.goLimit.extraUsage": "Включить Extra Usage",
-  "session.goLimit.switchFree": "Перейти на бесплатную модель",
   "session.queue.first": "В начало очереди",
   "session.queue.undo": "Отменить",
   "session.queue.undoShell": "Выйдите из режима оболочки, прежде чем отменять запрос в очереди",

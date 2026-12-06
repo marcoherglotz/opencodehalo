@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ព្យាយាម #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - ព្យាយាម #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini គឺក្តៅពេកហើយនៅពេលនេះ",
-  "ui.sessionTurn.error.freeUsageExceeded": "លើសពីការប្រើប្រាស់ឥតគិតថ្លៃ",
-  "ui.sessionTurn.error.addCredits": "បន្ថែមក្រេឌីត",
-  "dialog.usageExceeded.freeTier.title": "បានដល់ដែនកំណត់ឥតគិតថ្លៃ",
-  "dialog.usageExceeded.freeTier.description":
-    "ជាវ OpenCode Go ក្នុងតម្លៃ $10/ខែ សម្រាប់ការចូលប្រើដែលអាចទុកចិត្តបានចំពោះម៉ូដែលប្រភពបើកចំហល្អបំផុត។",
-  "dialog.usageExceeded.freeTier.actionLabel": "ជាវ",
   "ui.sessionTurn.status.delegating": "ការផ្ទេរការងារ",
   "ui.sessionTurn.status.planning": "ការធ្វើផែនការជំហានបន្ទាប់",
   "ui.sessionTurn.status.gatheringContext": "ការរុករក",
@@ -258,8 +252,6 @@ export const dict = {
   "ui.commentCard.editComment": "កែសម្រួលមតិ",
   "ui.sessionTurn.diffs.failed": "ភាពខុសគ្នាមិនអាចប្រើបាន",
   "ui.sessionTurn.diffs.retry": "ព្យាយាមម្តងទៀត",
-  "ui.sessionTurn.freeLimit.title": "អ្នកបានប្រើសារឥតគិតថ្លៃសម្រាប់ថ្ងៃនេះអស់ហើយ។",
-  "ui.sessionTurn.freeLimit.lineReset": "អ្នកបានប្រើសារឥតគិតថ្លៃសម្រាប់ថ្ងៃនេះអស់ហើយ។ វានឹងកំណត់ឡើងវិញនៅ {{time}}។",
   "ui.sessionTurn.budgetLimit.all":
     "បានដល់ថវិកាកន្លែងធ្វើការ · ម៉ូដែលបង់ប្រាក់ត្រូវបានផ្អាករហូតដល់ {{time}} · ម៉ូដែលឥតគិតថ្លៃនៅតែដំណើរការ",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,10 +260,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "បានដល់ថវិកាម៉ូដែល · ម៉ូដែលនេះត្រូវបានផ្អាករហូតដល់វាកំណត់ឡើងវិញ",
   "ui.sessionTurn.budgetLimit.useFreeModel": "ប្រើម៉ូដែលឥតគិតថ្លៃ",
   "ui.sessionTurn.budgetLimit.switchModel": "ប្តូរម៉ូដែល",
-  "ui.sessionTurn.goLimit.title": "អ្នកបានដល់ដែនកំណត់ការប្រើប្រាស់ OpenCode Go របស់អ្នកហើយ។",
-  "ui.sessionTurn.goLimit.lineReset":
-    "អ្នកបានដល់ដែនកំណត់ការប្រើប្រាស់ OpenCode Go របស់អ្នកហើយ។ វានឹងកំណត់ឡើងវិញនៅ {{time}}។",
-  "dialog.usageExceeded.freeTier.reset": "សារឥតគិតថ្លៃរបស់អ្នកកំណត់ឡើងវិញនៅ {{time}}។",
   "ui.messagePart.compaction.queued": "ការសង្ខេបសម័យបានដាក់ក្នុងជួរ",
   "ui.messagePart.compaction.done": "បានសង្ខេប",
   "ui.messagePart.context.matchCount.one": "ការផ្គូផ្គង {{count}}",

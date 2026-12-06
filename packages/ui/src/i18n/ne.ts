@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "प्रयास #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - प्रयास #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "मिथुन अहिले धेरै तातो छ",
-  "ui.sessionTurn.error.freeUsageExceeded": "नि:शुल्क प्रयोग नाघ्यो",
-  "ui.sessionTurn.error.addCredits": "क्रेडिटहरू थप्नुहोस्",
-  "dialog.usageExceeded.freeTier.title": "नि: शुल्क सीमा पुग्यो",
-  "dialog.usageExceeded.freeTier.description":
-    "उत्कृष्ट खुला स्रोत मोडेलहरूमा भरपर्दो पहुँचका लागि $10/महिनामा OpenCode Go को सदस्यता लिनुहोस्।",
-  "dialog.usageExceeded.freeTier.actionLabel": "सदस्यता लिनुहोस्",
   "ui.sessionTurn.status.delegating": "काम प्रत्यायोजन गर्ने",
   "ui.sessionTurn.status.planning": "अर्को चरणहरू योजना",
   "ui.sessionTurn.status.gatheringContext": "अन्वेषण गर्दै",
@@ -262,9 +256,6 @@ export const dict = {
   "ui.commentCard.editComment": "टिप्पणी सम्पादन गर्नुहोस्",
   "ui.sessionTurn.diffs.failed": "भिन्नता उपलब्ध छैन",
   "ui.sessionTurn.diffs.retry": "पुनः प्रयास गर्नुहोस्",
-  "ui.sessionTurn.freeLimit.title": "तपाईंले आजका निःशुल्क सन्देशहरू प्रयोग गरिसक्नुभयो।",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "तपाईंले आजका निःशुल्क सन्देशहरू प्रयोग गरिसक्नुभयो। ती {{time}} मा रिसेट हुन्छन्।",
   "ui.sessionTurn.budgetLimit.all":
     "कार्यस्थान बजेट पुग्यो · {{time}} सम्म सशुल्क मोडेलहरू रोकिएका छन् · निःशुल्क मोडेलहरू अझै काम गर्छन्",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -273,9 +264,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "मोडेल बजेट पुग्यो · यो मोडेल रिसेट नहुँदासम्म रोकिएको छ",
   "ui.sessionTurn.budgetLimit.useFreeModel": "निःशुल्क मोडेल प्रयोग गर्नुहोस्",
   "ui.sessionTurn.budgetLimit.switchModel": "मोडेल बदल्नुहोस्",
-  "ui.sessionTurn.goLimit.title": "तपाईं आफ्नो OpenCode Go प्रयोग सीमामा पुग्नुभयो।",
-  "ui.sessionTurn.goLimit.lineReset": "तपाईं आफ्नो OpenCode Go प्रयोग सीमामा पुग्नुभयो। यो {{time}} मा रिसेट हुन्छ।",
-  "dialog.usageExceeded.freeTier.reset": "तपाईंका निःशुल्क सन्देशहरू {{time}} मा रिसेट हुन्छन्।",
   "ui.messagePart.compaction.queued": "सत्र कम्प्याक्सन पङ्क्तिमा छ",
   "ui.messagePart.compaction.done": "कम्प्याक्ट गरियो",
   "ui.messagePart.context.matchCount.one": "{{count}} मिलान",

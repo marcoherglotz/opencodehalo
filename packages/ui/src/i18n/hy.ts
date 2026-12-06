@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "փորձ #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - փորձ #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini-ն այժմ չափազանց ծանրաբեռնված է",
-  "ui.sessionTurn.error.freeUsageExceeded": "Անվճար օգտագործումը գերազանցել է",
-  "ui.sessionTurn.error.addCredits": "Ավելացնել միավորներ",
-  "dialog.usageExceeded.freeTier.title": "Ազատ սահմանաչափը հասել է",
-  "dialog.usageExceeded.freeTier.description":
-    "Բաժանորդագրվեք OpenCode Go-ին՝ բաց կոդով լավագույն մոդելներին հուսալի մուտք ունենալու համար՝ ամսական $10 արժեքով:",
-  "dialog.usageExceeded.freeTier.actionLabel": "Բաժանորդագրվել",
   "ui.sessionTurn.status.delegating": "Պատվիրակում է աշխատանքը",
   "ui.sessionTurn.status.planning": "Հաջորդ քայլերի պլանավորում",
   "ui.sessionTurn.status.gatheringContext": "Ուսումնասիրում",
@@ -257,9 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Խմբագրել մեկնաբանությունը",
   "ui.sessionTurn.diffs.failed": "Տարբերությունն անհասանելի է",
   "ui.sessionTurn.diffs.retry": "Կրկին փորձել",
-  "ui.sessionTurn.freeLimit.title": "Դուք օգտագործել եք այսօրվա անվճար հաղորդագրությունները։",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Դուք օգտագործել եք այսօրվա անվճար հաղորդագրությունները։ Դրանք կվերակայվեն {{time}}-ին։",
   "ui.sessionTurn.budgetLimit.all":
     "Աշխատանքային տարածքի բյուջեն սպառված է · վճարովի մոդելները դադարեցված են մինչև {{time}} · անվճար մոդելները դեռ աշխատում են",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,10 +259,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Մոդելի բյուջեն սպառված է · այս մոդելը դադարեցված է մինչև վերակայումը",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Օգտագործել անվճար մոդել",
   "ui.sessionTurn.budgetLimit.switchModel": "Փոխել մոդելը",
-  "ui.sessionTurn.goLimit.title": "Դուք հասել եք OpenCode Go-ի օգտագործման սահմանաչափին։",
-  "ui.sessionTurn.goLimit.lineReset":
-    "Դուք հասել եք OpenCode Go-ի օգտագործման սահմանաչափին։ Այն կվերակայվի {{time}}-ին։",
-  "dialog.usageExceeded.freeTier.reset": "Ձեր անվճար հաղորդագրությունները կվերակայվեն {{time}}-ին։",
   "ui.messagePart.compaction.queued": "Նիստի կոմպակտացումը հերթում է",
   "ui.messagePart.compaction.done": "Կոմպակտացված է",
   "ui.messagePart.context.matchCount.one": "{{count}} համընկնում",

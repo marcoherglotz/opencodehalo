@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "تلاش #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - تلاش #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "جمینی در حال حاضر خیلی داغ است",
-  "ui.sessionTurn.error.freeUsageExceeded": "استفاده رایگان بیش از حد است",
-  "ui.sessionTurn.error.addCredits": "اعتبار اضافه کنید",
-  "dialog.usageExceeded.freeTier.title": "به حد مجاز رایگان رسیده است",
-  "dialog.usageExceeded.freeTier.description":
-    "برای دسترسی مطمئن به بهترین مدل‌های منبع باز، با قیمت 10 دلار در ماه در OpenCode Go مشترک شوید.",
-  "dialog.usageExceeded.freeTier.actionLabel": "مشترک شوید",
   "ui.sessionTurn.status.delegating": "تفویض کار",
   "ui.sessionTurn.status.planning": "برنامه ریزی مراحل بعدی",
   "ui.sessionTurn.status.gatheringContext": "کاوش",
@@ -258,8 +252,6 @@ export const dict = {
   "ui.commentCard.editComment": "ویرایش نظر",
   "ui.sessionTurn.diffs.failed": "تفاوت در دسترس نیست",
   "ui.sessionTurn.diffs.retry": "تلاش دوباره",
-  "ui.sessionTurn.freeLimit.title": "پیام‌های رایگان امروز را مصرف کرده‌اید.",
-  "ui.sessionTurn.freeLimit.lineReset": "پیام‌های رایگان امروز را مصرف کرده‌اید. در ⁨{{time}}⁩ بازنشانی می‌شوند.",
   "ui.sessionTurn.budgetLimit.all":
     "به سقف بودجه فضای کاری رسیدید · مدل‌های پولی تا ⁨{{time}}⁩ متوقف‌اند · مدل‌های رایگان همچنان کار می‌کنند",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "به سقف بودجه مدل رسیدید · این مدل تا بازنشانی متوقف است",
   "ui.sessionTurn.budgetLimit.useFreeModel": "استفاده از مدل رایگان",
   "ui.sessionTurn.budgetLimit.switchModel": "تغییر مدل",
-  "ui.sessionTurn.goLimit.title": "به سقف مصرف OpenCode Go رسیده‌اید.",
-  "ui.sessionTurn.goLimit.lineReset": "به سقف مصرف OpenCode Go رسیده‌اید. در ⁨{{time}}⁩ بازنشانی می‌شود.",
-  "dialog.usageExceeded.freeTier.reset": "پیام‌های رایگان شما در ⁨{{time}}⁩ بازنشانی می‌شوند.",
   "ui.messagePart.compaction.queued": "فشرده‌سازی جلسه در صف است",
   "ui.messagePart.compaction.done": "فشرده شد",
   "ui.messagePart.context.matchCount.one": "⁨{{count}}⁩ تطابق",

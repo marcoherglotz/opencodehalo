@@ -6,7 +6,7 @@ import { isScrollKeyTarget, scrollKey, scrollKeyOwner } from "@opencode/ui/scrol
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { useNavigate } from "@solidjs/router"
 import { Match } from "effect"
-import { createEffect, createMemo, mapArray, on, onCleanup, onMount, Show, type Accessor } from "solid-js"
+import { createEffect, createMemo, mapArray, on, onMount, Show, type Accessor } from "solid-js"
 import { Composer } from "@/composer/composer"
 import { VoiceComposer } from "@/voice/composer"
 import { HaloMic } from "@/voice-input/halo-mic"
@@ -39,8 +39,6 @@ import { useSessionFork } from "../fork"
 import { SessionComposerRegion } from "./session-composer-region"
 import { createSessionComposerController, type SessionComposerController } from "./controller"
 import { SessionQueuePanel } from "./queue-panel"
-import { SessionGoLimitTray } from "./go-limit-tray"
-import { SessionFreeLimitPanel, useFreeLimit } from "./free-limit-panel"
 import {
   reuseActivityItems,
   SessionActivityChips,
@@ -253,46 +251,6 @@ export function createActiveSessionRegion(input: {
 
   const fork = useSessionFork()
   const forkMessage: NonNullable<SessionUserActions["fork"]> = (target) => fork(target).then(() => undefined)
-
-  const recalled = new Set<string>()
-
-  // The free allowance, a Go usage limit or Go's standing stops a prompt after it was sent. Hand its text back so
-  // switching models and resending is one step, unless the user has already started typing something else.
-  onCleanup(
-    location().event.on("session.step.failed", (event) => {
-      const sessionID = input.session.identity.params.id
-      const type = event.data.error.type
-
-      if (!sessionID || event.data.sessionID !== sessionID) return
-
-      if (type !== "provider.free-limit" && type !== "provider.go-limit" && type !== "provider.go-access") return
-
-      if (recalled.has(event.data.assistantMessageID)) return
-      recalled.add(event.data.assistantMessageID)
-
-      if (
-        !prompt.ready() ||
-        !prompt.current().every((part) => part.type === "text" && part.content.length === 0) ||
-        prompt.context.items().length > 0
-      )
-        return
-
-      const messages = input.session.history.messages()
-      const end = messages.findIndex((item) => item.id === event.data.assistantMessageID)
-
-      for (let i = end - 1; i >= 0; i--) {
-        const item = messages[i]
-
-        if (!item || item.type === "shell" || item.type === "idle") return
-
-        if (item.type === "user" && !data.session.input.has(sessionID, item.id)) {
-          revert.recall(item)
-
-          return
-        }
-      }
-    }),
-  )
 
   const notifyFailed = () => {
     showToast({ title: language.t("common.requestFailed") })
@@ -628,12 +586,7 @@ export function ActiveSessionComposerRegion(props: {
     const label = modelLabels().get(composerModelLabelKey(ref.providerID, ref.id))
 
     return {
-      provider: label
-        ? label.provider
-        : composerProviderName(
-            ref.providerID,
-            providers.all(),
-          ),
+      provider: label ? label.provider : composerProviderName(ref.providerID, providers.all()),
       name: label?.model ?? ref.id,
       variant: ref.variant,
     }
@@ -644,8 +597,6 @@ export function ActiveSessionComposerRegion(props: {
 
     return props.session.data.info()?.outcome
   }
-
-  const freeLimit = useFreeLimit(() => props.model.composer.model.paid)
 
   return (
     <SessionComposerRegion
@@ -686,10 +637,6 @@ export function ActiveSessionComposerRegion(props: {
             <SessionPluginPills session={props.view()} screen={props.screen} alignment={alignment} />
           </SessionComposerLane>
           <SessionQueuePanel queue={props.model.queue} hidden={props.model.region.state.blocked()} />
-          <SessionGoLimitTray
-            sessionID={props.session.identity.params.id}
-            selection={() => props.model.composer.model.selection}
-          />
         </Show>
       }
       composer={
@@ -700,31 +647,21 @@ export function ActiveSessionComposerRegion(props: {
             // The container for the composer's `cqw` caps: only the composer re-evaluates as a panel beside it
             // animates the chat's width.
             <div class="@container">
-              <Show
-                when={!freeLimit.active()}
-                fallback={
-                  <SessionFreeLimitPanel
-                    resetAt={freeLimit.resetAt()}
-                    selection={() => props.model.composer.model.selection}
-                  />
-                }
-              >
-                <VoiceComposer session={props.session.data.info()}>
-                  <Composer
-                    model={props.model.composer}
-                    borderUnderlay
-                    readOnly={props.model.queue.undoing()}
-                    suggestionBoundary={props.suggestionBoundary}
-                    voiceControl={
-                      <HaloMic
-                        directory={location().directory}
-                        disabled={props.model.queue.undoing()}
-                        onText={appendTranscript}
-                      />
-                    }
-                  />
-                </VoiceComposer>
-              </Show>
+              <VoiceComposer session={props.session.data.info()}>
+                <Composer
+                  model={props.model.composer}
+                  borderUnderlay
+                  readOnly={props.model.queue.undoing()}
+                  suggestionBoundary={props.suggestionBoundary}
+                  voiceControl={
+                    <HaloMic
+                      directory={location().directory}
+                      disabled={props.model.queue.undoing()}
+                      onText={appendTranscript}
+                    />
+                  }
+                />
+              </VoiceComposer>
             </div>
           }
         >

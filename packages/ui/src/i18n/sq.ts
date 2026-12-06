@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "përpjekje #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - provoni #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini është i mbingarkuar për momentin",
-  "ui.sessionTurn.error.freeUsageExceeded": "Përdorimi falas u tejkalua",
-  "ui.sessionTurn.error.addCredits": "Shto kredite",
-  "dialog.usageExceeded.freeTier.title": "U arrit kufiri falas",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonohu në OpenCode Go për 10 dollarë/muaj dhe përfito qasje të besueshme në modelet më të mira me burim të hapur.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonohu",
   "ui.sessionTurn.status.delegating": "Delegimi i punës",
   "ui.sessionTurn.status.planning": "Planifikimi i hapave të ardhshëm",
   "ui.sessionTurn.status.gatheringContext": "duke eksploruar",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Redakto komentin",
   "ui.sessionTurn.diffs.failed": "Ndryshimi nuk disponohet",
   "ui.sessionTurn.diffs.retry": "Riprovo",
-  "ui.sessionTurn.freeLimit.title": "Keni përdorur mesazhet falas të sotme.",
-  "ui.sessionTurn.freeLimit.lineReset": "Keni përdorur mesazhet falas të sotme. Ato rivendosen më {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "U arrit buxheti i hapësirës së punës · modelet me pagesë në pauzë deri më {{time}} · modelet falas funksionojnë ende",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -267,9 +259,6 @@ export const dict = {
     "U arrit buxheti i modelit · ky model është në pauzë deri në rivendosje",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Përdor një model falas",
   "ui.sessionTurn.budgetLimit.switchModel": "Ndërro modelin",
-  "ui.sessionTurn.goLimit.title": "Keni arritur kufirin e përdorimit të OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Keni arritur kufirin e përdorimit të OpenCode Go. Ai rivendoset më {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Mesazhet tuaja falas rivendosen më {{time}}.",
   "ui.messagePart.compaction.queued": "Ngjeshja e sesionit në radhë",
   "ui.messagePart.compaction.done": "U ngjesh",
   "ui.messagePart.context.matchCount.one": "{{count}} përputhje",

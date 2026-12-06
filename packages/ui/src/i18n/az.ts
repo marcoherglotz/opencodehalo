@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "cəhd #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - cəhd #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini hazırda həddindən artıq yüklənib",
-  "ui.sessionTurn.error.freeUsageExceeded": "Pulsuz istifadə limiti aşıldı",
-  "ui.sessionTurn.error.addCredits": "Kredit əlavə et",
-  "dialog.usageExceeded.freeTier.title": "Pulsuz limitə çatdınız",
-  "dialog.usageExceeded.freeTier.description":
-    "Ayda $10 olan OpenCode Go abunəliyi ilə ən yaxşı açıq mənbəli modellərə etibarlı giriş əldə edin.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abunə ol",
   "ui.sessionTurn.status.delegating": "İş həvalə edilir",
   "ui.sessionTurn.status.planning": "Növbəti addımlar planlanır",
   "ui.sessionTurn.status.gatheringContext": "Araşdırılır",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Şərhi redaktə et",
   "ui.sessionTurn.diffs.failed": "Fərqlər əlçatan deyil",
   "ui.sessionTurn.diffs.retry": "Yenidən cəhd et",
-  "ui.sessionTurn.freeLimit.title": "Bugünkü pulsuz mesajlarınızı istifadə etdiniz.",
-  "ui.sessionTurn.freeLimit.lineReset": "Bugünkü pulsuz mesajlarınızı istifadə etdiniz. Onlar {{time}} sıfırlanır.",
   "ui.sessionTurn.budgetLimit.all":
     "İş sahəsi büdcəsinə çatıldı · ödənişli modellər {{time}} tarixinədək dayandırılıb · pulsuz modellər hələ də işləyir",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -266,9 +258,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model büdcəsinə çatıldı · bu model sıfırlanmayadək dayandırılıb",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Pulsuz modeldən istifadə et",
   "ui.sessionTurn.budgetLimit.switchModel": "Modeli dəyiş",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go istifadə limitinizə çatdınız.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go istifadə limitinizə çatdınız. O, {{time}} sıfırlanır.",
-  "dialog.usageExceeded.freeTier.reset": "Pulsuz mesajlarınız {{time}} sıfırlanır.",
   "ui.messagePart.compaction.queued": "Sessiyanın sıxlaşdırılması növbədədir",
   "ui.messagePart.compaction.done": "Sıxlaşdırıldı",
   "ui.messagePart.context.matchCount.one": "{{count}} uyğunluq",

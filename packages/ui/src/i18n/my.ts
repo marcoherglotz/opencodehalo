@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "#{{attempt}} ကြိုးစားပါ။",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - ကြိုးစားပါ #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini သည် ယခုအချိန်တွင် အလွန်ပူပြင်းသည်။",
-  "ui.sessionTurn.error.freeUsageExceeded": "အခမဲ့အသုံးပြုမှု ကျော်လွန်သွားပါပြီ။",
-  "ui.sessionTurn.error.addCredits": "ခရက်ဒစ်များထည့်ပါ။",
-  "dialog.usageExceeded.freeTier.title": "အခမဲ့ကန့်သတ်ချက် ပြည့်သွားပါပြီ။",
-  "dialog.usageExceeded.freeTier.description":
-    "တစ်လလျှင် $10 ဖြင့် အကောင်းဆုံးသော open-source မော်ဒယ်များသို့ ယုံကြည်စိတ်ချရသောဝင်ရောက်ခွင့်အတွက် OpenCode Go ကို စာရင်းသွင်းပါ။",
-  "dialog.usageExceeded.freeTier.actionLabel": "စာရင်းသွင်းပါ။",
   "ui.sessionTurn.status.delegating": "အလုပ်လွှဲအပ်ခြင်း။",
   "ui.sessionTurn.status.planning": "နောက်အဆင့်များကို စီစဉ်ခြင်း။",
   "ui.sessionTurn.status.gatheringContext": "စူးစမ်းလေ့လာခြင်း။",
@@ -258,8 +252,6 @@ export const dict = {
   "ui.commentCard.editComment": "မှတ်ချက် တည်းဖြတ်ရန်",
   "ui.sessionTurn.diffs.failed": "ကွဲပြားမှု မရရှိနိုင်ပါ",
   "ui.sessionTurn.diffs.retry": "ထပ်ကြိုးစားပါ",
-  "ui.sessionTurn.freeLimit.title": "ယနေ့အတွက် အခမဲ့မက်ဆေ့ချ်များကို သုံးပြီးပါပြီ။",
-  "ui.sessionTurn.freeLimit.lineReset": "ယနေ့အတွက် အခမဲ့မက်ဆေ့ချ်များကို သုံးပြီးပါပြီ။ {{time}} တွင် ပြန်စမည်။",
   "ui.sessionTurn.budgetLimit.all":
     "အလုပ်နေရာ ဘတ်ဂျက် ပြည့်သွားပါပြီ · အခပေးမော်ဒယ်များကို {{time}} အထိ ခဏရပ်ထားသည် · အခမဲ့မော်ဒယ်များ ဆက်အလုပ်လုပ်သည်",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,10 +260,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "မော်ဒယ်ဘတ်ဂျက် ပြည့်သွားပါပြီ · ပြန်စသည်အထိ ဤမော်ဒယ်ကို ခဏရပ်ထားသည်",
   "ui.sessionTurn.budgetLimit.useFreeModel": "အခမဲ့မော်ဒယ် အသုံးပြုရန်",
   "ui.sessionTurn.budgetLimit.switchModel": "မော်ဒယ် ပြောင်းရန်",
-  "ui.sessionTurn.goLimit.title": "သင်၏ OpenCode Go အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်သွားပါပြီ။",
-  "ui.sessionTurn.goLimit.lineReset":
-    "သင်၏ OpenCode Go အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်သွားပါပြီ။ {{time}} တွင် ပြန်စမည်။",
-  "dialog.usageExceeded.freeTier.reset": "သင်၏ အခမဲ့မက်ဆေ့ချ်များ {{time}} တွင် ပြန်စမည်။",
   "ui.messagePart.compaction.queued": "စက်ရှင် ချုံ့ခြင်းကို တန်းစီထားသည်",
   "ui.messagePart.compaction.done": "ချုံ့ပြီးပါပြီ",
   "ui.messagePart.context.matchCount.one": "ကိုက်ညီမှု {{count}} ခု",

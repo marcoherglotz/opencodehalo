@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "оролдлого #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - оролдлого #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini яг одоо хэтэрхий халуун байна",
-  "ui.sessionTurn.error.freeUsageExceeded": "Үнэгүй хэрэглээ хэтэрсэн",
-  "ui.sessionTurn.error.addCredits": "Кредит нэмэх",
-  "dialog.usageExceeded.freeTier.title": "Үнэгүй хязгаарт хүрсэн",
-  "dialog.usageExceeded.freeTier.description":
-    "OpenCode Go-д сард 10 доллараар бүртгүүлж, нээлттэй эхийн шилдэг загваруудад найдвартай хандаарай.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Бүртгүүлэх",
   "ui.sessionTurn.status.delegating": "Ажлыг шилжүүлэх",
   "ui.sessionTurn.status.planning": "Дараагийн алхамуудыг төлөвлөх",
   "ui.sessionTurn.status.gatheringContext": "Судалж байна",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Сэтгэгдэл засах",
   "ui.sessionTurn.diffs.failed": "Ялгаа боломжгүй",
   "ui.sessionTurn.diffs.retry": "Дахин оролдох",
-  "ui.sessionTurn.freeLimit.title": "Та өнөөдрийн үнэгүй мессежүүдээ ашигласан байна.",
-  "ui.sessionTurn.freeLimit.lineReset": "Та өнөөдрийн үнэгүй мессежүүдээ ашигласан байна. Тэд {{time}}-д шинэчлэгдэнэ.",
   "ui.sessionTurn.budgetLimit.all":
     "Ажлын талбарын төсөвт хүрлээ · төлбөртэй загварууд {{time}} хүртэл түр зогссон · үнэгүй загварууд ажилласаар байна",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -266,9 +258,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Загварын төсөвт хүрлээ · энэ загвар шинэчлэгдэх хүртэл түр зогссон",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Үнэгүй загвар ашиглах",
   "ui.sessionTurn.budgetLimit.switchModel": "Загвар солих",
-  "ui.sessionTurn.goLimit.title": "Та OpenCode Go-ийн хэрэглээний хязгаартаа хүрлээ.",
-  "ui.sessionTurn.goLimit.lineReset": "Та OpenCode Go-ийн хэрэглээний хязгаартаа хүрлээ. {{time}}-д шинэчлэгдэнэ.",
-  "dialog.usageExceeded.freeTier.reset": "Таны үнэгүй мессежүүд {{time}}-д шинэчлэгдэнэ.",
   "ui.messagePart.compaction.queued": "Сессийн шахалт дараалалд орлоо",
   "ui.messagePart.compaction.done": "Шахагдсан",
   "ui.messagePart.context.matchCount.one": "{{count}} тохирол",

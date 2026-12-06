@@ -71,14 +71,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "percobaan #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - percobaan #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini sedang terlalu sibuk",
-  "ui.sessionTurn.error.freeUsageExceeded": "Penggunaan gratis telah habis",
-  "ui.sessionTurn.error.addCredits": "Tambah kredit",
-
-  "dialog.usageExceeded.freeTier.title": "Batas gratis tercapai",
-  "dialog.usageExceeded.freeTier.description":
-    "Berlangganan OpenCode Go seharga $10/bulan untuk akses andal ke model sumber terbuka terbaik.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Berlangganan",
-
   "ui.sessionTurn.status.delegating": "Mendelegasikan pekerjaan",
   "ui.sessionTurn.status.planning": "Merencanakan langkah selanjutnya",
   "ui.sessionTurn.status.gatheringContext": "Menjelajah",
@@ -279,9 +271,6 @@ export const dict = {
   "ui.commentCard.editComment": "Sunting komentar",
   "ui.sessionTurn.diffs.failed": "Diff tidak tersedia",
   "ui.sessionTurn.diffs.retry": "Coba lagi",
-  "ui.sessionTurn.freeLimit.title": "Anda telah menggunakan pesan gratis hari ini.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Anda telah menggunakan pesan gratis hari ini. Pesan akan diatur ulang pada {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Anggaran ruang kerja tercapai · model berbayar dijeda hingga {{time}} · model gratis tetap berfungsi",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -290,10 +279,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Anggaran model tercapai · model ini dijeda hingga diatur ulang",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Gunakan model gratis",
   "ui.sessionTurn.budgetLimit.switchModel": "Ganti model",
-  "ui.sessionTurn.goLimit.title": "Anda telah mencapai batas penggunaan OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset":
-    "Anda telah mencapai batas penggunaan OpenCode Go. Batas diatur ulang pada {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Pesan gratis Anda diatur ulang pada {{time}}.",
   "ui.messagePart.compaction.queued": "Pengompakan sesi dalam antrean",
   "ui.messagePart.compaction.done": "Dikompak",
   "ui.messagePart.context.matchCount.one": "{{count}} kecocokan",

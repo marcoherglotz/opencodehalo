@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "mēģinājums #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – mēģinājums #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini šobrīd ir pārāk noslogots",
-  "ui.sessionTurn.error.freeUsageExceeded": "Bezmaksas limits pārsniegts",
-  "ui.sessionTurn.error.addCredits": "Pievienot kredītus",
-  "dialog.usageExceeded.freeTier.title": "Sasniegts bezmaksas limits",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonē OpenCode Go par $10/mēn., lai iegūtu uzticamu piekļuvi labākajiem atvērtā koda modeļiem.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonēt",
   "ui.sessionTurn.status.delegating": "Deleģē darbu",
   "ui.sessionTurn.status.planning": "Plāno nākamos soļus",
   "ui.sessionTurn.status.gatheringContext": "Izpēta",
@@ -270,8 +264,6 @@ export const dict = {
   "ui.commentCard.editComment": "Rediģēt komentāru",
   "ui.sessionTurn.diffs.failed": "Atšķirības nav pieejamas",
   "ui.sessionTurn.diffs.retry": "Mēģināt vēlreiz",
-  "ui.sessionTurn.freeLimit.title": "Esat izmantojis šodienas bezmaksas ziņojumus.",
-  "ui.sessionTurn.freeLimit.lineReset": "Esat izmantojis šodienas bezmaksas ziņojumus. Tie atiestatās {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Sasniegts darbvietas budžets · maksas modeļi apturēti līdz {{time}} · bezmaksas modeļi joprojām darbojas",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -280,9 +272,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Sasniegts modeļa budžets · šis modelis apturēts līdz atiestatīšanai",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Izmantot bezmaksas modeli",
   "ui.sessionTurn.budgetLimit.switchModel": "Mainīt modeli",
-  "ui.sessionTurn.goLimit.title": "Esat sasniedzis OpenCode Go lietojuma limitu.",
-  "ui.sessionTurn.goLimit.lineReset": "Esat sasniedzis OpenCode Go lietojuma limitu. Tas atiestatās {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Jūsu bezmaksas ziņojumi atiestatās {{time}}.",
   "ui.messagePart.compaction.queued": "Sesijas saspiešana ievietota rindā",
   "ui.messagePart.compaction.done": "Saspiests",
   "ui.messagePart.context.matchCount.zero": "{{count}} atbilstību",

@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "încercarea #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - încercarea #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini este prea solicitat acum",
-  "ui.sessionTurn.error.freeUsageExceeded": "Ai depășit utilizarea gratuită",
-  "ui.sessionTurn.error.addCredits": "Adaugă credit",
-  "dialog.usageExceeded.freeTier.title": "Limită gratuită atinsă",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonează-te la OpenCode Go pentru 10$/lună și obține acces fiabil la cele mai bune modele open-source.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonează-te",
   "ui.sessionTurn.status.delegating": "Se deleagă sarcina",
   "ui.sessionTurn.status.planning": "Se planifică următorii pași",
   "ui.sessionTurn.status.gatheringContext": "Se explorează",
@@ -271,8 +265,6 @@ export const dict = {
   "ui.commentCard.editComment": "Editează comentariul",
   "ui.sessionTurn.diffs.failed": "Diff indisponibil",
   "ui.sessionTurn.diffs.retry": "Reîncearcă",
-  "ui.sessionTurn.freeLimit.title": "Ai folosit mesajele gratuite de azi.",
-  "ui.sessionTurn.freeLimit.lineReset": "Ai folosit mesajele gratuite de azi. Se resetează la {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Bugetul spațiului de lucru a fost atins · modelele plătite sunt în pauză până la {{time}} · modelele gratuite funcționează în continuare",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -282,9 +274,6 @@ export const dict = {
     "Bugetul modelului a fost atins · acest model este în pauză până la resetare",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Folosește un model gratuit",
   "ui.sessionTurn.budgetLimit.switchModel": "Schimbă modelul",
-  "ui.sessionTurn.goLimit.title": "Ai atins limita de utilizare OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Ai atins limita de utilizare OpenCode Go. Se resetează la {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Mesajele tale gratuite se resetează la {{time}}.",
   "ui.messagePart.compaction.queued": "Compactarea sesiunii este în coadă",
   "ui.messagePart.compaction.done": "Compactat",
   "ui.messagePart.context.matchCount.one": "{{count}} potrivire",

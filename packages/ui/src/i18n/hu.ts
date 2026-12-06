@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "kísérlet #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – #{{attempt}} kísérlet",
   "ui.sessionTurn.retry.geminiHot": "a Gemini jelenleg túlterhelt",
-  "ui.sessionTurn.error.freeUsageExceeded": "Az ingyenes használat túllépve",
-  "ui.sessionTurn.error.addCredits": "Adjon hozzá krediteket",
-  "dialog.usageExceeded.freeTier.title": "Elérte a szabad korlátot",
-  "dialog.usageExceeded.freeTier.description":
-    "Iratkozzon fel az OpenCode Go szolgáltatásra havi 10 dollárért, hogy megbízható hozzáférést kapjon a legjobb nyílt forráskódú modellekhez.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Iratkozz fel",
   "ui.sessionTurn.status.delegating": "Munka delegálása",
   "ui.sessionTurn.status.planning": "A következő lépések tervezése",
   "ui.sessionTurn.status.gatheringContext": "Feltárása",
@@ -258,8 +252,6 @@ export const dict = {
   "ui.commentCard.editComment": "Megjegyzés szerkesztése",
   "ui.sessionTurn.diffs.failed": "A diff nem érhető el",
   "ui.sessionTurn.diffs.retry": "Újra",
-  "ui.sessionTurn.freeLimit.title": "Felhasználta a mai ingyenes üzeneteit.",
-  "ui.sessionTurn.freeLimit.lineReset": "Felhasználta a mai ingyenes üzeneteit. Ekkor állnak vissza: {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Munkaterület költségkerete elérve · a fizetős modellek szünetelnek eddig: {{time}} · az ingyenes modellek továbbra is működnek",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Modell költségkerete elérve · ez a modell a visszaállásig szünetel",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Ingyenes modell használata",
   "ui.sessionTurn.budgetLimit.switchModel": "Modellváltás",
-  "ui.sessionTurn.goLimit.title": "Elérte az OpenCode Go használati korlátját.",
-  "ui.sessionTurn.goLimit.lineReset": "Elérte az OpenCode Go használati korlátját. Visszaállás: {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Az ingyenes üzenetei ekkor állnak vissza: {{time}}.",
   "ui.messagePart.compaction.queued": "Munkamenet tömörítése sorba állítva",
   "ui.messagePart.compaction.done": "Tömörítve",
   "ui.messagePart.context.matchCount.one": "{{count}} találat",

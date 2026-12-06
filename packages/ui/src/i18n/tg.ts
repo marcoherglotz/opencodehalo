@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "кӯшиш #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - кӯшиш #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini ҳоло хеле гарм аст",
-  "ui.sessionTurn.error.freeUsageExceeded": "Истифодаи ройгон аз ҳад зиёд",
-  "ui.sessionTurn.error.addCredits": "Илова кардани кредитҳо",
-  "dialog.usageExceeded.freeTier.title": "Ба ҳадди ройгон расид",
-  "dialog.usageExceeded.freeTier.description":
-    "Ба OpenCode Go бо нархи $10 дар як моҳ обуна шавед, то ба беҳтарин моделҳои кушодаасос дастрасии боэътимод дошта бошед.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Обуна шавед",
   "ui.sessionTurn.status.delegating": "Супоридани кор",
   "ui.sessionTurn.status.planning": "Банақшагирии қадамҳои оянда",
   "ui.sessionTurn.status.gatheringContext": "Таҳқиқ кардан",
@@ -257,9 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Таҳрири шарҳ",
   "ui.sessionTurn.diffs.failed": "Фарқият дастрас нест",
   "ui.sessionTurn.diffs.retry": "Аз нав кӯшиш кунед",
-  "ui.sessionTurn.freeLimit.title": "Шумо паёмҳои ройгони имрӯзаро истифода бурдед.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Шумо паёмҳои ройгони имрӯзаро истифода бурдед. Онҳо соати {{time}} барқарор мешаванд.",
   "ui.sessionTurn.budgetLimit.all":
     "Ба ҳадди буҷаи фазои корӣ расид · моделҳои пулакӣ то {{time}} боздошта шудаанд · моделҳои ройгон кор мекунанд",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -269,10 +260,6 @@ export const dict = {
     "Ба ҳадди буҷаи модел расид · ин модел то барқароршавӣ боздошта шудааст",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Истифодаи модели ройгон",
   "ui.sessionTurn.budgetLimit.switchModel": "Иваз кардани модел",
-  "ui.sessionTurn.goLimit.title": "Шумо ба ҳадди истифодаи OpenCode Go расидед.",
-  "ui.sessionTurn.goLimit.lineReset":
-    "Шумо ба ҳадди истифодаи OpenCode Go расидед. Он соати {{time}} барқарор мешавад.",
-  "dialog.usageExceeded.freeTier.reset": "Паёмҳои ройгони шумо соати {{time}} барқарор мешаванд.",
   "ui.messagePart.compaction.queued": "Фишурдани сессия дар навбат аст",
   "ui.messagePart.compaction.done": "Фишурда шуд",
   "ui.messagePart.context.matchCount.one": "{{count}} мувофиқат",

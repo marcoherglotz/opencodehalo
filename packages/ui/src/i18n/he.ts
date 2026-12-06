@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ניסיון #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - ניסיון #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "העומס על Gemini גבוה מדי כרגע",
-  "ui.sessionTurn.error.freeUsageExceeded": "חריגה מהשימוש בחינם",
-  "ui.sessionTurn.error.addCredits": "הוסף קרדיטים",
-  "dialog.usageExceeded.freeTier.title": "הגעת למגבלה החינמית",
-  "dialog.usageExceeded.freeTier.description":
-    "הירשם ל-OpenCode Go לקבלת גישה אמינה למודלי הקוד הפתוח הטובים ביותר, החל מ-$5 לחודש.",
-  "dialog.usageExceeded.freeTier.actionLabel": "הירשם",
   "ui.sessionTurn.status.delegating": "מעביר את העבודה לסוכן אחר",
   "ui.sessionTurn.status.planning": "תכנון השלבים הבאים",
   "ui.sessionTurn.status.gatheringContext": "בודק את הפרויקט",
@@ -271,8 +265,6 @@ export const dict = {
   "ui.commentCard.editComment": "ערוך תגובה",
   "ui.sessionTurn.diffs.failed": "ה-diff אינו זמין",
   "ui.sessionTurn.diffs.retry": "נסה שוב",
-  "ui.sessionTurn.freeLimit.title": "ניצלת את ההודעות החינמיות של היום.",
-  "ui.sessionTurn.freeLimit.lineReset": "ניצלת את ההודעות החינמיות של היום. הן יתאפסו ב-{{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "הגעת לתקציב סביבת העבודה · מודלים בתשלום מושהים עד {{time}} · מודלים חינמיים עדיין עובדים",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -281,9 +273,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "הגעת לתקציב המודל · מודל זה מושהה עד לאיפוס",
   "ui.sessionTurn.budgetLimit.useFreeModel": "השתמש במודל חינמי",
   "ui.sessionTurn.budgetLimit.switchModel": "החלף מודל",
-  "ui.sessionTurn.goLimit.title": "הגעת למגבלת השימוש שלך ב-OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "הגעת למגבלת השימוש שלך ב-OpenCode Go. היא תתאפס ב-{{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "ההודעות החינמיות שלך יתאפסו ב-{{time}}.",
   "ui.messagePart.compaction.queued": "דחיסת ההפעלה ממתינה בתור",
   "ui.messagePart.compaction.done": "נדחס",
   "ui.messagePart.context.matchCount.one": "{{count}} התאמה",

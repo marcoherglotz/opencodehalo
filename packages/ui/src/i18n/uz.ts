@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "#{{attempt}} harakat qiling",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - urinish #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini hozir haddan tashqari yuklangan",
-  "ui.sessionTurn.error.freeUsageExceeded": "Bepul foydalanish chegarasidan oshib ketdi",
-  "ui.sessionTurn.error.addCredits": "Kredit qo'shing",
-  "dialog.usageExceeded.freeTier.title": "Bepul chegaraga yetdi",
-  "dialog.usageExceeded.freeTier.description":
-    "Oyiga $10 evaziga eng yaxshi ochiq kodli modellarga ishonchli kirish uchun OpenCode Go ga obuna bo'ling.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Obuna boʻling",
   "ui.sessionTurn.status.delegating": "Ishni topshirish",
   "ui.sessionTurn.status.planning": "Keyingi qadamlarni rejalashtirish",
   "ui.sessionTurn.status.gatheringContext": "Tadqiq qilish",
@@ -259,9 +253,6 @@ export const dict = {
   "ui.commentCard.editComment": "Izohni tahrirlash",
   "ui.sessionTurn.diffs.failed": "Farq mavjud emas",
   "ui.sessionTurn.diffs.retry": "Qayta urinish",
-  "ui.sessionTurn.freeLimit.title": "Bugungi bepul xabarlaringizdan foydalanib bo‘ldingiz.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Bugungi bepul xabarlaringizdan foydalanib bo‘ldingiz. Ular {{time}} da yangilanadi.",
   "ui.sessionTurn.budgetLimit.all":
     "Ish maydoni byudjetiga yetildi · pullik modellar {{time}} gacha to‘xtatilgan · bepul modellar ishlayveradi",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -270,9 +261,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model byudjetiga yetildi · bu model yangilanguncha to‘xtatilgan",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Bepul modeldan foydalanish",
   "ui.sessionTurn.budgetLimit.switchModel": "Modelni almashtirish",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go foydalanish limitingizga yetdingiz.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go foydalanish limitingizga yetdingiz. U {{time}} da yangilanadi.",
-  "dialog.usageExceeded.freeTier.reset": "Bepul xabarlaringiz {{time}} da yangilanadi.",
   "ui.messagePart.compaction.queued": "Sessiyani siqish navbatga qo‘yildi",
   "ui.messagePart.compaction.done": "Siqildi",
   "ui.messagePart.context.matchCount.one": "{{count}} ta moslik",

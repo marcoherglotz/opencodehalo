@@ -115,14 +115,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "tentative n°{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - tentative n°{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini est en surchauffe",
-  "ui.sessionTurn.error.freeUsageExceeded": "Limite d'utilisation gratuite dépassée",
-  "ui.sessionTurn.error.addCredits": "Ajouter des crédits",
-
-  "dialog.usageExceeded.freeTier.title": "Limite gratuite atteinte",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonnez-vous à OpenCode Go pour 10 $ US par mois et accédez de manière fiable aux meilleurs modèles à code source ouvert.",
-  "dialog.usageExceeded.freeTier.actionLabel": "S'abonner",
-
   "ui.sessionTurn.status.delegating": "Délégation du travail",
   "ui.sessionTurn.status.planning": "Planification des prochaines étapes",
   "ui.sessionTurn.status.gatheringContext": "Exploration",
@@ -293,9 +285,6 @@ export const dict = {
   "ui.commentCard.editComment": "Modifier le commentaire",
   "ui.sessionTurn.diffs.failed": "Diff indisponible",
   "ui.sessionTurn.diffs.retry": "Réessayer",
-  "ui.sessionTurn.freeLimit.title": "Vous avez utilisé vos messages gratuits du jour.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Vous avez utilisé vos messages gratuits du jour. Ils seront réinitialisés à {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Budget de l’espace de travail atteint · modèles payants en pause jusqu’au {{time}} · les modèles gratuits fonctionnent toujours",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -305,10 +294,6 @@ export const dict = {
     "Budget du modèle atteint · ce modèle est en pause jusqu’à la réinitialisation",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Utiliser un modèle gratuit",
   "ui.sessionTurn.budgetLimit.switchModel": "Changer de modèle",
-  "ui.sessionTurn.goLimit.title": "Vous avez atteint votre limite d’utilisation d’OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset":
-    "Vous avez atteint votre limite d’utilisation d’OpenCode Go. Elle sera réinitialisée à {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Vos messages gratuits seront réinitialisés à {{time}}.",
   "ui.messagePart.compaction.queued": "Compactage de la session en attente",
   "ui.messagePart.compaction.done": "Compactée",
   "ui.messagePart.context.matchCount.one": "{{count}} correspondance",

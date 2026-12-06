@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "प्रयास #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - प्रयास #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini पर अभी बहुत अधिक लोड है",
-  "ui.sessionTurn.error.freeUsageExceeded": "मुफ़्त उपयोग की सीमा पार हो गई",
-  "ui.sessionTurn.error.addCredits": "क्रेडिट जोड़ें",
-  "dialog.usageExceeded.freeTier.title": "मुफ़्त सीमा पूरी हो गई",
-  "dialog.usageExceeded.freeTier.description":
-    "$10/month में सर्वोत्तम ओपन-सोर्स मॉडलों तक विश्वसनीय पहुँच के लिए OpenCode Go की सदस्यता लें।",
-  "dialog.usageExceeded.freeTier.actionLabel": "सदस्यता लें",
   "ui.sessionTurn.status.delegating": "कार्य सौंपना",
   "ui.sessionTurn.status.planning": "अगले चरणों की योजना बनाना",
   "ui.sessionTurn.status.gatheringContext": "खोजबीन हो रही है",
@@ -262,8 +256,6 @@ export const dict = {
   "ui.commentCard.editComment": "टिप्पणी संपादित करें",
   "ui.sessionTurn.diffs.failed": "डिफ़ उपलब्ध नहीं है",
   "ui.sessionTurn.diffs.retry": "पुनः प्रयास करें",
-  "ui.sessionTurn.freeLimit.title": "आपने आज के मुफ़्त संदेशों का उपयोग कर लिया है।",
-  "ui.sessionTurn.freeLimit.lineReset": "आपने आज के मुफ़्त संदेशों का उपयोग कर लिया है। ये {{time}} पर रीसेट होंगे।",
   "ui.sessionTurn.budgetLimit.all":
     "वर्कस्पेस बजट पूरा हो गया · सशुल्क मॉडल {{time}} तक रोके गए · मुफ़्त मॉडल अभी भी काम करते हैं",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -272,9 +264,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "मॉडल बजट पूरा हो गया · यह मॉडल रीसेट होने तक रोका गया है",
   "ui.sessionTurn.budgetLimit.useFreeModel": "मुफ़्त मॉडल का उपयोग करें",
   "ui.sessionTurn.budgetLimit.switchModel": "मॉडल बदलें",
-  "ui.sessionTurn.goLimit.title": "आपकी OpenCode Go उपयोग सीमा पूरी हो गई है।",
-  "ui.sessionTurn.goLimit.lineReset": "आपकी OpenCode Go उपयोग सीमा पूरी हो गई है। यह {{time}} पर रीसेट होगी।",
-  "dialog.usageExceeded.freeTier.reset": "आपके मुफ़्त संदेश {{time}} पर रीसेट होंगे।",
   "ui.messagePart.compaction.queued": "सेशन संक्षिप्तीकरण कतार में है",
   "ui.messagePart.compaction.done": "संक्षिप्त किया गया",
   "ui.messagePart.context.matchCount.one": "{{count}} मिलान",

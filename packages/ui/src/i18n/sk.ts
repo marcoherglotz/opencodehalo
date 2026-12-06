@@ -95,12 +95,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "pokus č. {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – pokus č. {{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini je momentálne príliš vyťažený",
-  "ui.sessionTurn.error.freeUsageExceeded": "Prekročený bezplatný limit",
-  "ui.sessionTurn.error.addCredits": "Pridať kredity",
-  "dialog.usageExceeded.freeTier.title": "Dosiahnutý bezplatný limit",
-  "dialog.usageExceeded.freeTier.description":
-    "Predplaťte si OpenCode Go za 10 $/mesiac a získajte spoľahlivý prístup k najlepším open-source modelom.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Predplatiť",
   "ui.sessionTurn.status.delegating": "Delegovanie úloh",
   "ui.sessionTurn.status.planning": "Plánovanie ďalších krokov",
   "ui.sessionTurn.status.gatheringContext": "Preskúmavanie",
@@ -284,8 +278,6 @@ export const dict = {
   "ui.commentCard.editComment": "Upraviť komentár",
   "ui.sessionTurn.diffs.failed": "Rozdiel nie je dostupný",
   "ui.sessionTurn.diffs.retry": "Skúsiť znova",
-  "ui.sessionTurn.freeLimit.title": "Vyčerpali ste dnešné bezplatné správy.",
-  "ui.sessionTurn.freeLimit.lineReset": "Vyčerpali ste dnešné bezplatné správy. Obnovia sa o {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Rozpočet pracovného priestoru vyčerpaný · platené modely pozastavené do {{time}} · bezplatné modely naďalej fungujú",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -295,9 +287,6 @@ export const dict = {
     "Rozpočet modelu vyčerpaný · tento model je pozastavený do obnovenia rozpočtu",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Použiť bezplatný model",
   "ui.sessionTurn.budgetLimit.switchModel": "Prepnúť model",
-  "ui.sessionTurn.goLimit.title": "Dosiahli ste limit využitia OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Dosiahli ste limit využitia OpenCode Go. Obnoví sa o {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Vaše bezplatné správy sa obnovia o {{time}}.",
   "ui.messagePart.compaction.queued": "Zhutnenie relácie zaradené do frontu",
   "ui.messagePart.compaction.done": "Zhutnené",
   "ui.messagePart.context.matchCount.one": "{{count}} zhoda",

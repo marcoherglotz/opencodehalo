@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "کوشش #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - کوشش #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini ایس ویلے حدوں ودھ مصروف اے",
-  "ui.sessionTurn.error.freeUsageExceeded": "مفت استعمال توں ودھ گیا",
-  "ui.sessionTurn.error.addCredits": "کریڈٹ شامل کرو",
-  "dialog.usageExceeded.freeTier.title": "مفت حد پوری ہو گئی",
-  "dialog.usageExceeded.freeTier.description":
-    "$10/مہینہ وچ بہترین اوپن سورس ماڈلاں تک بھروسے جوگی رسائی لئی OpenCode Go دی رکنیت لوو۔",
-  "dialog.usageExceeded.freeTier.actionLabel": "سبسکرائب کرو",
   "ui.sessionTurn.status.delegating": "کم سونپیا جا رہیا اے",
   "ui.sessionTurn.status.planning": "اگلے قدماں دی ویونت بندی ہو رہی اے",
   "ui.sessionTurn.status.gatheringContext": "کھوج ہو رہی اے",
@@ -263,8 +257,6 @@ export const dict = {
   "ui.commentCard.editComment": "تبصرے وچ ترمیم کرو",
   "ui.sessionTurn.diffs.failed": "فرق دستیاب نئیں",
   "ui.sessionTurn.diffs.retry": "فیر کوشش کرو",
-  "ui.sessionTurn.freeLimit.title": "تسیں اج دے مفت سنیہے ورت چکے او۔",
-  "ui.sessionTurn.freeLimit.lineReset": "تسیں اج دے مفت سنیہے ورت چکے او۔ ایہہ ⁨{{time}}⁩ تے ری سیٹ ہون گے۔",
   "ui.sessionTurn.budgetLimit.all":
     "ورک سپیس دا بجٹ پورا ہو گیا · پیڈ ماڈل ⁨{{time}}⁩ تک رُکے نیں · مفت ماڈل ہلے وی چلدے نیں",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -273,10 +265,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ماڈل دا بجٹ پورا ہو گیا · ایہہ ماڈل ری سیٹ تک رُکیا اے",
   "ui.sessionTurn.budgetLimit.useFreeModel": "مفت ماڈل ورتو",
   "ui.sessionTurn.budgetLimit.switchModel": "ماڈل بدلو",
-  "ui.sessionTurn.goLimit.title": "تسیں OpenCode Go دی ورتوں دی حد تک اپڑ گئے او۔",
-  "ui.sessionTurn.goLimit.lineReset":
-    "تسیں OpenCode Go دی ورتوں دی حد تک اپڑ گئے او۔ ایہہ ⁨{{time}}⁩ تے ری سیٹ ہووے گی۔",
-  "dialog.usageExceeded.freeTier.reset": "تہاڈے مفت سنیہے ⁨{{time}}⁩ تے ری سیٹ ہون گے۔",
   "ui.messagePart.compaction.queued": "سیشن کمپیکشن قطار وچ اے",
   "ui.messagePart.compaction.done": "کمپیکٹ ہو گیا",
   "ui.messagePart.context.matchCount.one": "⁨{{count}}⁩ مماثلت",

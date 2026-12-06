@@ -82,12 +82,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "покушај #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - покушај #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini је тренутно преоптерећен",
-  "ui.sessionTurn.error.freeUsageExceeded": "Прекорачена је бесплатна употреба",
-  "ui.sessionTurn.error.addCredits": "Додајте кредите",
-  "dialog.usageExceeded.freeTier.title": "Достигнуто је ограничење бесплатног",
-  "dialog.usageExceeded.freeTier.description":
-    "Претплатите се на OpenCode Go за 10 УСД месечно и остварите поуздан приступ најбољим моделима отвореног кода.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Претплатите се",
   "ui.sessionTurn.status.delegating": "Делегирање посла",
   "ui.sessionTurn.status.planning": "Планирање следећих корака",
   "ui.sessionTurn.status.gatheringContext": "Истраживање",
@@ -271,8 +265,6 @@ export const dict = {
   "ui.commentCard.editComment": "Уреди коментар",
   "ui.sessionTurn.diffs.failed": "Разлике нису доступне",
   "ui.sessionTurn.diffs.retry": "Покушај поново",
-  "ui.sessionTurn.freeLimit.title": "Искористили сте данашње бесплатне поруке.",
-  "ui.sessionTurn.freeLimit.lineReset": "Искористили сте данашње бесплатне поруке. Ресетују се у {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Достигнут буџет радног простора · плаћени модели паузирани до {{time}} · бесплатни модели и даље раде",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -281,9 +273,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Достигнут буџет модела · овај модел је паузиран до ресетовања",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Користи бесплатан модел",
   "ui.sessionTurn.budgetLimit.switchModel": "Промени модел",
-  "ui.sessionTurn.goLimit.title": "Достигли сте ограничење потрошње за OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Достигли сте ограничење потрошње за OpenCode Go. Ресетује се у {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Ваше бесплатне поруке се ресетују у {{time}}.",
   "ui.messagePart.compaction.queued": "Компактовање сесије је у реду чекања",
   "ui.messagePart.compaction.done": "Компактовано",
   "ui.messagePart.context.matchCount.one": "{{count}} подударање",

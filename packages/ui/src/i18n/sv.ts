@@ -104,12 +104,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "försök #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - försök #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini är alldeles för belastad just nu",
-  "ui.sessionTurn.error.freeUsageExceeded": "Gränsen för kostnadsfri användning har överskridits",
-  "ui.sessionTurn.error.addCredits": "Lägg till krediter",
-  "dialog.usageExceeded.freeTier.title": "Gratisgränsen nådd",
-  "dialog.usageExceeded.freeTier.description":
-    "Prenumerera på OpenCode Go för 10 USD/månad och få pålitlig tillgång till de bästa modellerna med öppen källkod.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Prenumerera",
   "ui.sessionTurn.status.delegating": "Delegerar arbete",
   "ui.sessionTurn.status.planning": "Planerar nästa steg",
   "ui.sessionTurn.status.gatheringContext": "Utforskar",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Redigera kommentar",
   "ui.sessionTurn.diffs.failed": "Diff inte tillgänglig",
   "ui.sessionTurn.diffs.retry": "Försök igen",
-  "ui.sessionTurn.freeLimit.title": "Du har använt dagens gratismeddelanden.",
-  "ui.sessionTurn.freeLimit.lineReset": "Du har använt dagens gratismeddelanden. De återställs {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Arbetsytans budget har nåtts · betalda modeller pausade till {{time}} · gratis modeller fungerar fortfarande",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
     "Modellbudgeten har nåtts · den här modellen är pausad tills den återställs",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Använd en gratis modell",
   "ui.sessionTurn.budgetLimit.switchModel": "Byt modell",
-  "ui.sessionTurn.goLimit.title": "Du har nått din användningsgräns för OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Du har nått din användningsgräns för OpenCode Go. Den återställs {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Dina gratismeddelanden återställs {{time}}.",
   "ui.messagePart.compaction.queued": "Sessionskomprimering i kö",
   "ui.messagePart.compaction.done": "Komprimerad",
   "ui.messagePart.context.matchCount.one": "{{count}} träff",

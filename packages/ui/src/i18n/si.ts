@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "උත්සාහ කරන්න #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - උත්සාහ කරන්න #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "මිථුන ලග්නය දැන් උණුසුම් වැඩියි",
-  "ui.sessionTurn.error.freeUsageExceeded": "නිදහස් භාවිතය ඉක්මවා ඇත",
-  "ui.sessionTurn.error.addCredits": "ණය එකතු කරන්න",
-  "dialog.usageExceeded.freeTier.title": "නිදහස් සීමාව ළඟා විය",
-  "dialog.usageExceeded.freeTier.description":
-    "හොඳම විවෘත මූලාශ්‍ර ආකෘති වෙත විශ්වාසනීය ප්‍රවේශය සඳහා මසකට $10 බැගින් OpenCode Go වෙත දායක වන්න.",
-  "dialog.usageExceeded.freeTier.actionLabel": "දායක වන්න",
   "ui.sessionTurn.status.delegating": "වැඩ පැවරීම",
   "ui.sessionTurn.status.planning": "ඉදිරි පියවර සැලසුම් කිරීම",
   "ui.sessionTurn.status.gatheringContext": "ගවේෂණය",
@@ -260,8 +254,6 @@ export const dict = {
   "ui.commentCard.editComment": "අදහස සංස්කරණය කරන්න",
   "ui.sessionTurn.diffs.failed": "වෙනස නොමැත",
   "ui.sessionTurn.diffs.retry": "නැවත උත්සාහ කරන්න",
-  "ui.sessionTurn.freeLimit.title": "ඔබ අද දින නොමිලේ පණිවිඩ භාවිතා කර ඇත.",
-  "ui.sessionTurn.freeLimit.lineReset": "ඔබ අද දින නොමිලේ පණිවිඩ භාවිතා කර ඇත. ඒවා {{time}} ට යළි පිහිටුවේ.",
   "ui.sessionTurn.budgetLimit.all":
     "වැඩබිම් අයවැයට ළඟා විය · {{time}} දක්වා ගෙවන ආකෘති විරාම කර ඇත · නොමිලේ ආකෘති තවමත් ක්‍රියා කරයි",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -270,9 +262,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ආකෘති අයවැයට ළඟා විය · යළි පිහිටුවන තෙක් මෙම ආකෘතිය විරාම කර ඇත",
   "ui.sessionTurn.budgetLimit.useFreeModel": "නොමිලේ ආකෘතියක් භාවිතා කරන්න",
   "ui.sessionTurn.budgetLimit.switchModel": "ආකෘතිය මාරු කරන්න",
-  "ui.sessionTurn.goLimit.title": "ඔබ ඔබගේ OpenCode Go භාවිත සීමාවට ළඟා වී ඇත.",
-  "ui.sessionTurn.goLimit.lineReset": "ඔබ ඔබගේ OpenCode Go භාවිත සීමාවට ළඟා වී ඇත. එය {{time}} ට යළි පිහිටුවේ.",
-  "dialog.usageExceeded.freeTier.reset": "ඔබගේ නොමිලේ පණිවිඩ {{time}} ට යළි පිහිටුවේ.",
   "ui.messagePart.compaction.queued": "සැසි සංයුක්ත කිරීම පෝලිමේ ඇත",
   "ui.messagePart.compaction.done": "සංයුක්ත කර ඇත",
   "ui.messagePart.context.matchCount.one": "ගැළපීම් {{count}}",

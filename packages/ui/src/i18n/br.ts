@@ -115,14 +115,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "tentativa #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - tentativa #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini está muito sobrecarregado agora",
-  "ui.sessionTurn.error.freeUsageExceeded": "Limite de uso gratuito excedido",
-  "ui.sessionTurn.error.addCredits": "Adicionar créditos",
-
-  "dialog.usageExceeded.freeTier.title": "Limite gratuito atingido",
-  "dialog.usageExceeded.freeTier.description":
-    "Assine o OpenCode Go por $10/mês para ter acesso confiável aos melhores modelos de código aberto.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Assinar",
-
   "ui.sessionTurn.status.delegating": "Delegando trabalho",
   "ui.sessionTurn.status.planning": "Planejando próximos passos",
   "ui.sessionTurn.status.gatheringContext": "Explorando",
@@ -292,8 +284,6 @@ export const dict = {
   "ui.commentCard.editComment": "Editar comentário",
   "ui.sessionTurn.diffs.failed": "Diff indisponível",
   "ui.sessionTurn.diffs.retry": "Tentar novamente",
-  "ui.sessionTurn.freeLimit.title": "Você usou as mensagens gratuitas de hoje.",
-  "ui.sessionTurn.freeLimit.lineReset": "Você usou as mensagens gratuitas de hoje. Elas serão redefinidas às {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Orçamento do espaço de trabalho atingido · modelos pagos pausados até {{time}} · os modelos gratuitos continuam funcionando",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -303,9 +293,6 @@ export const dict = {
     "Orçamento do modelo atingido · este modelo está pausado até a redefinição",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Usar um modelo gratuito",
   "ui.sessionTurn.budgetLimit.switchModel": "Trocar modelo",
-  "ui.sessionTurn.goLimit.title": "Você atingiu o limite de uso do OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Você atingiu o limite de uso do OpenCode Go. Ele será redefinido às {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Suas mensagens gratuitas serão redefinidas às {{time}}.",
   "ui.messagePart.compaction.queued": "Compactação da sessão na fila",
   "ui.messagePart.compaction.done": "Compactada",
   "ui.messagePart.context.matchCount.one": "{{count}} correspondência",

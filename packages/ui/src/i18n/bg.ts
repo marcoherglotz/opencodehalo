@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "опит #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - опит #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini е претоварен в момента",
-  "ui.sessionTurn.error.freeUsageExceeded": "Безплатното използване е превишено",
-  "ui.sessionTurn.error.addCredits": "Добавете кредити",
-  "dialog.usageExceeded.freeTier.title": "Безплатният лимит е достигнат",
-  "dialog.usageExceeded.freeTier.description":
-    "Абонирайте се за OpenCode Go за надежден достъп до най-добрите модели с отворен код за $10/месец.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Абонирайте се",
   "ui.sessionTurn.status.delegating": "Делегиране на работа",
   "ui.sessionTurn.status.planning": "Планиране на следващите стъпки",
   "ui.sessionTurn.status.gatheringContext": "Изследване",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Редактиране на коментара",
   "ui.sessionTurn.diffs.failed": "Разликите са недостъпни",
   "ui.sessionTurn.diffs.retry": "Повторен опит",
-  "ui.sessionTurn.freeLimit.title": "Използвахте безплатните си съобщения за днес.",
-  "ui.sessionTurn.freeLimit.lineReset": "Използвахте безплатните си съобщения за днес. Те се нулират в {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Бюджетът на работното пространство е достигнат · платените модели са на пауза до {{time}} · безплатните модели работят",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -266,9 +258,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджетът на модела е достигнат · този модел е на пауза до нулирането",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Използване на безплатен модел",
   "ui.sessionTurn.budgetLimit.switchModel": "Смяна на модела",
-  "ui.sessionTurn.goLimit.title": "Достигнахте лимита си за използване на OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Достигнахте лимита си за използване на OpenCode Go. Той се нулира в {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Безплатните ви съобщения се нулират в {{time}}.",
   "ui.messagePart.compaction.queued": "Уплътняването на сесията е в опашката",
   "ui.messagePart.compaction.done": "Уплътнено",
   "ui.messagePart.context.matchCount.one": "{{count}} съвпадение",

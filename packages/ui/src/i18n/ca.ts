@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "intent #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - intent #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini està massa saturat ara mateix",
-  "ui.sessionTurn.error.freeUsageExceeded": "S'ha superat l'ús gratuït",
-  "ui.sessionTurn.error.addCredits": "Afegeix crèdits",
-  "dialog.usageExceeded.freeTier.title": "S'ha arribat al límit gratuït",
-  "dialog.usageExceeded.freeTier.description":
-    "Subscriviu-vos a OpenCode Go per 10 dòlars al mes i obteniu accés fiable als millors models de codi obert.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Subscriu-te",
   "ui.sessionTurn.status.delegating": "Delegació de feina",
   "ui.sessionTurn.status.planning": "Planificant els propers passos",
   "ui.sessionTurn.status.gatheringContext": "Explorant",
@@ -270,8 +264,6 @@ export const dict = {
   "ui.commentCard.editComment": "Edita el comentari",
   "ui.sessionTurn.diffs.failed": "La diferència no està disponible",
   "ui.sessionTurn.diffs.retry": "Torna-ho a provar",
-  "ui.sessionTurn.freeLimit.title": "Heu esgotat els missatges gratuïts d'avui.",
-  "ui.sessionTurn.freeLimit.lineReset": "Heu esgotat els missatges gratuïts d'avui. Es restableixen a les {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "S'ha arribat al pressupost de l'espai de treball · models de pagament en pausa fins a {{time}} · els models gratuïts continuen funcionant",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -282,9 +274,6 @@ export const dict = {
     "S'ha arribat al pressupost del model · aquest model està en pausa fins que es restableixi",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Utilitza un model gratuït",
   "ui.sessionTurn.budgetLimit.switchModel": "Canvia de model",
-  "ui.sessionTurn.goLimit.title": "Heu arribat al límit d'ús d'OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Heu arribat al límit d'ús d'OpenCode Go. Es restableix a les {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Els missatges gratuïts es restableixen a les {{time}}.",
   "ui.messagePart.compaction.queued": "Compactació de la sessió a la cua",
   "ui.messagePart.compaction.done": "Compactada",
   "ui.messagePart.context.matchCount.one": "{{count}} coincidència",

@@ -103,12 +103,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "yritys #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - yritys #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini on juuri nyt pahasti ylikuormitettu",
-  "ui.sessionTurn.error.freeUsageExceeded": "Ilmainen käyttöraja ylitetty",
-  "ui.sessionTurn.error.addCredits": "Lisää krediittejä",
-  "dialog.usageExceeded.freeTier.title": "Ilmainen raja saavutettu",
-  "dialog.usageExceeded.freeTier.description":
-    "Tilaa OpenCode Go 10 dollarilla kuukaudessa saadaksesi luotettavan pääsyn parhaisiin avoimen lähdekoodin malleihin.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Tilaa",
   "ui.sessionTurn.status.delegating": "Työn delegointi",
   "ui.sessionTurn.status.planning": "Seuraavien vaiheiden suunnittelu",
   "ui.sessionTurn.status.gatheringContext": "Tutkiminen",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Muokkaa kommenttia",
   "ui.sessionTurn.diffs.failed": "Diffi ei ole saatavilla",
   "ui.sessionTurn.diffs.retry": "Yritä uudelleen",
-  "ui.sessionTurn.freeLimit.title": "Olet käyttänyt tämän päivän ilmaiset viestit.",
-  "ui.sessionTurn.freeLimit.lineReset": "Olet käyttänyt tämän päivän ilmaiset viestit. Ne nollautuvat {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Työtilan budjetti saavutettu · maksulliset mallit keskeytetty {{time}} asti · ilmaiset mallit toimivat edelleen",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
     "Mallin budjetti saavutettu · tämä malli on keskeytetty nollaukseen asti",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Käytä ilmaista mallia",
   "ui.sessionTurn.budgetLimit.switchModel": "Vaihda mallia",
-  "ui.sessionTurn.goLimit.title": "Olet saavuttanut OpenCode Go -käyttörajasi.",
-  "ui.sessionTurn.goLimit.lineReset": "Olet saavuttanut OpenCode Go -käyttörajasi. Se nollautuu {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Ilmaiset viestisi nollautuvat {{time}}.",
   "ui.messagePart.compaction.queued": "Istunnon tiivistys jonossa",
   "ui.messagePart.compaction.done": "Tiivistetty",
   "ui.messagePart.context.matchCount.one": "{{count}} osuma",

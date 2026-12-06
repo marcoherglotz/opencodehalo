@@ -104,12 +104,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "poging #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - poging #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini is momenteel overbelast",
-  "ui.sessionTurn.error.freeUsageExceeded": "Gratis gebruik overschreden",
-  "ui.sessionTurn.error.addCredits": "Tegoed toevoegen",
-  "dialog.usageExceeded.freeTier.title": "Gratis limiet bereikt",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonneer je voor $ 10 per maand op OpenCode Go voor betrouwbare toegang tot de beste open-sourcemodellen.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonneer je",
   "ui.sessionTurn.status.delegating": "Werk delegeren",
   "ui.sessionTurn.status.planning": "Volgende stappen plannen",
   "ui.sessionTurn.status.gatheringContext": "Verkennen",
@@ -257,9 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Opmerking bewerken",
   "ui.sessionTurn.diffs.failed": "Diff niet beschikbaar",
   "ui.sessionTurn.diffs.retry": "Opnieuw proberen",
-  "ui.sessionTurn.freeLimit.title": "Je hebt de gratis berichten van vandaag gebruikt.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Je hebt de gratis berichten van vandaag gebruikt. Ze worden gereset om {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Werkruimtebudget bereikt · betaalde modellen gepauzeerd tot {{time}} · gratis modellen werken nog",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +259,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Modelbudget bereikt · dit model is gepauzeerd tot de reset",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Gratis model gebruiken",
   "ui.sessionTurn.budgetLimit.switchModel": "Model wisselen",
-  "ui.sessionTurn.goLimit.title": "Je hebt je OpenCode Go-gebruikslimiet bereikt.",
-  "ui.sessionTurn.goLimit.lineReset": "Je hebt je OpenCode Go-gebruikslimiet bereikt. Deze wordt gereset om {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Je gratis berichten worden gereset om {{time}}.",
   "ui.messagePart.compaction.queued": "Sessieverdichting in wachtrij",
   "ui.messagePart.compaction.done": "Verdicht",
   "ui.messagePart.context.matchCount.one": "{{count}} overeenkomst",

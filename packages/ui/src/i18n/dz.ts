@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ཚོད་ལྟ་ #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - དཔའ་བཅམ་པ་ #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "ད་ལྟོ་ gemini འདི་ གནམ་མེད་ས་མེད་ཚ་དྲོད་ཆེ།",
-  "ui.sessionTurn.error.freeUsageExceeded": "རིན་མེད་ལག་ལེན་ལས་བརྒལ་ཡོདཔ།",
-  "ui.sessionTurn.error.addCredits": "སྐྱིན་འགྲུལ་ཁ་སྐོང་བརྐྱབ།",
-  "dialog.usageExceeded.freeTier.title": "རིན་མེད་ཚད་ལུ་ལྷོད་ཡོདཔ།",
-  "dialog.usageExceeded.freeTier.description":
-    "OpenCode Go ལུ་ཟླཝ་རེར་ $10 གྱིས་མཁོ་མངགས་འབད་དེ་ ཁ་ཕྱེ་ཡོད་པའི་ཐོན་ཁུངས་དཔེ་ཚད་དྲག་ཤོས་ཚུ་ལུ་བློ་གཏད་ཅན་གྱི་འཛུལ་སྤྱོད་ཐོབ།",
-  "dialog.usageExceeded.freeTier.actionLabel": "མཁོ་མངགས་འབད།",
   "ui.sessionTurn.status.delegating": "ལཱ་འགན་སྤྲོད་འབད་དོ།",
   "ui.sessionTurn.status.planning": "གོམ་པ་ཤུལ་མམ་གྱི་འཆར་གཞི་བཟོ་ནི།",
   "ui.sessionTurn.status.gatheringContext": "འཚོལ་ཞིབ་འབད་དོ།",
@@ -260,9 +254,6 @@ export const dict = {
   "ui.commentCard.editComment": "བསམ་འཆར་ཞུན་དག",
   "ui.sessionTurn.diffs.failed": "ཁྱད་པར་འཐོབ་མི་ཚུགས།",
   "ui.sessionTurn.diffs.retry": "ལོག་འབད་རྩོལ་བསྐྱེད།",
-  "ui.sessionTurn.freeLimit.title": "ཁྱོད་ཀྱིས་ ད་རེས་ཀྱི་རིན་མེད་འཕྲིན་དོན་ཚུ་ ལག་ལེན་འཐབ་ཚར་ཡི།",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "ཁྱོད་ཀྱིས་ ད་རེས་ཀྱི་རིན་མེད་འཕྲིན་དོན་ཚུ་ ལག་ལེན་འཐབ་ཚར་ཡི། དེ་ཚུ་ {{time}} ལུ་ སླར་སྒྲིག་འབདཝ་ཨིན།",
   "ui.sessionTurn.budgetLimit.all":
     "ལཱ་གི་ས་སྒོའི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ། · གླ་ཆ་ཡོད་པའི་དཔེ་ཚད་ཚུ་ {{time}} ཚུན་ བར་བཞག་ཡོདཔ། · རིན་མེད་དཔེ་ཚད་ཚུ་ ད་ལྟོ་ཡང་ལཱ་འབདཝ་ཨིན།",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -272,10 +263,6 @@ export const dict = {
     "དཔེ་ཚད་ཀྱི་འཆར་དངུལ་ལུ་ལྷོད་ཡོདཔ། · དཔེ་ཚད་འདི་ སླར་སྒྲིག་མ་འབད་ཚུན་ བར་བཞག་ཡོདཔ།",
   "ui.sessionTurn.budgetLimit.useFreeModel": "རིན་མེད་དཔེ་ཚད་ཅིག་ལག་ལེན་འཐབ།",
   "ui.sessionTurn.budgetLimit.switchModel": "དཔེ་ཚད་སོར།",
-  "ui.sessionTurn.goLimit.title": "ཁྱོད་ཀྱི་ OpenCode Go ལག་ལེན་ཚད་ལུ་ལྷོད་ཡོདཔ།",
-  "ui.sessionTurn.goLimit.lineReset":
-    "ཁྱོད་ཀྱི་ OpenCode Go ལག་ལེན་ཚད་ལུ་ལྷོད་ཡོདཔ། དེ་ {{time}} ལུ་ སླར་སྒྲིག་འབདཝ་ཨིན།",
-  "dialog.usageExceeded.freeTier.reset": "ཁྱོད་ཀྱི་རིན་མེད་འཕྲིན་དོན་ཚུ་ {{time}} ལུ་ སླར་སྒྲིག་འབདཝ་ཨིན།",
   "ui.messagePart.compaction.queued": "ལཱ་ཡུན་བསྡུ་སྒྲིག་ བསྒུག་ཐོ་ནང་བཙུགས་ཡོདཔ།",
   "ui.messagePart.compaction.done": "བསྡུ་སྒྲིག་འབད་ཡོདཔ།",
   "ui.messagePart.context.matchCount.one": "མཐུན་སྒྲིག་ {{count}}",

@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "#{{attempt}} চেষ্টা করুন",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - প্রচেষ্টা #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "মিথুন এখন খুব গরম",
-  "ui.sessionTurn.error.freeUsageExceeded": "বিনামূল্যে ব্যবহার অতিক্রম করেছে",
-  "ui.sessionTurn.error.addCredits": "ক্রেডিট যোগ করুন",
-  "dialog.usageExceeded.freeTier.title": "বিনামূল্যের সীমা পৌঁছেছে",
-  "dialog.usageExceeded.freeTier.description":
-    "সেরা ওপেন-সোর্স মডেলগুলিতে নির্ভরযোগ্য অ্যাক্সেসের জন্য $10/মাসে OpenCode Go-তে সদস্যতা নিন৷",
-  "dialog.usageExceeded.freeTier.actionLabel": "সদস্যতা",
   "ui.sessionTurn.status.delegating": "কাজ অর্পণ",
   "ui.sessionTurn.status.planning": "পরবর্তী পদক্ষেপের পরিকল্পনা",
   "ui.sessionTurn.status.gatheringContext": "অন্বেষণ",
@@ -262,9 +256,6 @@ export const dict = {
   "ui.commentCard.editComment": "মন্তব্য সম্পাদনা করুন",
   "ui.sessionTurn.diffs.failed": "পার্থক্য উপলব্ধ নয়",
   "ui.sessionTurn.diffs.retry": "আবার চেষ্টা করুন",
-  "ui.sessionTurn.freeLimit.title": "আপনি আজকের বিনামূল্যের বার্তাগুলো ব্যবহার করে ফেলেছেন।",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "আপনি আজকের বিনামূল্যের বার্তাগুলো ব্যবহার করে ফেলেছেন। সেগুলো {{time}}-এ রিসেট হবে।",
   "ui.sessionTurn.budgetLimit.all":
     "ওয়ার্কস্পেস বাজেট শেষ · {{time}} পর্যন্ত পেইড মডেল বিরতিতে · বিনামূল্যের মডেল এখনও কাজ করে",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -273,9 +264,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "মডেল বাজেট শেষ · রিসেট না হওয়া পর্যন্ত এই মডেলটি বিরতিতে",
   "ui.sessionTurn.budgetLimit.useFreeModel": "একটি বিনামূল্যের মডেল ব্যবহার করুন",
   "ui.sessionTurn.budgetLimit.switchModel": "মডেল পরিবর্তন করুন",
-  "ui.sessionTurn.goLimit.title": "আপনি আপনার OpenCode Go ব্যবহারের সীমায় পৌঁছেছেন।",
-  "ui.sessionTurn.goLimit.lineReset": "আপনি আপনার OpenCode Go ব্যবহারের সীমায় পৌঁছেছেন। এটি {{time}}-এ রিসেট হবে।",
-  "dialog.usageExceeded.freeTier.reset": "আপনার বিনামূল্যের বার্তাগুলো {{time}}-এ রিসেট হবে।",
   "ui.messagePart.compaction.queued": "সেশন সংকোচন সারিতে আছে",
   "ui.messagePart.compaction.done": "সংকুচিত হয়েছে",
   "ui.messagePart.context.matchCount.one": "{{count}}টি মিল",

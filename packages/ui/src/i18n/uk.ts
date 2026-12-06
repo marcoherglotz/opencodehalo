@@ -100,14 +100,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "спроба № {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} — спроба № {{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini зараз перевантажений",
-  "ui.sessionTurn.error.freeUsageExceeded": "Перевищено ліміт безкоштовного використання",
-  "ui.sessionTurn.error.addCredits": "Додати кредити",
-
-  "dialog.usageExceeded.freeTier.title": "Безкоштовний ліміт вичерпано",
-  "dialog.usageExceeded.freeTier.description":
-    "Підпишіться на OpenCode Go за $10 на місяць для надійного доступу до найкращих моделей із відкритим кодом.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Підписатися",
-
   "ui.sessionTurn.status.delegating": "Делегування роботи",
   "ui.sessionTurn.status.planning": "Планування наступних кроків",
   "ui.sessionTurn.status.gatheringContext": "Дослідження",
@@ -307,9 +299,6 @@ export const dict = {
   "ui.commentCard.editComment": "Редагувати коментар",
   "ui.sessionTurn.diffs.failed": "Diff недоступний",
   "ui.sessionTurn.diffs.retry": "Повторити",
-  "ui.sessionTurn.freeLimit.title": "Ви використали сьогоднішні безкоштовні повідомлення.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Ви використали сьогоднішні безкоштовні повідомлення. Їх буде скинуто о {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Бюджет робочого простору вичерпано · платні моделі призупинено до {{time}} · безкоштовні моделі працюють",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -318,9 +307,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет моделі вичерпано · цю модель призупинено до скидання",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Використати безкоштовну модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Змінити модель",
-  "ui.sessionTurn.goLimit.title": "Ви досягли ліміту використання OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Ви досягли ліміту використання OpenCode Go. Його буде скинуто о {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Ваші безкоштовні повідомлення буде скинуто о {{time}}.",
   "ui.messagePart.compaction.queued": "Стиснення сесії в черзі",
   "ui.messagePart.compaction.done": "Стиснуто",
   "ui.messagePart.context.matchCount.one": "{{count}} збіг",

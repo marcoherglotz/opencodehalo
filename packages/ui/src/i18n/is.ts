@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "tilraun #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - tilraun #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini er allt of heitt núna",
-  "ui.sessionTurn.error.freeUsageExceeded": "Farið yfir ókeypis notkun",
-  "ui.sessionTurn.error.addCredits": "Bæta við inneign",
-  "dialog.usageExceeded.freeTier.title": "Ókeypis hámarki náð",
-  "dialog.usageExceeded.freeTier.description":
-    "Gerast áskrifandi að OpenCode Go fyrir $10 á mánuði og fá áreiðanlegan aðgang að bestu opnu gerðunum.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Gerast áskrifandi",
   "ui.sessionTurn.status.delegating": "Framselja vinnu",
   "ui.sessionTurn.status.planning": "Skipuleggja næstu skref",
   "ui.sessionTurn.status.gatheringContext": "Að kanna",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "Breyta athugasemd",
   "ui.sessionTurn.diffs.failed": "Mismunur ekki tiltækur",
   "ui.sessionTurn.diffs.retry": "Reyna aftur",
-  "ui.sessionTurn.freeLimit.title": "Þú hefur notað ókeypis skilaboð dagsins.",
-  "ui.sessionTurn.freeLimit.lineReset": "Þú hefur notað ókeypis skilaboð dagsins. Þau endurstillast {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Fjárhagsáætlun vinnusvæðis náð · greidd líkön í bið til {{time}} · ókeypis líkön virka enn",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
     "Fjárhagsáætlun líkans náð · þetta líkan er í bið þar til hún endurstillist",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Nota ókeypis líkan",
   "ui.sessionTurn.budgetLimit.switchModel": "Skipta um líkan",
-  "ui.sessionTurn.goLimit.title": "Þú hefur náð notkunarhámarki OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Þú hefur náð notkunarhámarki OpenCode Go. Það endurstillist {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Ókeypis skilaboðin þín endurstillast {{time}}.",
   "ui.messagePart.compaction.queued": "Setuþjöppun í biðröð",
   "ui.messagePart.compaction.done": "Þjappað",
   "ui.messagePart.context.matchCount.one": "{{count}} samsvörun",

@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "katse #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – katse #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini on praegu ülekoormatud",
-  "ui.sessionTurn.error.freeUsageExceeded": "Tasuta kasutus on ületatud",
-  "ui.sessionTurn.error.addCredits": "Lisa krediite",
-  "dialog.usageExceeded.freeTier.title": "Tasuta limiit on täis",
-  "dialog.usageExceeded.freeTier.description":
-    "Tellige OpenCode Go 10 dollari eest kuus, et saada usaldusväärne juurdepääs parimatele avatud lähtekoodiga mudelitele.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Telli",
   "ui.sessionTurn.status.delegating": "Tööde delegeerimine",
   "ui.sessionTurn.status.planning": "Järgmiste sammude planeerimine",
   "ui.sessionTurn.status.gatheringContext": "Uurides",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Muuda kommentaari",
   "ui.sessionTurn.diffs.failed": "Erinevused pole saadaval",
   "ui.sessionTurn.diffs.retry": "Proovi uuesti",
-  "ui.sessionTurn.freeLimit.title": "Oled tänased tasuta sõnumid ära kasutanud.",
-  "ui.sessionTurn.freeLimit.lineReset": "Oled tänased tasuta sõnumid ära kasutanud. Need lähtestuvad kell {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Tööruumi eelarve on täis · tasulised mudelid on peatatud kuni {{time}} · tasuta mudelid töötavad endiselt",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -266,9 +258,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Mudeli eelarve on täis · see mudel on peatatud kuni lähtestamiseni",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Kasuta tasuta mudelit",
   "ui.sessionTurn.budgetLimit.switchModel": "Vaheta mudelit",
-  "ui.sessionTurn.goLimit.title": "Oled jõudnud oma OpenCode Go kasutuslimiidini.",
-  "ui.sessionTurn.goLimit.lineReset": "Oled jõudnud oma OpenCode Go kasutuslimiidini. See lähtestub kell {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Sinu tasuta sõnumid lähtestuvad kell {{time}}.",
   "ui.messagePart.compaction.queued": "Seansi tihendamine on järjekorras",
   "ui.messagePart.compaction.done": "Tihendatud",
   "ui.messagePart.context.matchCount.one": "{{count}} vaste",

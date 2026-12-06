@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "کوشش #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - کوشش #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini اس وقت بہت زیادہ مصروف ہے",
-  "ui.sessionTurn.error.freeUsageExceeded": "مفت استعمال کی حد ختم ہو گئی",
-  "ui.sessionTurn.error.addCredits": "کریڈٹ شامل کریں۔",
-  "dialog.usageExceeded.freeTier.title": "مفت استعمال کی حد پوری ہو گئی",
-  "dialog.usageExceeded.freeTier.description":
-    "$10/ماہ میں بہترین اوپن سورس ماڈلز تک قابل اعتماد رسائی کے لیے OpenCode Go کو سبسکرائب کریں۔",
-  "dialog.usageExceeded.freeTier.actionLabel": "سبسکرائب کریں۔",
   "ui.sessionTurn.status.delegating": "کام سونپا جا رہا ہے",
   "ui.sessionTurn.status.planning": "اگلے اقدامات کی منصوبہ بندی کی جا رہی ہے",
   "ui.sessionTurn.status.gatheringContext": "دریافت کرنا",
@@ -264,8 +258,6 @@ export const dict = {
   "ui.commentCard.editComment": "تبصرے میں ترمیم کریں",
   "ui.sessionTurn.diffs.failed": "تبدیلیاں دستیاب نہیں",
   "ui.sessionTurn.diffs.retry": "دوبارہ کوشش کریں",
-  "ui.sessionTurn.freeLimit.title": "آپ آج کے مفت پیغامات استعمال کر چکے ہیں۔",
-  "ui.sessionTurn.freeLimit.lineReset": "آپ آج کے مفت پیغامات استعمال کر چکے ہیں۔ یہ {{time}} پر ری سیٹ ہوں گے۔",
   "ui.sessionTurn.budgetLimit.all":
     "ورک اسپیس کا بجٹ پورا ہو گیا · ادائیگی والے ماڈلز {{time}} تک موقوف · مفت ماڈلز اب بھی کام کرتے ہیں",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -274,9 +266,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ماڈل کا بجٹ پورا ہو گیا · یہ ماڈل ری سیٹ تک موقوف ہے",
   "ui.sessionTurn.budgetLimit.useFreeModel": "مفت ماڈل استعمال کریں",
   "ui.sessionTurn.budgetLimit.switchModel": "ماڈل تبدیل کریں",
-  "ui.sessionTurn.goLimit.title": "آپ OpenCode Go کے استعمال کی حد تک پہنچ گئے ہیں۔",
-  "ui.sessionTurn.goLimit.lineReset": "آپ OpenCode Go کے استعمال کی حد تک پہنچ گئے ہیں۔ یہ {{time}} پر ری سیٹ ہوگی۔",
-  "dialog.usageExceeded.freeTier.reset": "آپ کے مفت پیغامات {{time}} پر ری سیٹ ہوں گے۔",
   "ui.messagePart.compaction.queued": "سیشن کو مختصر کرنا قطار میں ہے",
   "ui.messagePart.compaction.done": "مختصر کر دیا گیا",
   "ui.messagePart.context.matchCount.one": "{{count}} مماثلت",

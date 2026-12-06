@@ -71,14 +71,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "попытка №{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - попытка №{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini сейчас перегружен",
-  "ui.sessionTurn.error.freeUsageExceeded": "Лимит бесплатного использования превышен",
-  "ui.sessionTurn.error.addCredits": "Добавить кредиты",
-
-  "dialog.usageExceeded.freeTier.title": "Достигнут бесплатный лимит",
-  "dialog.usageExceeded.freeTier.description":
-    "Подпишитесь на OpenCode Go за $10/месяц для надёжного доступа к лучшим моделям с открытым исходным кодом.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Подписаться",
-
   "ui.sessionTurn.status.delegating": "Делегирование работы",
   "ui.sessionTurn.status.planning": "Планирование следующих шагов",
   "ui.sessionTurn.status.gatheringContext": "Исследование",
@@ -303,8 +295,6 @@ export const dict = {
   "ui.commentCard.editComment": "Редактировать комментарий",
   "ui.sessionTurn.diffs.failed": "Изменения недоступны",
   "ui.sessionTurn.diffs.retry": "Повторить",
-  "ui.sessionTurn.freeLimit.title": "Вы израсходовали бесплатные сообщения на сегодня.",
-  "ui.sessionTurn.freeLimit.lineReset": "Вы израсходовали бесплатные сообщения на сегодня. Они обновятся в {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Бюджет рабочего пространства исчерпан · платные модели приостановлены до {{time}} · бесплатные модели работают",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -313,9 +303,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Бюджет модели исчерпан · модель приостановлена до сброса",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Использовать бесплатную модель",
   "ui.sessionTurn.budgetLimit.switchModel": "Сменить модель",
-  "ui.sessionTurn.goLimit.title": "Вы достигли лимита использования OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Вы достигли лимита использования OpenCode Go. Он сбросится в {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Бесплатные сообщения обновятся в {{time}}.",
   "ui.messagePart.compaction.queued": "Сжатие сессии в очереди",
   "ui.messagePart.compaction.done": "Сжато",
   "ui.messagePart.context.matchCount.one": "{{count}} совпадение",

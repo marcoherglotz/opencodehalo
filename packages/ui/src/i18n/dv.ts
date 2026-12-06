@@ -68,12 +68,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "#{{attempt}} އަށް މަސައްކަތް ކުރާށެވެ",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - #{{attempt}} އަށް މަސައްކަތް ކުރާށެވެ",
   "ui.sessionTurn.retry.geminiHot": "ޖެމިނީ މިވަގުތު މާ ހޫނުވެއްޖެއެވެ",
-  "ui.sessionTurn.error.freeUsageExceeded": "ހިލޭ ބޭނުންކުރުން ފަހަނައަޅައި ދިޔައެވެ",
-  "ui.sessionTurn.error.addCredits": "ކްރެޑިޓްތައް އިތުރުކުރުން",
-  "dialog.usageExceeded.freeTier.title": "ހިލޭ ލިމިޓަށް އާދެވިއްޖެއެވެ",
-  "dialog.usageExceeded.freeTier.description":
-    "އެންމެ ރަނގަޅު އޮޕަން ސޯސް މޮޑެލްތަކަށް އިތުބާރުހުރި ގޮތެއްގައި އެކްސެސް ހޯދުމަށް މަހަކު 10 ޑޮލަރަށް OpenCode Go އަށް ސަބްސްކްރައިބް ކޮށްލައްވާ.",
-  "dialog.usageExceeded.freeTier.actionLabel": "ސަބްސްކްރައިބް ކޮށްލައްވާ",
   "ui.sessionTurn.status.delegating": "މަސައްކަތް ހަވާލުކުރުން",
   "ui.sessionTurn.status.planning": "ދެން އަޅަންޖެހޭ ފިޔަވަޅުތައް ރޭވުން",
   "ui.sessionTurn.status.gatheringContext": "އެކްސްޕްލޯރ ކުރަމުންނެވެ",
@@ -264,8 +258,6 @@ export const dict = {
   "ui.commentCard.editComment": "ކޮމެންޓް އެޑިޓް ކުރާ",
   "ui.sessionTurn.diffs.failed": "ޑިފް ނުލިބޭ",
   "ui.sessionTurn.diffs.retry": "އަލުން ޖައްސަވާ",
-  "ui.sessionTurn.freeLimit.title": "މިއަދުގެ ހިލޭ މެސެޖްތައް ބޭނުންކޮށްނިމިއްޖެ.",
-  "ui.sessionTurn.freeLimit.lineReset": "މިއަދުގެ ހިލޭ މެސެޖްތައް ބޭނުންކޮށްނިމިއްޖެ. އެ ރީސެޓްވާނީ ⁨{{time}}⁩ ގައެވެ.",
   "ui.sessionTurn.budgetLimit.all":
     "ވޯކްސްޕޭސް ބަޖެޓަށް އާދެވިއްޖެ · ⁨{{time}}⁩ އާ ހަމައަށް ފައިސާދީގެން ބޭނުންކުރާ މޮޑެލްތައް ޕޯޒްކޮށްފައި · ހިލޭ މޮޑެލްތައް އަދިވެސް މަސައްކަތްކުރޭ",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -274,10 +266,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "މޮޑެލް ބަޖެޓަށް އާދެވިއްޖެ · ރީސެޓްވާންދެން މި މޮޑެލް ޕޯޒްކޮށްފައި",
   "ui.sessionTurn.budgetLimit.useFreeModel": "ހިލޭ މޮޑެލެއް ބޭނުންކުރާ",
   "ui.sessionTurn.budgetLimit.switchModel": "މޮޑެލް ބަދަލުކުރާ",
-  "ui.sessionTurn.goLimit.title": "ތިބާގެ OpenCode Go ބޭނުންކުރުމުގެ ލިމިޓަށް އާދެވިއްޖެ.",
-  "ui.sessionTurn.goLimit.lineReset":
-    "ތިބާގެ OpenCode Go ބޭނުންކުރުމުގެ ލިމިޓަށް އާދެވިއްޖެ. އެ ރީސެޓްވާނީ ⁨{{time}}⁩ ގައެވެ.",
-  "dialog.usageExceeded.freeTier.reset": "ތިބާގެ ހިލޭ މެސެޖްތައް ރީސެޓްވާނީ ⁨{{time}}⁩ ގައެވެ.",
   "ui.messagePart.compaction.queued": "ސެޝަން ކޮމްޕެކްޝަން ކިއޫ ކުރެވިއްޖެ",
   "ui.messagePart.compaction.done": "ކޮމްޕެކްޓް ކުރެވިއްޖެ",
   "ui.messagePart.context.matchCount.one": "⁨{{count}}⁩ މެޗް",

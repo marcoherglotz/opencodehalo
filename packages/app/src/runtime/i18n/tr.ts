@@ -150,10 +150,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "Sağlayıcı ara",
   "dialog.provider.empty": "Sağlayıcı bulunamadı",
   "dialog.provider.group.popular": "Popüler",
-  "dialog.provider.tag.recommended": "Önerilen",
-  "dialog.provider.opencode.note": "Claude, GPT, Gemini ve daha fazlasını içeren seçilmiş modeller",
-  "dialog.provider.opencode.tagline": "Güvenilir, optimize edilmiş modeller",
-  "dialog.provider.opencodeGo.tagline": "Herkes için düşük maliyetli abonelik",
   "dialog.provider.copilot.note": "GitHub Copilot üzerinden kodlama yardımı için yapay zekâ modelleri",
   "dialog.provider.openai.note": "Hızlı ve yetenekli genel yapay zekâ görevleri için GPT modelleri",
   "dialog.provider.google.note": "Hızlı ve yapılandırılmış yanıtlar için Gemini modelleri",
@@ -277,8 +273,6 @@ export const dict = {
   "dialog.project.edit.color.select": "{{color}} rengini seç",
   "dialog.project.edit.worktree.startup": "Çalışma alanı başlatma betiği",
   "dialog.project.edit.worktree.startup.placeholder": "örneğin bun install",
-
-  "dialog.usageExceeded.dontShowAgain": "Bir daha gösterme",
 
   "toast.permissions.autoaccept.on.title": "İzinler otomatik kabul ediliyor",
   "toast.permissions.autoaccept.on.description": "İzin istekleri otomatik olarak onaylanacak",
@@ -1168,14 +1162,6 @@ export const dict = {
   "session.tabs.closed.empty": "Yakın zamanda kapatılan oturum yok",
   "home.sessions.load.failed": "Oturumlar yüklenemedi",
   "home.sessions.load.timeout": "Sunucunun yanıt vermesi çok uzun sürdü",
-  "tips.browse.title": "Tarayıcınızı kontrol edin",
-  "tips.browse.description":
-    "OpenCode'un sekmeleriniz, oturum açtığınız hesaplar ve uzantılarınızla tarayıcınızda çalışmasına izin verin.",
-  "tips.browse.install": "Yükle",
-  "tips.hex.title": "Sesinizi kullanın",
-  "tips.hex.description":
-    "Hex, bir tuşa basılı tutup istemlerinizi sesli söylemenizi sağlar. Bilgisayarınızda çalışır ve her uygulamada kullanılabilir.",
-  "tips.hex.install": "Hex'i yükle",
   "session.tab.more": "Daha fazla...",
   "session.tab.recentHint": "Son kapatılanlar için {{key}} tuşunu basılı tutun",
   "session.tab.showMore": "Daha fazla göster",
@@ -1192,17 +1178,6 @@ export const dict = {
   "session.error.signedOut.description":
     "{{server}} artık bu uygulamanın oturum açma bilgisini kabul etmiyor. Devam etmek için yeniden oturum açın.",
   "session.error.signedOut.signIn": "Yeniden oturum aç",
-  "session.freeLimit.title": "Ücretsiz kullanım sınırına ulaşıldı",
-  "session.freeLimit.reset":
-    "Ücretsiz kullanım {{time}} itibarıyla sıfırlanır. Devam etmek için bir sağlayıcı bağlayın veya Go'ya abone olun.",
-  "session.freeLimit.noReset": "Devam etmek için bir sağlayıcı bağlayın veya Go'ya abone olun.",
-  "session.freeLimit.connect": "Sağlayıcı bağla",
-  "session.freeLimit.subscribe": "Go'ya abone ol · Aylık $10",
-  "session.goLimit.title": "Go kullanım sınırına ulaşıldı.",
-  "session.goLimit.titleNamed": "Go {{name}} kullanım sınırına ulaşıldı.",
-  "session.goLimit.reset": "{{time}} itibarıyla sıfırlanır.",
-  "session.goLimit.extraUsage": "Ek Kullanımı aç",
-  "session.goLimit.switchFree": "Ücretsiz bir modele geç",
   "session.queue.first": "Önce sıraya al",
   "session.queue.undo": "Geri al",
   "session.queue.undoShell": "Sıradaki bir istemi geri almadan önce kabuk modundan çıkın",

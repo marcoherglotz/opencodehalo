@@ -278,10 +278,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "Anbieter durchsuchen",
   "dialog.provider.empty": "Keine Anbieter gefunden",
   "dialog.provider.group.popular": "Beliebt",
-  "dialog.provider.tag.recommended": "Empfohlen",
-  "dialog.provider.opencode.note": "Kuratierte Modelle inklusive Claude, GPT, Gemini und mehr",
-  "dialog.provider.opencode.tagline": "Zuverlässige, optimierte Modelle",
-  "dialog.provider.opencodeGo.tagline": "Kostengünstiges Abo für alle",
   "dialog.provider.copilot.note": "KI-Modelle zur Programmierunterstützung über GitHub Copilot",
   "dialog.provider.openai.note": "GPT-Modelle für schnelle, leistungsfähige allgemeine KI-Aufgaben",
   "dialog.provider.google.note": "Gemini-Modelle für schnelle, strukturierte Antworten",
@@ -394,8 +390,6 @@ export const dict = {
   "dialog.project.edit.color.select": "{{color}}-Farbe auswählen",
   "dialog.project.edit.worktree.startup": "Startup-Skript für Arbeitsbereich",
   "dialog.project.edit.worktree.startup.placeholder": "z. B. bun install",
-  "dialog.usageExceeded.dontShowAgain": "Nicht mehr anzeigen",
-
   "toast.permissions.autoaccept.on.title": "Berechtigungen werden automatisch akzeptiert",
   "toast.permissions.autoaccept.on.description": "Berechtigungsanfragen werden automatisch genehmigt",
   "toast.permissions.autoaccept.off.title": "Automatische Akzeptanz von Berechtigungen gestoppt",
@@ -1135,14 +1129,6 @@ export const dict = {
   "session.tabs.closed.empty": "Keine kürzlich geschlossenen Sitzungen",
   "home.sessions.load.failed": "Sitzungen konnten nicht geladen werden",
   "home.sessions.load.timeout": "Der Server hat zu lange für eine Antwort gebraucht",
-  "tips.browse.title": "Browser steuern",
-  "tips.browse.description":
-    "Lassen Sie OpenCode in Ihrem Browser arbeiten – mit Ihren Tabs, Anmeldungen und Erweiterungen.",
-  "tips.browse.install": "Installieren",
-  "tips.hex.title": "Ihre Stimme nutzen",
-  "tips.hex.description":
-    "Mit Hex halten Sie eine Taste gedrückt und sprechen Ihre Prompts. Es läuft auf Ihrem Computer und funktioniert in jeder App.",
-  "tips.hex.install": "Hex installieren",
   "session.tab.more": "Mehr...",
   "session.tab.recentHint": "{{key}} gedrückt halten für kürzlich geschlossene",
   "session.tab.showMore": "Mehr anzeigen",
@@ -1159,17 +1145,6 @@ export const dict = {
   "session.error.signedOut.description":
     "{{server}} akzeptiert die Anmeldung dieser App nicht mehr. Melden Sie sich erneut an, um fortzufahren.",
   "session.error.signedOut.signIn": "Erneut anmelden",
-  "session.freeLimit.title": "Limit für kostenlose Nutzung erreicht",
-  "session.freeLimit.reset":
-    "Die kostenlose Nutzung wird um {{time}} zurückgesetzt. Verbinden Sie einen Anbieter oder abonnieren Sie Go, um fortzufahren.",
-  "session.freeLimit.noReset": "Verbinden Sie einen Anbieter oder abonnieren Sie Go, um fortzufahren.",
-  "session.freeLimit.connect": "Anbieter verbinden",
-  "session.freeLimit.subscribe": "Go abonnieren · 10 $/Monat",
-  "session.goLimit.title": "Go-Nutzungslimit erreicht.",
-  "session.goLimit.titleNamed": "Go-Nutzungslimit ({{name}}) erreicht.",
-  "session.goLimit.reset": "Es wird um {{time}} zurückgesetzt.",
-  "session.goLimit.extraUsage": "Zusätzliche Nutzung aktivieren",
-  "session.goLimit.switchFree": "Zu einem kostenlosen Modell wechseln",
   "session.queue.first": "Als Erstes einreihen",
   "session.queue.undo": "Rückgängig",
   "session.queue.undoShell":

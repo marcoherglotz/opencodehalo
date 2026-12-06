@@ -87,14 +87,6 @@ export const dict: Record<Keys, string> = {
   "ui.sessionTurn.retry.attempt": "forsøk nr. {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - forsøk nr. {{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini er veldig overbelastet nå",
-  "ui.sessionTurn.error.freeUsageExceeded": "Gratisforbruket er overskredet",
-  "ui.sessionTurn.error.addCredits": "Legg til kreditter",
-
-  "dialog.usageExceeded.freeTier.title": "Gratisgrensen er nådd",
-  "dialog.usageExceeded.freeTier.description":
-    "Abonner på OpenCode Go for $10/måned for pålitelig tilgang til de beste modellene med åpen kildekode.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonner",
-
   "ui.sessionTurn.status.delegating": "Delegerer arbeid",
   "ui.sessionTurn.status.planning": "Planlegger neste trinn",
   "ui.sessionTurn.status.gatheringContext": "Utforsker",
@@ -282,8 +274,6 @@ export const dict: Record<Keys, string> = {
   "ui.commentCard.editComment": "Rediger kommentar",
   "ui.sessionTurn.diffs.failed": "Diff utilgjengelig",
   "ui.sessionTurn.diffs.retry": "Prøv igjen",
-  "ui.sessionTurn.freeLimit.title": "Du har brukt opp dagens gratismeldinger.",
-  "ui.sessionTurn.freeLimit.lineReset": "Du har brukt opp dagens gratismeldinger. De tilbakestilles {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Arbeidsområdets budsjett er nådd · betalte modeller satt på pause til {{time}} · gratis modeller fungerer fortsatt",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -293,9 +283,6 @@ export const dict: Record<Keys, string> = {
     "Modellbudsjettet er nådd · denne modellen er satt på pause til det tilbakestilles",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Bruk en gratis modell",
   "ui.sessionTurn.budgetLimit.switchModel": "Bytt modell",
-  "ui.sessionTurn.goLimit.title": "Du har nådd forbruksgrensen for OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Du har nådd forbruksgrensen for OpenCode Go. Den tilbakestilles {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Gratismeldingene dine tilbakestilles {{time}}.",
   "ui.messagePart.compaction.queued": "Øktkomprimering i kø",
   "ui.messagePart.compaction.done": "Komprimert",
   "ui.messagePart.context.matchCount.one": "{{count}} treff",

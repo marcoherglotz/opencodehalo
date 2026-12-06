@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ცდა #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - მცდელობა #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini ახლა ზედმეტად დატვირთულია",
-  "ui.sessionTurn.error.freeUsageExceeded": "უფასო გამოყენება გადაჭარბებულია",
-  "ui.sessionTurn.error.addCredits": "დაამატე კრედიტები",
-  "dialog.usageExceeded.freeTier.title": "უფასო ლიმიტი მიღწეულია",
-  "dialog.usageExceeded.freeTier.description":
-    "გამოიწერეთ OpenCode Go საუკეთესო ღია კოდის მოდელებზე სანდო წვდომისთვის, თვეში $10-ად.",
-  "dialog.usageExceeded.freeTier.actionLabel": "გამოწერა",
   "ui.sessionTurn.status.delegating": "სამუშაოს დელეგირება",
   "ui.sessionTurn.status.planning": "შემდეგი ნაბიჯების დაგეგმვა",
   "ui.sessionTurn.status.gatheringContext": "შესწავლა",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "კომენტარის რედაქტირება",
   "ui.sessionTurn.diffs.failed": "განსხვავება მიუწვდომელია",
   "ui.sessionTurn.diffs.retry": "ხელახლა ცდა",
-  "ui.sessionTurn.freeLimit.title": "დღევანდელი უფასო შეტყობინებები ამოწურეთ.",
-  "ui.sessionTurn.freeLimit.lineReset": "დღევანდელი უფასო შეტყობინებები ამოწურეთ. ისინი განახლდება {{time}}-ზე.",
   "ui.sessionTurn.budgetLimit.all":
     "სამუშაო სივრცის ბიუჯეტი ამოიწურა · ფასიანი მოდელები შეჩერებულია {{time}}-მდე · უფასო მოდელები კვლავ მუშაობს",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
     "მოდელის ბიუჯეტი ამოიწურა · ეს მოდელი შეჩერებულია ბიუჯეტის განახლებამდე",
   "ui.sessionTurn.budgetLimit.useFreeModel": "უფასო მოდელის გამოყენება",
   "ui.sessionTurn.budgetLimit.switchModel": "მოდელის შეცვლა",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go-ს გამოყენების ლიმიტი ამოწურეთ.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go-ს გამოყენების ლიმიტი ამოწურეთ. ის განახლდება {{time}}-ზე.",
-  "dialog.usageExceeded.freeTier.reset": "თქვენი უფასო შეტყობინებები განახლდება {{time}}-ზე.",
   "ui.messagePart.compaction.queued": "სესიის შეკუმშვა რიგშია",
   "ui.messagePart.compaction.done": "შეკუმშულია",
   "ui.messagePart.context.matchCount.one": "{{count}} დამთხვევა",

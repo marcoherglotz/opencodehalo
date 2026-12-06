@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "ພະຍາຍາມ #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - ຄວາມພະຍາຍາມທີ່ຈະ #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "gemini ຮ້ອນເກີນໄປໃນຕອນນີ້",
-  "ui.sessionTurn.error.freeUsageExceeded": "ເກີນການໃຊ້ຟຣີ",
-  "ui.sessionTurn.error.addCredits": "ເພີ່ມເຄຣດິດ",
-  "dialog.usageExceeded.freeTier.title": "ຮອດຂີດຈຳກັດຟຣີແລ້ວ",
-  "dialog.usageExceeded.freeTier.description":
-    "ສະໝັກໃຊ້ OpenCode Go ໃນລາຄາ $10/ເດືອນ ເພື່ອເຂົ້າເຖິງຮູບແບບໂອເພນຊອດທີ່ດີທີ່ສຸດຢ່າງໜ້າເຊື່ອຖື.",
-  "dialog.usageExceeded.freeTier.actionLabel": "ຈອງ",
   "ui.sessionTurn.status.delegating": "ການມອບໝາຍວຽກງານ",
   "ui.sessionTurn.status.planning": "ການວາງແຜນຂັ້ນຕອນຕໍ່ໄປ",
   "ui.sessionTurn.status.gatheringContext": "ການສຳຫຼວດ",
@@ -257,8 +251,6 @@ export const dict = {
   "ui.commentCard.editComment": "ແກ້ໄຂຄຳເຫັນ",
   "ui.sessionTurn.diffs.failed": "ບໍ່ສາມາດສະແດງຄວາມແຕກຕ່າງໄດ້",
   "ui.sessionTurn.diffs.retry": "ລອງໃໝ່",
-  "ui.sessionTurn.freeLimit.title": "ທ່ານໃຊ້ຂໍ້ຄວາມຟຣີຂອງມື້ນີ້ໝົດແລ້ວ.",
-  "ui.sessionTurn.freeLimit.lineReset": "ທ່ານໃຊ້ຂໍ້ຄວາມຟຣີຂອງມື້ນີ້ໝົດແລ້ວ. ຈະຣີເຊັດເວລາ {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "ຮອດງົບປະມານພື້ນທີ່ເຮັດວຽກແລ້ວ · ຕົວແບບແບບເສຍເງິນຢຸດຊົ່ວຄາວຈົນເຖິງ {{time}} · ຕົວແບບຟຣີຍັງໃຊ້ໄດ້",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -267,9 +259,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "ຮອດງົບປະມານຕົວແບບແລ້ວ · ຕົວແບບນີ້ຢຸດຊົ່ວຄາວຈົນກວ່າຈະຣີເຊັດ",
   "ui.sessionTurn.budgetLimit.useFreeModel": "ໃຊ້ຕົວແບບຟຣີ",
   "ui.sessionTurn.budgetLimit.switchModel": "ປ່ຽນຕົວແບບ",
-  "ui.sessionTurn.goLimit.title": "ທ່ານຮອດຂີດຈຳກັດການນຳໃຊ້ OpenCode Go ແລ້ວ.",
-  "ui.sessionTurn.goLimit.lineReset": "ທ່ານຮອດຂີດຈຳກັດການນຳໃຊ້ OpenCode Go ແລ້ວ. ຈະຣີເຊັດເວລາ {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "ຂໍ້ຄວາມຟຣີຂອງທ່ານຈະຣີເຊັດເວລາ {{time}}.",
   "ui.messagePart.compaction.queued": "ການບີບອັດເຊດຊັນຢູ່ໃນຄິວ",
   "ui.messagePart.compaction.done": "ບີບອັດແລ້ວ",
   "ui.messagePart.context.matchCount.one": "{{count}} ຈຸດທີ່ກົງກັນ",

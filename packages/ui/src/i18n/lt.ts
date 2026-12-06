@@ -69,12 +69,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "bandymas #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – bandymas #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini šiuo metu per daug apkrautas",
-  "ui.sessionTurn.error.freeUsageExceeded": "Viršytas nemokamas naudojimas",
-  "ui.sessionTurn.error.addCredits": "Pridėkite kreditų",
-  "dialog.usageExceeded.freeTier.title": "Pasiektas nemokamas limitas",
-  "dialog.usageExceeded.freeTier.description":
-    "Prenumeruokite OpenCode Go už 10 USD per mėnesį ir gaukite patikimą prieigą prie geriausių atvirojo kodo modelių.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Prenumeruoti",
   "ui.sessionTurn.status.delegating": "Darbų delegavimas",
   "ui.sessionTurn.status.planning": "Kitų žingsnių planavimas",
   "ui.sessionTurn.status.gatheringContext": "Tyrinėjant",
@@ -284,8 +278,6 @@ export const dict = {
   "ui.commentCard.editComment": "Redaguoti komentarą",
   "ui.sessionTurn.diffs.failed": "Skirtumas nepasiekiamas",
   "ui.sessionTurn.diffs.retry": "Bandyti dar kartą",
-  "ui.sessionTurn.freeLimit.title": "Išnaudojote šiandienos nemokamus pranešimus.",
-  "ui.sessionTurn.freeLimit.lineReset": "Išnaudojote šiandienos nemokamus pranešimus. Jie atsinaujins {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Darbo srities biudžetas išnaudotas · mokami modeliai pristabdyti iki {{time}} · nemokami modeliai vis dar veikia",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -295,9 +287,6 @@ export const dict = {
     "Modelio biudžetas išnaudotas · šis modelis pristabdytas, kol biudžetas atsinaujins",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Naudoti nemokamą modelį",
   "ui.sessionTurn.budgetLimit.switchModel": "Keisti modelį",
-  "ui.sessionTurn.goLimit.title": "Pasiekėte OpenCode Go naudojimo limitą.",
-  "ui.sessionTurn.goLimit.lineReset": "Pasiekėte OpenCode Go naudojimo limitą. Jis atsinaujins {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Jūsų nemokami pranešimai atsinaujins {{time}}.",
   "ui.messagePart.compaction.queued": "Seanso glaudinimas įtrauktas į eilę",
   "ui.messagePart.compaction.done": "Suglaudinta",
   "ui.messagePart.context.matchCount.one": "{{count}} atitikmuo",

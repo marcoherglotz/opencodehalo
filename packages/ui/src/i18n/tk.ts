@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "synanyş # {{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - # {{attempt}} synanyşyň",
   "ui.sessionTurn.retry.geminiHot": "Gemini häzir aşa ýüklenen",
-  "ui.sessionTurn.error.freeUsageExceeded": "Mugt ulanyşdan geçdi",
-  "ui.sessionTurn.error.addCredits": "Karz goşuň",
-  "dialog.usageExceeded.freeTier.title": "Mugt çäk ýetdi",
-  "dialog.usageExceeded.freeTier.description":
-    "Iň oňat açyk çeşme modellerine ygtybarly girmek üçin aýda 10 $ töläp, OpenCode Go-a ýazylyň.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abuna ýazylyň",
   "ui.sessionTurn.status.delegating": "Iş tabşyrmak",
   "ui.sessionTurn.status.planning": "Indiki ädimleri meýilleşdirmek",
   "ui.sessionTurn.status.gatheringContext": "Gözleg",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Teswiri redaktirläň",
   "ui.sessionTurn.diffs.failed": "Tapawut elýeterli däl",
   "ui.sessionTurn.diffs.retry": "Täzeden synanyş",
-  "ui.sessionTurn.freeLimit.title": "Şu günki mugt habarlaryňyzy ulandyňyz.",
-  "ui.sessionTurn.freeLimit.lineReset": "Şu günki mugt habarlaryňyzy ulandyňyz. Olar {{time}} täzelenýär.",
   "ui.sessionTurn.budgetLimit.all":
     "Workspace býudjetine ýetildi · tölegli modeller {{time}} çenli saklandy · mugt modeller henizem işleýär",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -266,9 +258,6 @@ export const dict = {
   "ui.sessionTurn.budgetLimit.modelsUntilReset": "Model býudjetine ýetildi · bu model täzelenýänçä saklandy",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Mugt model ulanyň",
   "ui.sessionTurn.budgetLimit.switchModel": "Modeli çalyşyň",
-  "ui.sessionTurn.goLimit.title": "OpenCode Go ulanyş limitiňize ýetdiňiz.",
-  "ui.sessionTurn.goLimit.lineReset": "OpenCode Go ulanyş limitiňize ýetdiňiz. Ol {{time}} täzelenýär.",
-  "dialog.usageExceeded.freeTier.reset": "Mugt habarlaryňyz {{time}} täzelenýär.",
   "ui.messagePart.compaction.queued": "Sessiýany ykjamlaşdyrmak nobata goýuldy",
   "ui.messagePart.compaction.done": "Ykjamlaşdyryldy",
   "ui.messagePart.context.matchCount.one": "{{count}} gabat gelme",

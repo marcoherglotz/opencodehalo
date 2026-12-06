@@ -130,11 +130,6 @@ export const dict = {
   "dialog.provider.search.placeholder": "ޕްރޮވައިޑަރުން ހޯދުން",
   "dialog.provider.empty": "އެއްވެސް ޕްރޮވައިޑަރެއް ނުފެނެއެވެ",
   "dialog.provider.group.popular": "މަޝްހޫރު",
-  "dialog.provider.tag.recommended": "ލަފާދެވިފައިވުން",
-  "dialog.provider.opencode.note":
-    "ކިއުރެޓް ކުރެވިފައިވާ މޮޑެލްތަކުގެ ތެރޭގައި Claude، GPT، Gemini އަދި އެހެނިހެން މޮޑެލްތައް ހިމެނެއެވެ",
-  "dialog.provider.opencode.tagline": "އިތުބާރު ހުރި އޮޕްޓިމައިޒްޑް މޮޑެލްތަކެވެ",
-  "dialog.provider.opencodeGo.tagline": "އެންމެންނަށް ކުޑަ އަގެއްގައި ސަބްސްކްރިޕްޝަން ދިނުމެވެ",
   "dialog.provider.copilot.note": "GitHub Copilot މެދުވެރިކޮށް ކޯޑިންގ އެހީތެރިވުމަށް AI މޮޑެލްތައް",
   "dialog.provider.openai.note": "އަވަސް، ގާބިލް އާންމު AI ޓާސްކްތަކަށް GPT މޮޑެލްތަކެވެ",
   "dialog.provider.google.note": "އަވަސް، ސްޓްރަކްޗަރޑް ރެސްޕޮންސްތަކަށް Gemini މޮޑެލްތަކެވެ",
@@ -557,7 +552,6 @@ export const dict = {
   "workspace.status.dirty": "މި ވޯކްސްޕޭސްގައި ފާހަގަ ނުކުރެވި ހުރި ބަދަލުތައް.",
   "workspace.delete.confirm": 'ވޯކްސްޕޭސް "\u2068{{name}}\u2069" ފުހެލަންތަ؟',
   "workspace.delete.button": "ވޯކްސްޕޭސް ފުހެލުން",
-  "dialog.usageExceeded.dontShowAgain": "އަލުން ނުދައްކާ",
   "provider.disconnect.toast.noCredentials.description":
     "\u2068{{provider}}\u2069 އަށް ނައްތާލެވޭ އެއްވެސް ކްރެޑެންޝަލެއް ނުފެނުނެވެ.",
   "provider.disconnect.toast.failed.description": "\u2068{{provider}}\u2069 ޑިސްކަނެކްޓް ނުކުރެވުނެވެ.",
@@ -1131,14 +1125,6 @@ export const dict = {
   "session.tabs.closed.empty": "ދާދިފަހުން ބަންދުކުރި ސެޝަނެއް ނެތެވެ",
   "home.sessions.load.failed": "ސެޝަންތައް ލޯޑް ނުކުރެވުނެވެ",
   "home.sessions.load.timeout": "ސަރވަރުން ޖަވާބުދިނުމަށް ވަރަށް ގިނަ ވަގުތު ނެގިއްޖެ",
-  "tips.browse.title": "ތިބާގެ ބްރައުޒަރ ކޮންޓްރޯލް ކުރާ",
-  "tips.browse.description":
-    "ތިބާގެ ޓެބްތަކާއި، ލޮގިންތަކާއި، އެކްސްޓެންޝަންތަކާއެކު ބްރައުޒަރުގައި OpenCode އަށް މަސައްކަތްކުރެވޭނެ ގޮތް ހައްދަވާ.",
-  "tips.browse.install": "އިންސްޓޯލް ކުރާ",
-  "tips.hex.title": "ތިބާގެ އަޑު ބޭނުންކުރާ",
-  "tips.hex.description":
-    "Hex އިން ކީއެއް ފިއްތައިގެން ޕްރޮމްޕްޓްތައް ވާހަކަދައްކައިގެން ލިޔެވޭނެއެވެ. އެ ހިނގަނީ ތިބާގެ ކޮމްޕިއުޓަރުގައެވެ. އަދި ކޮންމެ އެޕެއްގައިވެސް މަސައްކަތްކުރެއެވެ.",
-  "tips.hex.install": "Hex އިންސްޓޯލް ކުރާ",
   "session.tab.more": "އިތުރު...",
   "session.tab.recentHint": "ދާދިފަހުން ބަންދުކުރި ޓެބްތަކަށް ⁨{{key}}⁩ ފިއްތައިގެން ހިފަހައްޓާ",
   "session.tab.showMore": "އިތުރަށް ދައްކާ",
@@ -1155,17 +1141,6 @@ export const dict = {
   "session.error.signedOut.description":
     "⁨{{server}}⁩ އިން މި އެޕްގެ ސައިން އިން މިހާރު ގަބޫލު ނުކުރެއެވެ. ކުރިއަށް ގެންދިއުމަށް އަލުން ސައިން އިން ވާށެވެ.",
   "session.error.signedOut.signIn": "އަލުން ސައިން އިން ވާ",
-  "session.freeLimit.title": "ހިލޭ ލިމިޓަށް އާދެވިއްޖެ",
-  "session.freeLimit.reset":
-    "ހިލޭ ބޭނުންކުރުން ރީސެޓްވާނީ ⁨{{time}}⁩ ގައެވެ. ކުރިއަށް ގެންދިއުމަށް ޕްރޮވައިޑަރެއް ގުޅުވާ ނުވަތަ Go އަށް ސަބްސްކްރައިބް ކުރާށެވެ.",
-  "session.freeLimit.noReset": "ކުރިއަށް ގެންދިއުމަށް ޕްރޮވައިޑަރެއް ގުޅުވާ ނުވަތަ Go އަށް ސަބްސްކްރައިބް ކުރާށެވެ.",
-  "session.freeLimit.connect": "ޕްރޮވައިޑަރ ގުޅުވާ",
-  "session.freeLimit.subscribe": "Go އަށް ސަބްސްކްރައިބް ކުރާ · $10/މަހަކު",
-  "session.goLimit.title": "Go ބޭނުންކުރުމުގެ ލިމިޓަށް އާދެވިއްޖެ.",
-  "session.goLimit.titleNamed": "Go ⁨{{name}}⁩ ބޭނުންކުރުމުގެ ލިމިޓަށް އާދެވިއްޖެ.",
-  "session.goLimit.reset": "އެ ރީސެޓްވާނީ ⁨{{time}}⁩ ގައެވެ.",
-  "session.goLimit.extraUsage": "Extra Usage އޮން ކުރާ",
-  "session.goLimit.switchFree": "ހިލޭ މޮޑެލަކަށް ބަދަލުވާ",
   "session.queue.first": "ފުރަތަމައަށް ކިއޫ ކުރާ",
   "session.queue.undo": "އަންޑޯ",
   "session.queue.undoShell": "ކިއޫ ކުރެވިފައިވާ ޕްރޮމްޕްޓެއް އަންޑޯ ކުރުމުގެ ކުރިން ޝެލް މޯޑުން ނުކުމެލާށެވެ",

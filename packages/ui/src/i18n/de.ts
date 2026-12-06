@@ -112,14 +112,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "Versuch #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} – Versuch #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Gemini ist gerade stark überlastet",
-  "ui.sessionTurn.error.freeUsageExceeded": "Kostenloses Nutzungslimit überschritten",
-  "ui.sessionTurn.error.addCredits": "Guthaben aufladen",
-
-  "dialog.usageExceeded.freeTier.title": "Kostenloses Limit erreicht",
-  "dialog.usageExceeded.freeTier.description":
-    "OpenCode Go für 10 $ pro Monat abonnieren und zuverlässigen Zugriff auf die besten Open-Source-Modelle erhalten.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Abonnieren",
-
   "ui.sessionTurn.status.delegating": "Arbeit wird delegiert",
   "ui.sessionTurn.status.planning": "Nächste Schritte werden geplant",
   "ui.sessionTurn.status.gatheringContext": "Wird erkundet",
@@ -281,9 +273,6 @@ export const dict = {
   "ui.commentCard.editComment": "Kommentar bearbeiten",
   "ui.sessionTurn.diffs.failed": "Diff nicht verfügbar",
   "ui.sessionTurn.diffs.retry": "Erneut versuchen",
-  "ui.sessionTurn.freeLimit.title": "Sie haben die kostenlosen Nachrichten für heute aufgebraucht.",
-  "ui.sessionTurn.freeLimit.lineReset":
-    "Sie haben die kostenlosen Nachrichten für heute aufgebraucht. Sie werden um {{time}} zurückgesetzt.",
   "ui.sessionTurn.budgetLimit.all":
     "Arbeitsbereichsbudget erreicht · kostenpflichtige Modelle bis {{time}} pausiert · kostenlose Modelle funktionieren weiterhin",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -293,10 +282,6 @@ export const dict = {
     "Modellbudget erreicht · dieses Modell ist bis zur Zurücksetzung pausiert",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Kostenloses Modell verwenden",
   "ui.sessionTurn.budgetLimit.switchModel": "Modell wechseln",
-  "ui.sessionTurn.goLimit.title": "Sie haben Ihr OpenCode-Go-Nutzungslimit erreicht.",
-  "ui.sessionTurn.goLimit.lineReset":
-    "Sie haben Ihr OpenCode-Go-Nutzungslimit erreicht. Es wird um {{time}} zurückgesetzt.",
-  "dialog.usageExceeded.freeTier.reset": "Ihre kostenlosen Nachrichten werden um {{time}} zurückgesetzt.",
   "ui.messagePart.compaction.queued": "Sitzungskomprimierung in der Warteschlange",
   "ui.messagePart.compaction.done": "Komprimiert",
   "ui.messagePart.context.matchCount.one": "{{count}} Treffer",

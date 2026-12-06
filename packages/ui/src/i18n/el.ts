@@ -67,12 +67,6 @@ export const dict = {
   "ui.sessionTurn.retry.attempt": "προσπάθεια #{{attempt}}",
   "ui.sessionTurn.retry.attemptLine": "{{line}} - προσπάθεια #{{attempt}}",
   "ui.sessionTurn.retry.geminiHot": "Το Gemini είναι υπερφορτωμένο αυτήν τη στιγμή",
-  "ui.sessionTurn.error.freeUsageExceeded": "Υπέρβαση της δωρεάν χρήσης",
-  "ui.sessionTurn.error.addCredits": "Προσθήκη πιστώσεων",
-  "dialog.usageExceeded.freeTier.title": "Συμπληρώθηκε το δωρεάν όριο",
-  "dialog.usageExceeded.freeTier.description":
-    "Εγγραφείτε στο OpenCode Go για 10 $/μήνα και αποκτήστε αξιόπιστη πρόσβαση στα καλύτερα μοντέλα ανοιχτού κώδικα.",
-  "dialog.usageExceeded.freeTier.actionLabel": "Εγγραφή",
   "ui.sessionTurn.status.delegating": "Ανάθεση εργασίας",
   "ui.sessionTurn.status.planning": "Σχεδιασμός επόμενων βημάτων",
   "ui.sessionTurn.status.gatheringContext": "Εξερεύνηση",
@@ -256,8 +250,6 @@ export const dict = {
   "ui.commentCard.editComment": "Επεξεργασία σχολίου",
   "ui.sessionTurn.diffs.failed": "Η διαφορά δεν είναι διαθέσιμη",
   "ui.sessionTurn.diffs.retry": "Επανάληψη",
-  "ui.sessionTurn.freeLimit.title": "Χρησιμοποιήσατε τα δωρεάν μηνύματα της ημέρας.",
-  "ui.sessionTurn.freeLimit.lineReset": "Χρησιμοποιήσατε τα δωρεάν μηνύματα της ημέρας. Επαναφέρονται στις {{time}}.",
   "ui.sessionTurn.budgetLimit.all":
     "Συμπληρώθηκε ο προϋπολογισμός χώρου εργασίας · τα επί πληρωμή μοντέλα σε παύση έως {{time}} · τα δωρεάν μοντέλα λειτουργούν",
   "ui.sessionTurn.budgetLimit.allUntilReset":
@@ -268,9 +260,6 @@ export const dict = {
     "Συμπληρώθηκε ο προϋπολογισμός μοντέλου · αυτό το μοντέλο είναι σε παύση έως την επαναφορά",
   "ui.sessionTurn.budgetLimit.useFreeModel": "Χρήση δωρεάν μοντέλου",
   "ui.sessionTurn.budgetLimit.switchModel": "Αλλαγή μοντέλου",
-  "ui.sessionTurn.goLimit.title": "Συμπληρώσατε το όριο χρήσης του OpenCode Go.",
-  "ui.sessionTurn.goLimit.lineReset": "Συμπληρώσατε το όριο χρήσης του OpenCode Go. Επαναφέρεται στις {{time}}.",
-  "dialog.usageExceeded.freeTier.reset": "Τα δωρεάν μηνύματά σας επαναφέρονται στις {{time}}.",
   "ui.messagePart.compaction.queued": "Η συμπίεση συνεδρίας μπήκε στην ουρά",
   "ui.messagePart.compaction.done": "Συμπιέστηκε",
   "ui.messagePart.context.matchCount.one": "{{count}} αντιστοιχία",
