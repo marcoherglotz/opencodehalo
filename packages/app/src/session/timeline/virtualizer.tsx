@@ -264,6 +264,36 @@ export function createTimelineVirtualizer(input: Input) {
   let maxScroll = 0
   let virtualContent: HTMLDivElement | undefined
   let rowLayer: HTMLDivElement | undefined
+  // First row whose box reaches below the viewport top, read from the mounted DOM at call time.
+  // The virtualizer's range is not reliably reactive after scrollToIndex, the DOM always is.
+  function currentTopRow() {
+    const root = listRoot()
+    const top = root ? root.getBoundingClientRect().top : 0
+    let fallback = 0
+    for (const element of virtualContent?.querySelectorAll<HTMLElement>("[data-index]") ?? []) {
+      const index = Number(element.dataset.index)
+      if (!Number.isFinite(index)) continue
+      fallback = Math.max(fallback, index)
+      if (element.getBoundingClientRect().bottom > top + 4) return index
+    }
+    return fallback
+  }
+  // Scroll events only re-run the visibility memo; the row itself is measured from the DOM.
+  // Declared after virtualContent: the memo computes eagerly at creation and would hit the TDZ.
+  const [scrollTick, setScrollTick] = createSignal(0)
+  // Index of the last user prompt strictly above the current viewport top; -1 hides the button.
+  // Starting below the top row makes a second click walk on to the prompt before the current one.
+  function findPrevPromptIndex() {
+    const top = currentTopRow()
+    const list = rows()
+    for (let i = Math.min(top, list.length) - 1; i >= 0; i--) {
+      if (Predicate.isTagged(list[i], "UserMessage")) return i
+    }
+    return -1
+  }
+  // Visible while any row sits above the view: either a loaded prompt is next, or the jump
+  // scrolls to the top, which pages older history in — the same way a wheel scroll up does.
+  const prevPromptVisible = createMemo(() => (scrollTick(), currentTopRow() > 0))
   // While a sidebar's spring moves the timeline's edge, rows keep the width they land at, centred on the timeline, so
   // their text wraps once instead of on every frame. The first column in view (turn gaps span the row) keeps its start
   // edge where it was.
@@ -1091,6 +1121,7 @@ export function createTimelineVirtualizer(input: Input) {
     maxScroll = root.scrollHeight - root.clientHeight
     scrollEvent.scrollTop = scrollTop
     scrollEvent.maxScroll = maxScroll
+    setScrollTick((tick) => tick + 1)
     input.follow.dispatch(scrollEvent)
     dispatchCold(CHECK_REQUESTED)
     input.onScheduleScrollState(root)
@@ -1206,6 +1237,49 @@ export function createTimelineVirtualizer(input: Input) {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M12.3333 8.66665L8 13L3.66667 8.66665M8 12.6667V2.83332"
+                stroke="currentColor"
+                stroke-linecap="square"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="absolute left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-[opacity,translate]"
+          classList={{
+            "opacity-100 translate-y-0 duration-150 ease-[cubic-bezier(.2,.8,.2,1)]": prevPromptVisible(),
+            "opacity-0 -translate-y-1 motion-reduce:translate-y-0 duration-[110ms] ease-[cubic-bezier(.4,0,1,1)]":
+              !prevPromptVisible(),
+          }}
+          style={{ top: input.showHeader() ? "calc(var(--session-header-height, 48px) + 8px)" : "12px" }}
+          inert={!prevPromptVisible()}
+        >
+          <button
+            type="button"
+            aria-label={language.t("session.messages.jumpToPreviousPrompt")}
+            class="pointer-events-auto flex items-center justify-center w-8 h-7 px-2 py-1.5 rounded-lg border-none cursor-pointer text-v2-text-text-base backdrop-blur-[2px] hover:bg-[linear-gradient(var(--v2-overlay-simple-overlay-hover),var(--v2-overlay-simple-overlay-hover))] active:bg-[linear-gradient(var(--v2-overlay-simple-overlay-pressed),var(--v2-overlay-simple-overlay-pressed))]"
+            style={{
+              "background-color": "color-mix(in srgb, var(--v2-background-bg-base) 92%, transparent)",
+              "box-shadow": "var(--v2-elevation-raised), 0px 2px 8px var(--v2-background-bg-base)",
+            }}
+            onClick={() => {
+              const index = findPrevPromptIndex()
+              if (index < 0) {
+                // No loaded prompt above: surface the top so the scroll handler pages history in.
+                const root = listRoot()
+                if (root) root.scrollTo({ top: 0 })
+                return
+              }
+              prepareNavigation()
+              // Anchor like the reveal path: unmeasured rows above shift the offset while they
+              // measure in, and the anchor re-pins the prompt on every correction.
+              input.follow.dispatch({ type: "anchor", anchor: { key: TimelineRow.key(rows()[index]!), partID: "" } })
+              virtualizer.scrollToIndex(index, { align: "start" })
+              pinAnchor()
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3.66667 7.33335L8 3L12.3333 7.33335M8 3.33333V13.1667"
                 stroke="currentColor"
                 stroke-linecap="square"
               />
