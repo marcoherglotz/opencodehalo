@@ -272,6 +272,12 @@
     scroll-padding-block-start: calc(var(--sticky-accordion-top, 0px) + 16px);
   }
 
+  /* pinAnchor lands an anchored row's top at its own scroll margin; keep it clear of the floating
+     header (height + 16px fade) and of the jump-to-previous-prompt button (8px gap, 28px tall, 8px gap). */
+  [data-slot="session-timeline-scroll"] > .scroll-view__viewport:has(> [data-slot="session-header-inset"]) [data-timeline-key] {
+    scroll-margin-top: calc(var(--sticky-accordion-top, 0px) + 60px);
+  }
+
   /* The review panel's visible width, which the header fade below tracks while the panel animates. Its fixed-width
      content holds nothing else that reads it. */
   #review-panel,

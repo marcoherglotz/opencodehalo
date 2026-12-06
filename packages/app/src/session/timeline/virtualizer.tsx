@@ -264,19 +264,37 @@ export function createTimelineVirtualizer(input: Input) {
   let maxScroll = 0
   let virtualContent: HTMLDivElement | undefined
   let rowLayer: HTMLDivElement | undefined
-  // First row whose box reaches below the viewport top, read from the mounted DOM at call time.
+  // First row whose box reaches below the visible top, read from the mounted DOM at call time.
   // The virtualizer's range is not reliably reactive after scrollToIndex, the DOM always is.
-  function currentTopRow() {
+  // Rows hide behind the floating header: the visible top sits below it, so a jump that lands at the
+  // header's lower edge still walks on to the prompt before it instead of skipping one.
+  function firstRowBelow(offset: number): { index: number; key: string | undefined } {
     const root = listRoot()
-    const top = root ? root.getBoundingClientRect().top : 0
+    if (!root) return { index: 0, key: undefined as string | undefined }
+    const top = root.getBoundingClientRect().top + offset + 4
     let fallback = 0
+    let fallbackKey: string | undefined
     for (const element of virtualContent?.querySelectorAll<HTMLElement>("[data-index]") ?? []) {
       const index = Number(element.dataset.index)
       if (!Number.isFinite(index)) continue
       fallback = Math.max(fallback, index)
-      if (element.getBoundingClientRect().bottom > top + 4) return index
+      fallbackKey = element.closest("[data-timeline-key]")?.getAttribute("data-timeline-key") ?? undefined
+      if (element.getBoundingClientRect().bottom > top)
+        return { index, key: element.closest("[data-timeline-key]")?.getAttribute("data-timeline-key") ?? undefined }
     }
-    return fallback
+    return { index: fallback, key: fallbackKey }
+  }
+  // Where a landed prompt's top edge sits: below the floating header (its height plus the 16px fade
+  // the scroll padding already grants) and below the jump button itself, matching the CSS
+  // scroll-margin on the rows. Rows hide behind both, so the walk's current row is the first one
+  // below the landing zone: a prompt that landed there still walks on to the one before it.
+  function landingOffset() {
+    const root = listRoot()
+    if (!input.showHeader() || !root) return 0
+    return (parseFloat(getComputedStyle(root).getPropertyValue("--session-header-height")) || 48) + 60
+  }
+  function currentTopRow() {
+    return firstRowBelow(landingOffset()).index
   }
   // Scroll events only re-run the visibility memo; the row itself is measured from the DOM.
   // Declared after virtualContent: the memo computes eagerly at creation and would hit the TDZ.
@@ -284,16 +302,111 @@ export function createTimelineVirtualizer(input: Input) {
   // Index of the last user prompt strictly above the current viewport top; -1 hides the button.
   // Starting below the top row makes a second click walk on to the prompt before the current one.
   function findPrevPromptIndex() {
-    const top = currentTopRow()
+    return findPrevPromptIndexFrom(undefined)
+  }
+  // Last user prompt strictly above the given row key (or above the visible top when none is given).
+  // Paging shifts indices and can drift the view while rows prepend, so a paged jump scans from the
+  // click-time row: the prompt the view was on can then never pass the scan and re-land on itself.
+  function findPrevPromptIndexFrom(key: string | undefined) {
+    const start = key === undefined ? currentTopRow() : rowKeys().indexOf(key)
+    if (key !== undefined && start < 0) return -1
     const list = rows()
-    for (let i = Math.min(top, list.length) - 1; i >= 0; i--) {
+    for (let i = Math.min(start, list.length) - 1; i >= 0; i--) {
       if (Predicate.isTagged(list[i], "UserMessage")) return i
     }
     return -1
   }
   // Visible while any row sits above the view: either a loaded prompt is next, or the jump
   // scrolls to the top, which pages older history in — the same way a wheel scroll up does.
-  const prevPromptVisible = createMemo(() => (scrollTick(), currentTopRow() > 0))
+  // Reads the mounted DOM, so it must not be a memo: a memo re-evaluates during the update pass,
+  // before the row list's own effects mount freshly paged rows, and would read the previous state.
+  // The microtask defers the read until after every DOM update of the current batch.
+  const [prevPromptVisible, setPrevPromptVisible] = createSignal(false)
+  createEffect(() => {
+    scrollTick()
+    rows().length
+    queueMicrotask(() => setPrevPromptVisible(firstRowBelow(0).index > 0))
+  })
+  // Mounting and unmounting rows changes which row is first below the top, but fires neither a
+  // scroll event nor a rows() change; re-evaluate visibility whenever the mounted range changes.
+  // The row wrappers live a layer below the content element, so observe the subtree but only count
+  // mutations that add or remove row nodes — streaming text inside a row must not re-trigger.
+  // Attached lazily: the content element can mount after this scope, so onMount alone would miss it.
+  let rowMountObserver: MutationObserver | undefined
+  createEffect(() => {
+    scrollTick()
+    rows().length
+    queueMicrotask(() => {
+      setPrevPromptVisible(firstRowBelow(0).index > 0)
+      if (rowMountObserver || !virtualContent?.isConnected) return
+      rowMountObserver = new MutationObserver((records) => {
+        for (const record of records)
+          for (const node of [...record.addedNodes, ...record.removedNodes])
+            if (node instanceof HTMLElement && (node.hasAttribute("data-timeline-key") || node.hasAttribute("data-index"))) {
+              setScrollTick((tick) => tick + 1)
+              return
+            }
+      })
+      rowMountObserver.observe(virtualContent, { childList: true, subtree: true })
+    })
+  })
+  onCleanup(() => rowMountObserver?.disconnect())
+  // Lands the prompt row itself: detach the follow first so the cursor cannot drag the view back to
+  // the end, anchor like the reveal path (unmeasured rows above shift the offset while they measure
+  // in, and the anchor re-pins the prompt on every correction), then pin at the row's scroll margin.
+  function jumpToRow(index: number) {
+    prepareNavigation()
+    input.follow.dispatch({ type: "anchor", anchor: { key: TimelineRow.key(rows()[index]!), partID: "" } })
+    virtualizer.scrollToIndex(index, { align: "start" })
+    pinAnchor()
+  }
+  // One click lands on the previous prompt even when it is not loaded yet. With no loaded prompt
+  // above, the click detaches and surfaces the top, which pages older rows in; the effect retries
+  // the jump on every growth of the list and pages again while the list keeps growing, up to a
+  // bounded number of pages so a prompt-less stretch or a dead end cannot spin.
+  const [prevJumpPages, setPrevJumpPages] = createSignal(0)
+  let prevJumpCount = 0
+  let prevJumpFromKey: string | undefined
+
+  function pageHistoryForPrompt() {
+    const root = listRoot()
+    if (root) root.scrollTo({ top: 0 })
+    input.onHistoryScroll()
+  }
+
+  function jumpToPreviousPrompt() {
+    const index = findPrevPromptIndex()
+    if (index >= 0) {
+      setPrevJumpPages(0)
+      jumpToRow(index)
+      return
+    }
+    // Filling history only pages while detached: following would snap the view back to the end.
+    input.follow.dispatch({ type: "detach" })
+    prevJumpFromKey = firstRowBelow(landingOffset()).key
+    prevJumpCount = rows().length
+    setPrevJumpPages(25)
+    pageHistoryForPrompt()
+  }
+
+  createEffect(() => {
+    const pages = prevJumpPages()
+    if (!pages) return
+    if (input.follow.following()) return setPrevJumpPages(0)
+    const index = findPrevPromptIndexFrom(prevJumpFromKey)
+    if (index >= 0) {
+      prevJumpFromKey = undefined
+      setPrevJumpPages(0)
+      jumpToRow(index)
+      return
+    }
+    const count = rows().length
+    if (count === prevJumpCount) return
+    prevJumpCount = count
+    if (pages <= 1) return setPrevJumpPages(0)
+    setPrevJumpPages(pages - 1)
+    pageHistoryForPrompt()
+  })
   // While a sidebar's spring moves the timeline's edge, rows keep the width they land at, centred on the timeline, so
   // their text wraps once instead of on every frame. The first column in view (turn gaps span the row) keeps its start
   // edge where it was.
@@ -1250,7 +1363,7 @@ export function createTimelineVirtualizer(input: Input) {
             "opacity-0 -translate-y-1 motion-reduce:translate-y-0 duration-[110ms] ease-[cubic-bezier(.4,0,1,1)]":
               !prevPromptVisible(),
           }}
-          style={{ top: input.showHeader() ? "calc(var(--session-header-height, 48px) + 8px)" : "12px" }}
+          style={{ top: input.showHeader() ? "calc(var(--session-header-height, 64px) + 8px)" : "12px" }}
           inert={!prevPromptVisible()}
         >
           <button
@@ -1261,21 +1374,7 @@ export function createTimelineVirtualizer(input: Input) {
               "background-color": "color-mix(in srgb, var(--v2-background-bg-base) 92%, transparent)",
               "box-shadow": "var(--v2-elevation-raised), 0px 2px 8px var(--v2-background-bg-base)",
             }}
-            onClick={() => {
-              const index = findPrevPromptIndex()
-              if (index < 0) {
-                // No loaded prompt above: surface the top so the scroll handler pages history in.
-                const root = listRoot()
-                if (root) root.scrollTo({ top: 0 })
-                return
-              }
-              prepareNavigation()
-              // Anchor like the reveal path: unmeasured rows above shift the offset while they
-              // measure in, and the anchor re-pins the prompt on every correction.
-              input.follow.dispatch({ type: "anchor", anchor: { key: TimelineRow.key(rows()[index]!), partID: "" } })
-              virtualizer.scrollToIndex(index, { align: "start" })
-              pinAnchor()
-            }}
+            onClick={jumpToPreviousPrompt}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
