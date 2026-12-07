@@ -68,6 +68,13 @@ export function createActiveComposerAdapter(input: {
       // A repeated Stop finds the execution already stopping and reports nothing interrupted.
       if (takeBack && result?.interrupted) await input.takeBack().catch(() => undefined)
     },
+    paused: () => data.session.get(id)?.paused === true,
+    pause: () =>
+      server.api.experimental.session
+        .pause({ sessionID: id })
+        .then((result) => result?.paused === true)
+        .catch(() => false),
+    resume: () => server.api.experimental.session.resume({ sessionID: id }).then(() => undefined),
   }
 
   return adapter

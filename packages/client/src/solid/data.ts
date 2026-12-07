@@ -1012,6 +1012,14 @@ export function createData(config: CreateDataInput) {
         if (store.session.info[event.data.sessionID])
           setStore("session", "info", event.data.sessionID, "time", "archived", event.created)
         return
+      case "session.execution.paused":
+        if (store.session.info[event.data.sessionID])
+          setStore("session", "info", event.data.sessionID, "paused", true)
+        return
+      case "session.execution.resumed":
+        if (store.session.info[event.data.sessionID])
+          setStore("session", "info", event.data.sessionID, "paused", undefined)
+        return
       case "session.unarchived":
         if (store.session.info[event.data.sessionID])
           setStore("session", "info", event.data.sessionID, "time", "archived", undefined)

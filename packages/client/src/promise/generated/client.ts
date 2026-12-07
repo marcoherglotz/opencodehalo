@@ -95,6 +95,10 @@ import type {
   ExperimentalSessionSkillOutput,
   ExperimentalSessionWaitInput,
   ExperimentalSessionWaitOutput,
+  ExperimentalSessionPauseInput,
+  ExperimentalSessionPauseOutput,
+  ExperimentalSessionResumeInput,
+  ExperimentalSessionResumeOutput,
   ExperimentalSessionContextUsageInput,
   ExperimentalSessionContextUsageOutput,
   ExperimentalSessionContextRawInput,
@@ -1198,6 +1202,28 @@ export function make(options: ClientOptions) {
               successStatus: 204,
               declaredStatuses: [400, 401, 404, 503],
               empty: true,
+            },
+            requestOptions,
+          ),
+        pause: (input: ExperimentalSessionPauseInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalSessionPauseOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/session/${encodeURIComponent(input.sessionID)}/pause`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        resume: (input: ExperimentalSessionResumeInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalSessionResumeOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/session/${encodeURIComponent(input.sessionID)}/resume`,
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
             },
             requestOptions,
           ),

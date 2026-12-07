@@ -496,7 +496,9 @@ const layer = Layer.unwrap(
             .drain({ sessionID, at, stopReason })
             .pipe(
               Effect.flatMap((result) =>
-                result._tag === "Complete" ? Effect.void : drain(sessionID, result.at, stopReason),
+                result._tag === "Complete" || result._tag === "Paused"
+                  ? Effect.void
+                  : drain(sessionID, result.at, stopReason),
               ),
             )
         }
@@ -512,7 +514,10 @@ const layer = Layer.unwrap(
         return SessionExecution.Service.of({
           active: coordinator.active,
           isActive: coordinator.isActive,
-          resume: coordinator.run,
+          pause: () => Effect.succeed(false),
+          unpause: () => Effect.void,
+          resume: () => Effect.succeed(false),
+          run: coordinator.run,
           wake: coordinator.wake,
           interrupt: (sessionID) => coordinator.interrupt(sessionID),
           awaitIdle: coordinator.awaitIdle,
@@ -1309,6 +1314,32 @@ describe("SessionRunnerLLM", () => {
 
     expect(s.requests).toHaveLength(2)
     expect(idles).toEqual([2])
+  })
+
+  scenario("holds a running turn at the step boundary when the session is paused", function* (s) {
+    const store = yield* SessionStore.Service
+    yield* s.admit("First")
+    // The tool call continues the turn into a second model request unless the hold stops it.
+    yield* s.llm.push(TestLLM.toolCall("call-echo", "echo", { text: "hello" }), TestLLM.text("Done", "text-done"))
+    const gate = yield* s.llm.gate()
+    const run = yield* s.resume.pipe(Effect.forkChild)
+    yield* gate.started
+    yield* store.setPaused(sessionID, true)
+    yield* gate.release
+    yield* Fiber.join(run)
+
+    // The step that was in flight settled; the next model request never started.
+    expect(s.requests).toHaveLength(1)
+  })
+
+  scenario("an unforced drain does not start a held session with pending work", function* (s) {
+    const store = yield* SessionStore.Service
+    const runner = yield* SessionRunner.Service
+    yield* s.admit("First")
+    yield* store.setPaused(sessionID, true)
+
+    expect((yield* runner.drain({ sessionID, at: { _tag: "Fresh", forced: false } }))._tag).toBe("Complete")
+    expect(s.requests).toHaveLength(0)
   })
 
   scenario("passes background work of the session and its descendants to the idle hook", function* (s) {

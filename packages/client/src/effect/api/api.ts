@@ -591,6 +591,18 @@ export type ExperimentalSessionWaitOperation<E = never> = (
   input: ExperimentalSessionWaitInput,
 ) => Effect.Effect<ExperimentalSessionWaitOutput, E>
 
+export type ExperimentalSessionPauseInput = { readonly sessionID: Session.ID }
+export type ExperimentalSessionPauseOutput = { readonly paused: boolean }
+export type ExperimentalSessionPauseOperation<E = never> = (
+  input: ExperimentalSessionPauseInput,
+) => Effect.Effect<ExperimentalSessionPauseOutput, E>
+
+export type ExperimentalSessionResumeInput = { readonly sessionID: Session.ID }
+export type ExperimentalSessionResumeOutput = { readonly resumed: boolean }
+export type ExperimentalSessionResumeOperation<E = never> = (
+  input: ExperimentalSessionResumeInput,
+) => Effect.Effect<ExperimentalSessionResumeOutput, E>
+
 export type ExperimentalSessionContextUsageInput = {
   readonly sessionID: Session.ID
   readonly topItems?: number | undefined
@@ -913,6 +925,28 @@ export type ExperimentalSessionLogOutput =
             readonly sessionID: Session.ID
             readonly reason: "user" | "shutdown" | "superseded" | "inactivity"
           }
+        }
+      | {
+          readonly id: Event.ID
+          readonly created: number
+          readonly metadata?: { readonly [x: string]: unknown } | undefined
+          readonly type: "session.execution.paused"
+          readonly durable: { readonly aggregateID: string; readonly seq: Event.Seq; readonly version: Event.Version }
+          readonly location?:
+            | { readonly directory: AbsolutePath; readonly workspaceID?: Workspace.ID | undefined }
+            | undefined
+          readonly data: { readonly sessionID: Session.ID }
+        }
+      | {
+          readonly id: Event.ID
+          readonly created: number
+          readonly metadata?: { readonly [x: string]: unknown } | undefined
+          readonly type: "session.execution.resumed"
+          readonly durable: { readonly aggregateID: string; readonly seq: Event.Seq; readonly version: Event.Version }
+          readonly location?:
+            | { readonly directory: AbsolutePath; readonly workspaceID?: Workspace.ID | undefined }
+            | undefined
+          readonly data: { readonly sessionID: Session.ID }
         }
       | {
           readonly id: Event.ID
@@ -1485,6 +1519,8 @@ export interface ExperimentalSessionApi<E = never> {
   readonly export: ExperimentalSessionExportOperation<E>
   readonly skill: ExperimentalSessionSkillOperation<E>
   readonly wait: ExperimentalSessionWaitOperation<E>
+  readonly pause: ExperimentalSessionPauseOperation<E>
+  readonly resume: ExperimentalSessionResumeOperation<E>
   readonly contextUsage: ExperimentalSessionContextUsageOperation<E>
   readonly contextRaw: ExperimentalSessionContextRawOperation<E>
   readonly instructions: {
@@ -2223,6 +2259,8 @@ export type EventSubscribeInput = {
         | "session.execution.succeeded"
         | "session.execution.failed"
         | "session.execution.interrupted"
+        | "session.execution.paused"
+        | "session.execution.resumed"
         | "session.instructions.updated"
         | "session.synthetic"
         | "session.skill.activated"

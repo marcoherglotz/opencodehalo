@@ -173,6 +173,10 @@ const icons = {
     viewBox: "0 0 16 16",
     body: `<path d="M13 3H3V13H13V3Z" fill="currentColor"/>`,
   },
+  play: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M4.5 2.5L13.5 8L4.5 13.5V2.5Z" fill="currentColor"/>`,
+  },
   status: {
     viewBox: "0 0 20 20",
     body: `<path d="M2 10V18H18V10M2 10V2H18V10M2 10H18M5 6H9M5 14H9" stroke="currentColor"/>`,

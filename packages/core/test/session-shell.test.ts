@@ -47,7 +47,10 @@ const executionLayer = Layer.effect(
     return SessionExecution.Service.of({
       active: coordinator.active,
       isActive: coordinator.isActive,
-      resume: coordinator.run,
+      pause: () => Effect.succeed(false),
+      unpause: () => Effect.void,
+      resume: () => Effect.succeed(false),
+      run: coordinator.run,
       interrupt: (sessionID) => coordinator.interrupt(sessionID),
       awaitIdle: coordinator.awaitIdle,
       wake: (sessionID) =>
@@ -125,7 +128,7 @@ describe("Session.shell", () => {
   it.live("runs shells concurrently with an active model and waits for each shell's own completion", () =>
     Effect.gen(function* () {
       const fixture = yield* setup
-      const model = yield* fixture.execution.resume(fixture.created.id).pipe(Effect.forkScoped)
+      const model = yield* fixture.execution.run(fixture.created.id).pipe(Effect.forkScoped)
       yield* Deferred.await(fixture.control.started).pipe(Effect.timeout("5 seconds"))
       const first = yield* launch(fixture, "first")
       const second = yield* launch(fixture, "second")

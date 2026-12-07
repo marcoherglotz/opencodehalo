@@ -1720,6 +1720,26 @@ export type SessionExecutionInterrupted = {
   data: { sessionID: SessionID; reason: "user" | "shutdown" | "superseded" | "inactivity" }
 }
 
+export type SessionExecutionPaused = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "session.execution.paused"
+  durable: { aggregateID: string; seq: EventSeq; version: 1 }
+  location?: LocationRef
+  data: { sessionID: SessionID }
+}
+
+export type SessionExecutionResumed = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "session.execution.resumed"
+  durable: { aggregateID: string; seq: EventSeq; version: 1 }
+  location?: LocationRef
+  data: { sessionID: SessionID }
+}
+
 export type SessionInstructionsUpdated = {
   id: EventID
   created: number
@@ -2805,6 +2825,7 @@ export type SessionInfo = {
   cost: MoneyUSD
   tokens: TokenUsageInfo
   outcome?: "succeeded" | "failed" | "interrupted"
+  paused?: boolean
   time: { created: number; updated: number; busy?: number; idle?: number; viewed?: number; archived?: number }
   title?: string
   subpath?: RelativePath
@@ -3077,6 +3098,7 @@ export type ConfigEntry =
           rich_media?: boolean
           mcp_apps?: boolean
           env_secrets?: boolean
+          session_pause?: boolean
           video_generate?:
             | boolean
             | { model?: ConfigModelShort | { providerID: string; model: string; variant?: string } }
@@ -3084,6 +3106,10 @@ export type ConfigEntry =
           image_generate?:
             | boolean
             | { model?: ConfigModelShort | { providerID: string; model: string; variant?: string } }
+          ocr_document?:
+            | boolean
+            | { model?: ConfigModelShort | { providerID: string; model: string; variant?: string } }
+          embedding?: boolean | { model?: ConfigModelShort | { providerID: string; model: string; variant?: string } }
           subagent_depth?: number
           location_idle_timeout?: string | false
           machine_relays?: Array<string> | false
@@ -3410,6 +3436,8 @@ export type SessionEventDurable =
   | SessionExecutionSucceeded
   | SessionExecutionFailed
   | SessionExecutionInterrupted
+  | SessionExecutionPaused
+  | SessionExecutionResumed
   | SessionInstructionsUpdated
   | SessionSynthetic
   | SessionSkillActivated
@@ -3469,6 +3497,8 @@ export type V2Event =
   | SessionExecutionSucceeded
   | SessionExecutionFailed
   | SessionExecutionInterrupted
+  | SessionExecutionPaused
+  | SessionExecutionResumed
   | SessionInstructionsUpdated
   | SessionSynthetic
   | SessionSkillActivated
@@ -4457,6 +4487,7 @@ export type ExperimentalSessionImportInput = {
       readonly cache: { readonly read: number; readonly write: number }
     }
     readonly outcome?: "succeeded" | "failed" | "interrupted"
+    readonly paused?: boolean
     readonly time: {
       readonly created: number
       readonly updated: number
@@ -4509,6 +4540,14 @@ export type ExperimentalSessionSkillOutput = void
 export type ExperimentalSessionWaitInput = { readonly sessionID: string }
 
 export type ExperimentalSessionWaitOutput = void
+
+export type ExperimentalSessionPauseInput = { readonly sessionID: string }
+
+export type ExperimentalSessionPauseOutput = { paused: boolean }
+
+export type ExperimentalSessionResumeInput = { readonly sessionID: string }
+
+export type ExperimentalSessionResumeOutput = { resumed: boolean }
 
 export type ExperimentalSessionContextUsageInput = {
   readonly sessionID: string
@@ -5097,6 +5136,8 @@ export type EventSubscribeInput = {
         | "session.execution.succeeded"
         | "session.execution.failed"
         | "session.execution.interrupted"
+        | "session.execution.paused"
+        | "session.execution.resumed"
         | "session.instructions.updated"
         | "session.synthetic"
         | "session.skill.activated"

@@ -166,7 +166,7 @@ describe("LocationActivity eviction", () => {
         )
         yield* Effect.addFinalizer(() => unsubscribe)
         const running = yield* Effect.forEach(sessionIDs, (sessionID) =>
-          execution.resume(sessionID).pipe(Effect.exit, Effect.forkScoped),
+          execution.run(sessionID).pipe(Effect.exit, Effect.forkScoped),
         )
         yield* Deferred.await(created)
         const context = yield* map.contextEffect(ref).pipe(Effect.scoped)

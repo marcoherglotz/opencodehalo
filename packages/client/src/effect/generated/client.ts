@@ -101,6 +101,10 @@ import type {
   ExperimentalSessionSkillOutput,
   ExperimentalSessionWaitInput,
   ExperimentalSessionWaitOutput,
+  ExperimentalSessionPauseInput,
+  ExperimentalSessionPauseOutput,
+  ExperimentalSessionResumeInput,
+  ExperimentalSessionResumeOutput,
   ExperimentalSessionContextUsageInput,
   ExperimentalSessionContextUsageOutput,
   ExperimentalSessionContextRawInput,
@@ -921,6 +925,17 @@ const EndpointExperimentalSessionWait = (raw: RawClient["server.session"]) => (i
     raw["session.wait"]({ params: { sessionID: input["sessionID"] } }).pipe(Effect.mapError(mapClientError)),
   )
 
+const EndpointExperimentalSessionPause = (raw: RawClient["server.session"]) => (input: ExperimentalSessionPauseInput) =>
+  preserveEffect<ExperimentalSessionPauseOutput>()(
+    raw["session.pause"]({ params: { sessionID: input["sessionID"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointExperimentalSessionResume =
+  (raw: RawClient["server.session"]) => (input: ExperimentalSessionResumeInput) =>
+    preserveEffect<ExperimentalSessionResumeOutput>()(
+      raw["session.resume"]({ params: { sessionID: input["sessionID"] } }).pipe(Effect.mapError(mapClientError)),
+    )
+
 const EndpointExperimentalSessionContextUsage =
   (raw: RawClient["server.session"]) => (input: ExperimentalSessionContextUsageInput) =>
     preserveEffect<ExperimentalSessionContextUsageOutput>()(
@@ -990,6 +1005,8 @@ const adaptGroupExperimentalSession = (raw: RawClient["server.session"]) => ({
   export: EndpointExperimentalSessionExport(raw),
   skill: EndpointExperimentalSessionSkill(raw),
   wait: EndpointExperimentalSessionWait(raw),
+  pause: EndpointExperimentalSessionPause(raw),
+  resume: EndpointExperimentalSessionResume(raw),
   contextUsage: EndpointExperimentalSessionContextUsage(raw),
   contextRaw: EndpointExperimentalSessionContextRaw(raw),
   instructions: {

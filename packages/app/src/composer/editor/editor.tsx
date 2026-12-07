@@ -660,12 +660,16 @@ export function ComposerEditor(props: ComposerEditorProps) {
               <ComposerEditorSubmitButton
                 mode={mode()}
                 stopping={view.submit.stopping()}
+                paused={view.submit.paused?.() ?? false}
                 busy={view.submit.busy?.() ?? false}
                 disabled={!props.controller.canSubmit()}
                 sendLabel={i18n.t("ui.promptInput.send")}
-                stopLabel={i18n.t("ui.promptInput.stop")}
+                pauseLabel={i18n.t("ui.promptInput.pause")}
+                resumeLabel={i18n.t("ui.promptInput.resume")}
                 onSubmit={() => props.controller.submit()}
                 onStop={props.controller.stop}
+                onPause={() => void props.controller.pause()}
+                onResume={() => void props.controller.resume()}
               />
             </div>
           </Show>
@@ -1240,9 +1244,7 @@ function ComposerEditorAddMenu(props: {
               {props.attachLabel}
             </Menu.Item>
             <Show when={props.onAddSecret}>
-              <Menu.Item onSelect={() => props.onAddSecret?.()}>
-                {props.secretLabel}
-              </Menu.Item>
+              <Menu.Item onSelect={() => props.onAddSecret?.()}>{props.secretLabel}</Menu.Item>
             </Show>
             <Menu.Separator />
             <Menu.Item onSelect={props.onCommands} shortcut="/">
@@ -1781,46 +1783,71 @@ function ComposerEditorAlternateDelivery(props: {
   )
 }
 
+// One click on Stop holds a running session at the next step boundary instead of killing it.
+// A second click inside this window stops it outright; a later click releases the hold again.
+const holdWindowMs = 400
+function createHoldGesture(actions: { pause: () => void; stop: () => void; resume: () => void }) {
+  let armedAt = 0
+  return (state: { stopping: boolean; paused: boolean }) => {
+    if (armedAt && Date.now() - armedAt < holdWindowMs) {
+      armedAt = 0
+      actions.stop()
+      return
+    }
+    if (state.stopping) {
+      armedAt = Date.now()
+      actions.pause()
+      return
+    }
+    if (state.paused) actions.resume()
+  }
+}
+
 function ComposerEditorSubmitButton(props: {
   mode: ComposerMode
   stopping: boolean
+  paused: boolean
   busy?: boolean
   disabled: boolean
   sendLabel: string
-  stopLabel: string
+  pauseLabel: string
+  resumeLabel: string
   onSubmit: () => void
   onStop: () => void
+  onPause: () => void
+  onResume: () => void
 }) {
   let sent = Number.NEGATIVE_INFINITY
-
+  const hold = createHoldGesture({ pause: props.onPause, stop: props.onStop, resume: props.onResume })
+  const label = () => (props.paused ? props.resumeLabel : props.stopping ? props.pauseLabel : props.sendLabel)
   return (
-    <Tooltip
-      placement="top"
-      inactive={!props.stopping && props.disabled}
-      value={props.stopping ? props.stopLabel : props.sendLabel}
-    >
+    <Tooltip placement="top" inactive={!props.stopping && !props.paused && props.disabled} value={label()}>
       <IconButton
         data-action="composer-submit"
         type="button"
-        disabled={!props.stopping && props.disabled}
+        disabled={!props.stopping && !props.paused && props.disabled}
         tabIndex={props.mode === "normal" ? undefined : -1}
         icon={
-          props.busy && !props.stopping ? (
+          props.busy && !props.stopping && !props.paused ? (
             <Loader class="size-4" />
           ) : (
-            <Icon name={props.stopping ? "stop" : props.mode === "shell" ? "enter" : "arrow-up"} />
+            <Icon
+              name={props.paused ? "play" : props.stopping ? "stop" : props.mode === "shell" ? "enter" : "arrow-up"}
+            />
           )
         }
-        aria-busy={props.busy && !props.stopping}
+        aria-busy={props.busy && !props.stopping && !props.paused}
         variant="submit"
         class="size-7 rounded-md p-[6px]"
-        aria-label={props.stopping ? props.stopLabel : props.sendLabel}
+        aria-label={label()}
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()
 
-          if (props.stopping) {
-            if (event.timeStamp - sent >= STOP_AFTER_SEND_MS) props.onStop()
+          if (props.stopping || props.paused) {
+            // A hold this soon after a Send is the second half of a double click on Send.
+            if (props.stopping && event.timeStamp - sent < STOP_AFTER_SEND_MS) return
+            hold({ stopping: props.stopping, paused: props.paused })
 
             return
           }
@@ -1882,6 +1909,11 @@ function ComposerEditorTouchBar(props: { controller: ComposerEditorModel; docked
 
   const busy = () => (view.submit.busy?.() ?? false) && !view.submit.stopping()
   let sent = Number.NEGATIVE_INFINITY
+  const hold = createHoldGesture({
+    pause: () => void props.controller.pause(),
+    stop: () => void props.controller.stop(),
+    resume: () => void props.controller.resume(),
+  })
 
   return (
     <div
@@ -1945,20 +1977,36 @@ function ComposerEditorTouchBar(props: { controller: ComposerEditorModel; docked
       </Show>
       <div class="flex-1" />
       <Show
-        when={!view.submit.stopping()}
+        when={!view.submit.stopping() && !view.submit.paused?.()}
         fallback={
-          <Button
-            data-action="composer-submit"
-            variant="neutral"
-            class="h-11 gap-2 rounded-xl px-4 text-[15px] leading-5"
-            onMouseDown={keep}
-            onClick={(event: MouseEvent) => {
-              if (event.timeStamp - sent >= STOP_AFTER_SEND_MS) props.controller.stop()
-            }}
+          <Show
+            when={view.submit.paused?.() ?? false}
+            fallback={
+              <Button
+                data-action="composer-submit"
+                variant="neutral"
+                class="h-11 gap-2 rounded-xl px-4 text-[15px] leading-5"
+                onMouseDown={keep}
+                onClick={(event: MouseEvent) => {
+                  if (event.timeStamp - sent >= STOP_AFTER_SEND_MS) hold({ stopping: true, paused: false })
+                }}
+              >
+                <Icon name="stop" />
+                {i18n.t("ui.promptInput.pause")}
+              </Button>
+            }
           >
-            <Icon name="stop" />
-            {i18n.t("ui.promptInput.stop")}
-          </Button>
+            <Button
+              data-action="composer-submit"
+              variant="neutral"
+              class="h-11 gap-2 rounded-xl px-4 text-[15px] leading-5"
+              onMouseDown={keep}
+              onClick={() => hold({ stopping: false, paused: true })}
+            >
+              <Icon name="play" />
+              {i18n.t("ui.promptInput.resume")}
+            </Button>
+          </Show>
         }
       >
         <Show when={alternate()} keyed>

@@ -128,6 +128,7 @@ export const Definitions = {
   "session.share": keybind("none", "Deprecated: session sharing was removed"),
   "session.unshare": keybind("none", "Deprecated: session sharing was removed"),
   "session.interrupt": keybind("escape", "Interrupt current session"),
+  "session.resume": keybind("ctrl+shift+p", "Resume paused session"),
   "session.background": keybind("ctrl+b", "Background blocking session tools"),
   "session.compact": keybind("<leader>c", "Compact the session"),
   "session.aside": keybind("none", "Ask a side question"),

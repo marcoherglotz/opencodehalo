@@ -63,6 +63,8 @@ export type ComposerEditorView = {
   submit: {
     available?: Accessor<boolean>
     stopping: Accessor<boolean>
+    /** The session is held: the stop button turns into its resume counterpart while the hold lasts. */
+    paused?: Accessor<boolean>
     /** A send pressed while agents and models load, which goes through once they do. */
     held?: Accessor<boolean>
     /** A send is held, or is preparing and handing off its draft; the submit button shows progress. */
@@ -77,6 +79,8 @@ export type ComposerEditorView = {
     comment?: ComposerCommentSend
     onSubmit: (options?: { alternate?: boolean; first?: boolean }) => void
     onStop: () => void
+    onPause?: () => void
+    onResume?: () => void
   }
   shell?: {
     onOpen: () => void
@@ -793,6 +797,12 @@ export function createComposerEditor(input: {
     },
     stop() {
       input.view.submit.onStop()
+    },
+    pause() {
+      input.view.submit.onPause?.()
+    },
+    resume() {
+      input.view.submit.onResume?.()
     },
     addHistory(prompt: ComposerPersistedState["prompt"], mode: "normal" | "shell") {
       input.history?.add(prompt, mode)

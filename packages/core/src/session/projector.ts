@@ -1127,6 +1127,19 @@ function projectSession(
     case SessionEvent.Execution.Failed.type:
     case SessionEvent.Execution.Interrupted.type:
       return projectIdle(db, event)
+    // A hold is not an execution outcome: it advances the idle clock (unread semantics keep
+    // working while the session rests) but leaves idle_outcome from the last real terminal.
+    case SessionEvent.Execution.Paused.type:
+      return setSession(db, event.data.sessionID, {
+        paused: 1,
+        time_idle: sql`max(${event.created}, coalesce(${SessionTable.time_idle} + 1, ${event.created}))`,
+        time_updated: sql`${SessionTable.time_updated}`,
+      })
+    case SessionEvent.Execution.Resumed.type:
+      return setSession(db, event.data.sessionID, {
+        paused: 0,
+        time_updated: sql`${SessionTable.time_updated}`,
+      })
     case SessionEvent.InstructionsUpdated.type:
       return Effect.gen(function* () {
         yield* run(db, event)

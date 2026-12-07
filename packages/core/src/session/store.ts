@@ -84,6 +84,12 @@ export interface Interface {
    * Sessions holding an execution claim, including directly driven children.
    */
   readonly listSuspended: () => Effect.Effect<ReadonlyArray<Session.ID>>
+  /** Whether the session is held: no new step starts, and the restart sweep skips it. */
+  readonly paused: (sessionID: Session.ID) => Effect.Effect<boolean>
+  /** Records or clears the hold flag; the pause/resume events project onto this column. */
+  readonly setPaused: (sessionID: Session.ID, paused: boolean) => Effect.Effect<void>
+  /** Whether the execution claim is still held: an unfinished turn a resume must continue. */
+  readonly suspended: (sessionID: Session.ID) => Effect.Effect<boolean>
   /**
    * Records the execution claim: the durable write-ahead intent that a turn is
    * (or was) in flight. Set when execution starts; a claim that survives to the
@@ -261,15 +267,43 @@ const layer = Layer.effect(
         return message && { sessionID: row.session_id, message: LiveText.overlay(LiveToolMetadata.overlay(message)) }
       }),
       listSuspended: Effect.fn("SessionStore.listSuspended")(function* () {
+        // Paused sessions keep their claim on purpose (resume continues the turn), so the
+        // restart sweep must not auto-resume them.
         return yield* db
           .select({ sessionID: SessionTable.id })
           .from(SessionTable)
-          .where(isNotNull(SessionTable.time_suspended))
+          .where(and(isNotNull(SessionTable.time_suspended), eq(SessionTable.paused, 0)))
           .all()
           .pipe(
             Effect.orDie,
             Effect.map((rows) => rows.map((row) => row.sessionID)),
           )
+      }),
+      paused: Effect.fn("SessionStore.paused")(function* (sessionID) {
+        const row = yield* db
+          .select({ paused: SessionTable.paused })
+          .from(SessionTable)
+          .where(eq(SessionTable.id, sessionID))
+          .get()
+          .pipe(Effect.orDie)
+        return row?.paused === 1
+      }),
+      setPaused: Effect.fn("SessionStore.setPaused")((sessionID, paused: boolean) =>
+        db
+          .update(SessionTable)
+          .set({ paused: paused ? 1 : 0, time_updated: sql`${SessionTable.time_updated}` })
+          .where(eq(SessionTable.id, sessionID))
+          .run()
+          .pipe(Effect.orDie, Effect.asVoid),
+      ),
+      suspended: Effect.fn("SessionStore.suspended")(function* (sessionID) {
+        const row = yield* db
+          .select({ id: SessionTable.id })
+          .from(SessionTable)
+          .where(and(eq(SessionTable.id, sessionID), isNotNull(SessionTable.time_suspended)))
+          .get()
+          .pipe(Effect.orDie)
+        return row !== undefined
       }),
       claim: Effect.fn("SessionStore.claim")(function* (sessionID) {
         // The null guard makes re-claiming a still-claimed Session a zero-row

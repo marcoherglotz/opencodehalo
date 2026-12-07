@@ -43,6 +43,8 @@ export const Info = Schema.Struct({
   tokens: TokenUsage.Info,
   /** Outcome of the last completed execution, recorded at `time.idle`. Absent until a run reaches a terminal transition. */
   outcome: Schema.Literals(["succeeded", "failed", "interrupted"]).pipe(optional),
+  /** The session is held: the running step finished and no new step starts until it is resumed. Absent unless held. */
+  paused: Schema.Boolean.pipe(optional),
   time: Schema.Struct({
     created: DateTimeUtcFromMillis,
     updated: DateTimeUtcFromMillis,

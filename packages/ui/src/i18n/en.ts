@@ -249,6 +249,8 @@ const source = {
   "ui.promptInput.chooseSpeed": "Choose model speed",
   "ui.promptInput.send": "Send",
   "ui.promptInput.stop": "Stop",
+  "ui.promptInput.pause": "Pause",
+  "ui.promptInput.resume": "Resume",
   "ui.promptInput.exitShell": "Exit",
   "ui.promptInput.steer": "Steer",
   "ui.promptInput.queue": "Queue",

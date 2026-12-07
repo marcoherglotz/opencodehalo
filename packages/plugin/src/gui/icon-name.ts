@@ -141,6 +141,7 @@ export type AppIconName =
   | "pencil-line"
   | "photo"
   | "pin"
+  | "play"
   | "plus"
   | "plus-small"
   | "post-skill"

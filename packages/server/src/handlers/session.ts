@@ -1,5 +1,9 @@
 import { FileSystem } from "@opencode/core/filesystem"
 import { Instance } from "@opencode/core/instance/service"
+import { Flag } from "@opencode/core/flag"
+import { Location } from "@opencode/core/location"
+import { LocationServiceMap } from "@opencode/core/location-services"
+import { Global } from "@opencode/util/global"
 import { Session } from "@opencode/core/session"
 import { SessionContextUsage } from "@opencode/core/session/context-usage"
 import { SessionStats } from "@opencode/core/session/stats"
@@ -42,6 +46,16 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
     const transfer = yield* SessionTransfer.Service
     const instructions = yield* InstructionEntry.Service
     const instances = yield* Instance.Service
+    // Feature flag for the session hold, read from the server's base configuration like the
+    // machines flag. With the hold disabled the pause endpoint reports nothing was held, so every
+    // client (TUI escalation, WebUI button) falls back to plain stop behavior.
+    const global = yield* Global.Service
+    const pauseEnabled = Flag.enabled("session_pause").pipe(
+      Effect.provide(
+        (yield* LocationServiceMap.Service).get(Location.Ref.make({ directory: AbsolutePath.make(global.config) })),
+      ),
+      Effect.orElseSucceed(() => false),
+    )
     const requireSession = (sessionID: Session.ID) =>
       session.get(sessionID).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
     const withLiveLocation = <A, R>(
@@ -484,6 +498,25 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
         Effect.fnUntraced(function* (ctx) {
           yield* session.wait(ctx.params.sessionID).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
           return HttpApiSchema.NoContent.make()
+        }),
+      )
+      .handle(
+        "session.pause",
+        Effect.fn(function* (ctx) {
+          if (!(yield* pauseEnabled)) return { paused: false }
+          const paused = yield* session
+            .pause(ctx.params.sessionID)
+            .pipe(Effect.catchTag("Session.NotFoundError", missingSession))
+          return { paused }
+        }),
+      )
+      .handle(
+        "session.resume",
+        Effect.fn(function* (ctx) {
+          const resumed = yield* session
+            .unpause(ctx.params.sessionID)
+            .pipe(Effect.catchTag("Session.NotFoundError", missingSession))
+          return { resumed }
         }),
       )
       .handle(

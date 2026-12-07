@@ -148,6 +148,10 @@ export function update(adapter: Adapter, event: SessionEvent.DurableEvent): Effe
     // Shutdown keeps the execution claim and the resumed drain continues the turn.
     case "session.execution.interrupted":
       return event.data.reason === "shutdown" ? clearCurrentRetry : idle("interrupted")
+    // A hold changes only the session row (projector), never the message view.
+    case "session.execution.paused":
+    case "session.execution.resumed":
+      return Effect.void
     case "session.instructions.updated": {
       if (event.data.text === undefined) return Effect.void
       const sources = Object.keys(event.data.delta)

@@ -33,7 +33,7 @@ export function start(
     recovery,
     notificationID: options?.notificationID,
     background: true,
-    run: execution.resume(id, { continued: options?.continued }).pipe(
+    run: execution.run(id, { continued: options?.continued }).pipe(
       // Only an explicit caller cancel releases the child's claim. A server shutdown
       // interrupts this job but must leave the child resumable on the next start.
       Effect.onInterrupt(() =>

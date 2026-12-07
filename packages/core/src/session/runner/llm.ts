@@ -97,6 +97,8 @@ const layer = Layer.effect(
       if (at._tag === "Fresh" && !at.forced) {
         const pending = yield* SessionInbox.boundary(db, sessionID, reach(at, entering, promotable))
         if (pending._tag === "Empty" || pending._tag === "Parked") return DrainResult.Complete()
+        // Backstop: wakes are suppressed while held, so an unforced drain should not start at all.
+        if (yield* store.paused(sessionID)) return DrainResult.Complete()
       }
       yield* plugins.awaitActivation
       yield* settleStaleCompactions(sessionID)
@@ -241,6 +243,9 @@ const layer = Layer.effect(
         if (next._tag !== "Ready") return next
         const continuing = yield* runStep(next.context, step, input.interruption, input.stopReason)
         step++
+        // A hold takes effect at the step boundary: the step that just finished settles fully,
+        // no new step starts, and the claim stays so a resume continues this turn.
+        if (continuing && (yield* store.paused(sessionID))) return DrainResult.Paused()
         at = continuing ? { _tag: "Continue", step } : { _tag: "BetweenTurns" }
         entering = false
       }

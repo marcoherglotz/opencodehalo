@@ -166,6 +166,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   })
 
   const stopping = createMemo(() => adapter.working() && blank())
+  // A held session: the stop button turns into its resume counterpart while the hold lasts.
+  const paused = createMemo(() => adapter.kind === "active-session" && (adapter.paused?.() ?? false))
 
   const placeholder = () => {
     if (mode() === "shell") return language.t("prompt.placeholder.shell", { example: "git status" })
@@ -679,6 +681,7 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
       submit: {
         available,
         stopping,
+        paused,
         held: () => submitView().held,
         busy: () => submitView().busy,
         canSubmit: () => submitView().canSubmit,
@@ -727,6 +730,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
           void submission.submit(new Event("submit"), submitOptions)
         },
         onStop: () => void submission.stop(),
+        onPause: () => void submission.pause(),
+        onResume: () => void submission.resume(),
       },
     },
   })

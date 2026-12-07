@@ -160,6 +160,8 @@ export const make = Effect.fn("Session.make")(function* () {
     inboxID: SessionMessage.ID,
   ) {
     yield* mutatePending(sessionID, inboxID, admission.steer)
+    // Steering a held session is a user action: release the hold so the steer lands.
+    yield* execution.unpause(sessionID)
     yield* execution.wake(sessionID)
   }, Effect.uninterruptible)
   const queueInbox = Effect.fn("Session.queueInbox")(
@@ -200,7 +202,11 @@ export const make = Effect.fn("Session.make")(function* () {
           }).pipe(
             Effect.catchTag("SessionInbox.LifecycleConflict", () => new PromptConflictError({ sessionID, messageID })),
           )
-          if (input.resume !== false) yield* execution.wake(sessionID)
+          // A new prompt releases a hold: whoever writes to a paused session wants an answer.
+          if (input.resume !== false) {
+            yield* execution.unpause(sessionID)
+            yield* execution.wake(sessionID)
+          }
           // Checkpoint an accepted handoff before observing cancellation. Prompt preparation above stays interruptible.
           if (onAccepted) yield* onAccepted
           return admitted
@@ -274,10 +280,12 @@ export const make = Effect.fn("Session.make")(function* () {
       },
       { id: input.messageID ? Event.ID.make(input.messageID.replace(/^msg_/, "evt_")) : undefined },
     )
-    if (input.resume !== false)
+    if (input.resume !== false) {
+      yield* execution.unpause(sessionID)
       yield* execution
-        .resume(sessionID)
+        .run(sessionID)
         .pipe(Effect.ignore, Effect.forkIn(scope, { startImmediately: true }), Effect.asVoid)
+    }
   })
   const compact = Effect.fn("Session.compact")(function* (
     sessionID: SessionSchema.ID,
@@ -306,7 +314,15 @@ export const make = Effect.fn("Session.make")(function* () {
   const resume = Effect.fn("Session.resume")(function* (sessionID: SessionSchema.ID) {
     const session = yield* get(sessionID)
     yield* requireOpen(session)
-    yield* execution.resume(sessionID)
+    yield* execution.run(sessionID)
+  })
+  const pause = Effect.fn("Session.pause")(function* (sessionID: SessionSchema.ID) {
+    yield* get(sessionID)
+    return yield* execution.pause(sessionID)
+  })
+  const unpause = Effect.fn("Session.unpause")(function* (sessionID: SessionSchema.ID) {
+    yield* get(sessionID)
+    return yield* execution.resume(sessionID)
   })
   const admitSynthetic = SessionSynthetic.make(store, admission, execution.wake)
   const synthetic = (sessionID: SessionSchema.ID, input: Omit<Parameters<typeof admitSynthetic>[0], "sessionID">) =>
@@ -368,6 +384,8 @@ export const make = Effect.fn("Session.make")(function* () {
     compact,
     wait,
     resume,
+    pause,
+    unpause,
     interrupt,
     cancelInbox,
     steerInbox,
@@ -394,6 +412,8 @@ export const make = Effect.fn("Session.make")(function* () {
     const compact = operations.compact.bind(undefined, sessionID)
     const wait = operations.wait.bind(undefined, sessionID)
     const resume = operations.resume.bind(undefined, sessionID)
+    const pause = operations.pause.bind(undefined, sessionID)
+    const unpause = operations.unpause.bind(undefined, sessionID)
     const interrupt = operations.interrupt.bind(undefined, sessionID)
     const cancelInbox = operations.cancelInbox.bind(undefined, sessionID)
     const steerInbox = operations.steerInbox.bind(undefined, sessionID)
@@ -423,6 +443,8 @@ export const make = Effect.fn("Session.make")(function* () {
       compact,
       wait,
       resume,
+      pause,
+      unpause,
       interrupt,
       cancelInbox,
       steerInbox,

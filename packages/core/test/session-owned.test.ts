@@ -101,7 +101,10 @@ const setup = Effect.fnUntraced(function* (options?: {
   const execution = SessionExecution.Service.of({
     active: Effect.succeed(new Set<SessionSchema.ID>()),
     isActive: () => Effect.succeed(false),
-    resume: (id) =>
+    pause: () => Effect.succeed(false),
+    unpause: () => Effect.void,
+    resume: () => Effect.succeed(false),
+    run: (id) =>
       Effect.sync(() => {
         resumes.push(id)
       }),
@@ -451,7 +454,7 @@ describe("Session-owned handles", () => {
       const fixture = yield* setup({
         execution: {
           ...execution,
-          resume: (id) =>
+          run: (id) =>
             Effect.gen(function* () {
               calls.push(`resume:${id}`)
               yield* Effect.never
@@ -636,7 +639,10 @@ describe("Session-owned handles", () => {
         execution: SessionExecution.Service.of({
           active: coordinator.active,
           isActive: coordinator.isActive,
-          resume: (id) =>
+          pause: () => Effect.succeed(false),
+          unpause: () => Effect.void,
+          resume: () => Effect.succeed(false),
+          run: (id) =>
             Effect.gen(function* () {
               resumes.push(id)
               if (resumes.length === 2) yield* Deferred.succeed(joining, undefined)

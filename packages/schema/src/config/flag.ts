@@ -47,6 +47,8 @@ export const registry = {
     "Show MCP Apps (the io.modelcontextprotocol/ui extension) in the desktop app: the interactive view an MCP server attaches to a tool draws in a sandboxed frame under the call, and can call that server's tools with the session's permissions. Tools the server shows only to its app are hidden from the model.",
   env_secrets:
     "Store write-only environment secrets, inject them into shell commands and scrub them from tool output. Off by default in every build, including local and dev; opt in with OPENCODE_FLAGS=env_secrets or experimental.env_secrets: true.",
+  session_pause:
+    "Let a running session be paused: the current step finishes, then execution holds until it is resumed, freeing model capacity meanwhile. Queued input waits; a new prompt resumes automatically.",
 } as const satisfies Record<string, string>
 export type Key = keyof typeof registry
 

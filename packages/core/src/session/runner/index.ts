@@ -29,6 +29,8 @@ export type Position =
 
 export type DrainResult = Data.TaggedEnum<{
   Complete: {}
+  /** The session is held: the last step finished and no new step starts until a resume. */
+  Paused: {}
   Moved: { readonly at: Position }
   Reloaded: { readonly at: Position }
 }>

@@ -112,7 +112,7 @@ describe("SubagentReport settlement", () => {
           description: "Morning triage",
         },
         background: true,
-        run: execution.resume(child).pipe(Effect.as("")),
+        run: execution.run(child).pipe(Effect.as("")),
       })
       yield* jobs.wait({ id: job.id })
       const reports = yield* SessionInbox.list(database.db, parent)
@@ -267,9 +267,9 @@ describe("SubagentReport settlement", () => {
         return Effect.void
       })
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(active).pipe(Effect.forkIn(scope))
-      yield* execution.resume(cancelled).pipe(Effect.forkIn(scope))
-      yield* execution.resume(stopping).pipe(Effect.forkIn(scope))
+      yield* execution.run(active).pipe(Effect.forkIn(scope))
+      yield* execution.run(cancelled).pipe(Effect.forkIn(scope))
+      yield* execution.run(stopping).pipe(Effect.forkIn(scope))
       yield* Deferred.await(started)
       yield* Deferred.await(stoppingStarted)
       // A stopping execution still owns cleanup, but it is no longer running work.
@@ -410,7 +410,7 @@ describe("SubagentReport settlement", () => {
           description: "Empty job",
         },
         background: true,
-        run: execution.resume(jobChild).pipe(Effect.as("")),
+        run: execution.run(jobChild).pipe(Effect.as("")),
       })
       yield* jobs.wait({ id: job.id })
       const reports = yield* SessionInbox.list(database.db, parent)
@@ -470,7 +470,7 @@ describe("SubagentReport settlement", () => {
       expect(text(reports[0])).toContain("Disconnected")
       expect(text(reports[0])).toContain("Background work still running:\n- shell (sh_fail): bun test")
 
-      yield* execution.resume(cancelled).pipe(Effect.forkIn(scope))
+      yield* execution.run(cancelled).pipe(Effect.forkIn(scope))
       yield* Deferred.await(started)
       expect(yield* execution.interrupt(cancelled)).toBe(true)
       yield* execution.awaitIdle(cancelled)
@@ -506,7 +506,7 @@ describe("SubagentReport settlement", () => {
           description: "Created then cancelled",
         },
         background: true,
-        run: execution.resume(child).pipe(Effect.as("")),
+        run: execution.run(child).pipe(Effect.as("")),
       })
 
       // Match the tool's onInterrupt: cancel the job and interrupt the execution before
@@ -550,7 +550,7 @@ describe("SubagentReport settlement", () => {
           description: "Shutdown audit",
         },
         background: true,
-        run: execution.resume(child).pipe(Effect.as("")),
+        run: execution.run(child).pipe(Effect.as("")),
       })
       yield* Deferred.await(started)
       expect((yield* claims(database))[child]).toBe(true)
@@ -584,7 +584,7 @@ describe("SubagentReport outbox", () => {
         () => database.db.run(sql`DROP TRIGGER fail_report`).pipe(Effect.orDie),
       )
 
-      const exit = yield* execution.resume(child).pipe(Effect.exit)
+      const exit = yield* execution.run(child).pipe(Effect.exit)
       expect(Exit.isFailure(exit) && Cause.pretty(exit.cause)).toContain("forced")
       const row = yield* database.db.select().from(SessionTable).where(eq(SessionTable.id, child)).get()
       expect(row).toMatchObject({ time_suspended: expect.any(Number), time_idle: null, idle_outcome: null })
@@ -780,7 +780,7 @@ describe("SubagentReport outbox", () => {
         },
         notificationID,
         background: true,
-        run: execution.resume(child).pipe(Effect.as("")),
+        run: execution.run(child).pipe(Effect.as("")),
       })
 
       yield* jobs.wait({ id: job.id })

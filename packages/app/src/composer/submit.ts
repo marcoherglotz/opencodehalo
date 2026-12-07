@@ -430,6 +430,20 @@ export function createComposerSubmit(input: ComposerSubmitInput) {
 
       return Promise.resolve()
     },
+    // Hold and release bypass the submit machine: they touch the session's execution, not the draft.
+    pause() {
+      if (input.adapter.kind !== "active-session") return Promise.resolve()
+      const pending = waiting.get(input.adapter.session().id)
+      if (pending?.size) return Promise.resolve()
+      return (input.adapter.pause?.() ?? Promise.resolve(false)).then((held) => {
+        // The server holds nothing (feature off): the click acts as the plain stop.
+        if (!held) dispatch({ type: "stop" })
+      })
+    },
+    resume() {
+      if (input.adapter.kind !== "active-session") return Promise.resolve()
+      return input.adapter.resume?.() ?? Promise.resolve()
+    },
   }
 }
 

@@ -261,6 +261,14 @@ export namespace Execution {
     schema: { ...Base, reason: Schema.Literals(["user", "shutdown", "superseded", "inactivity"]) },
   })
   export type Interrupted = typeof Interrupted.Type
+
+  /** The session holds after the current step: no new step starts until Resumed. */
+  export const Paused = Event.durable({ type: "session.execution.paused", ...options, schema: Base })
+  export type Paused = typeof Paused.Type
+
+  /** The hold was released; queued work and an unfinished turn may run again. */
+  export const Resumed = Event.durable({ type: "session.execution.resumed", ...options, schema: Base })
+  export type Resumed = typeof Resumed.Type
 }
 
 export const InstructionsUpdated = Event.durable({
@@ -698,6 +706,8 @@ export const Definitions = Event.inventory(
   Execution.Succeeded,
   Execution.Failed,
   Execution.Interrupted,
+  Execution.Paused,
+  Execution.Resumed,
   InstructionsUpdated,
   Synthetic,
   Skill.Activated,

@@ -261,6 +261,10 @@ export interface Interface {
   readonly resume: (
     sessionID: SessionSchema.ID,
   ) => Effect.Effect<void, NotFoundError | ClosedError | SessionRunner.RunError>
+  /** Hold the session: the running step finishes, then no new step starts until unpause. */
+  readonly pause: (sessionID: SessionSchema.ID) => Effect.Effect<boolean, NotFoundError>
+  /** Release a hold and continue: an unfinished turn runs on, otherwise queued work is delivered. */
+  readonly unpause: (sessionID: SessionSchema.ID) => Effect.Effect<boolean, NotFoundError>
   readonly interrupt: (sessionID: SessionSchema.ID, options?: { readonly resume?: boolean }) => Effect.Effect<boolean>
   readonly synthetic: (
     input: Parameters<Session.Handle["synthetic"]>[0] & { sessionID: SessionSchema.ID },
@@ -576,6 +580,8 @@ const layer = Layer.effect(
           .pipe(Effect.catchTag("Session.SyntheticConflictError", Effect.die))
       }),
       resume: sessions.operations.resume,
+      pause: sessions.operations.pause,
+      unpause: sessions.operations.unpause,
       synthetic: (input) => sessions.operations.synthetic(input.sessionID, input),
       interrupt: sessions.operations.interrupt,
       revert: {

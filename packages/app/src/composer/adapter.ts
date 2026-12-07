@@ -139,6 +139,11 @@ export type ActiveComposerAdapter = ComposerAdapterBase & {
   kind: "active-session"
   session: () => ComposerSession
   interrupt: () => Promise<void>
+  /** The session is held: the running step finished and no new step starts until resume. */
+  paused?: Accessor<boolean>
+  /** Requests the hold; resolves true when the session is actually held (false while the feature is off). */
+  pause?: () => Promise<boolean>
+  resume?: () => Promise<void>
   setEditor: (element: HTMLDivElement) => void
 }
 

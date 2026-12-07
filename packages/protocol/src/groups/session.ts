@@ -542,6 +542,34 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
       ),
     )
     .add(
+      HttpApiEndpoint.post("session.pause", "/api/experimental/session/:sessionID/pause", {
+        params: { sessionID: Session.ID },
+        success: Schema.Struct({ paused: Schema.Boolean }),
+        error: [SessionNotFoundError],
+      }).annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.session.pause",
+          summary: "Pause session",
+          description:
+            "Hold the session: the running step finishes, then no new step starts until it is resumed. Model capacity is freed while held; queued input waits. Idempotent. Experimental: may change without compatibility guarantees.",
+        }),
+      ),
+    )
+    .add(
+      HttpApiEndpoint.post("session.resume", "/api/experimental/session/:sessionID/resume", {
+        params: { sessionID: Session.ID },
+        success: Schema.Struct({ resumed: Schema.Boolean }),
+        error: [SessionNotFoundError],
+      }).annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.session.resume",
+          summary: "Resume session",
+          description:
+            "Release a pause hold: an unfinished turn continues, otherwise queued input is delivered. Returns whether a hold was released. Experimental: may change without compatibility guarantees.",
+        }),
+      ),
+    )
+    .add(
       HttpApiEndpoint.post("session.revert.stage", "/api/session/:sessionID/revert/stage", {
         params: { sessionID: Session.ID },
         payload: Schema.Struct({ messageID: SessionMessage.ID, files: Schema.Boolean.pipe(Schema.optional) }),

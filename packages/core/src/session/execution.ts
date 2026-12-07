@@ -26,11 +26,11 @@ export interface Interface {
    * Starts execution while idle or joins the active execution. `continued` picks up a turn a
    * restart interrupted, so queued prompts keep waiting until that turn ends.
    */
-  readonly resume: (
+  readonly run: (
     sessionID: SessionSchema.ID,
     options?: { readonly continued?: boolean },
   ) => Effect.Effect<void, SessionRunner.RunError>
-  /** Registers newly recorded work. Repeated wakeups may coalesce. */
+  /** Registers newly recorded work. Repeated wakeups may coalesce. Suppressed while the session is held. */
   readonly wake: (sessionID: SessionSchema.ID) => Effect.Effect<void>
   /**
    * Interrupt active work owned by this process. Idle interruption is a no-op. Resolves once
@@ -44,6 +44,18 @@ export interface Interface {
       readonly resume?: boolean
     },
   ) => Effect.Effect<boolean>
+  /**
+   * Hold the session: the running step finishes, then no new step starts. Queued input waits;
+   * an unfinished turn keeps its claim so `resume` continues it. Idempotent.
+   */
+  readonly pause: (sessionID: SessionSchema.ID) => Effect.Effect<boolean>
+  /** Clear a hold without starting anything: callers that admit and wake their own work use this. */
+  readonly unpause: (sessionID: SessionSchema.ID) => Effect.Effect<void>
+  /**
+   * Release a hold and continue: an unfinished turn runs on with a forced execution, otherwise
+   * queued work drains normally. Idempotent; returns whether a hold was released.
+   */
+  readonly resume: (sessionID: SessionSchema.ID) => Effect.Effect<boolean>
   /** Resolves once this process owns no active execution for the Session. Returns immediately when idle and never starts work. */
   readonly awaitIdle: (sessionID: SessionSchema.ID) => Effect.Effect<void>
 }
@@ -94,8 +106,28 @@ export const layer = Layer.effect(
     const holder: {
       coordinator?: SessionRunCoordinator.Coordinator<SessionSchema.ID, SessionRunner.RunError, InterruptReason>
     } = {}
+    // A held session swallows wakes: queued work waits in the inbox until resume. Prompts that
+    // auto-resume clear the hold before waking, so they pass through this gate.
     const wake = (sessionID: SessionSchema.ID) =>
-      Effect.suspend(() => (holder.coordinator ? holder.coordinator.wake(sessionID) : Effect.void))
+      Effect.suspend(() =>
+        store
+          .paused(sessionID)
+          .pipe(
+            Effect.flatMap((held) => (held || !holder.coordinator ? Effect.void : holder.coordinator.wake(sessionID))),
+          ),
+      )
+    // Set when a drain ended on the pause gate; read once by the settled hook of the same
+    // execution. A later drain that runs work clears it, so a resume inside the same busy
+    // period still settles with its real terminal event.
+    const pausedExits = new Set<SessionSchema.ID>()
+    const unpause = Effect.fnUntraced(function* (sessionID: SessionSchema.ID) {
+      if (!(yield* store.paused(sessionID))) return
+      yield* bus.publish(
+        SessionEvent.Execution.Resumed,
+        { sessionID },
+        { commit: () => store.setPaused(sessionID, false) },
+      )
+    })
     const background = CodeModeJob.make(jobs, SessionSynthetic.make(store, inbox, wake), scope)
     const subagentReport = SubagentReport.make({
       store,
@@ -144,7 +176,14 @@ export const layer = Layer.effect(
         ),
       )
       return yield* SessionRunner.DrainResult.$match(result, {
-        Complete: () => Effect.void,
+        Complete: () => {
+          pausedExits.delete(sessionID)
+          return Effect.void
+        },
+        Paused: () => {
+          pausedExits.add(sessionID)
+          return Effect.void
+        },
         Moved: (result) => drain(sessionID, result.at, promotable),
         Reloaded: (result) => drain(sessionID, result.at, promotable),
       })
@@ -172,6 +211,13 @@ export const layer = Layer.effect(
         reportLifecycle(
           sessionID,
           Effect.gen(function* () {
+            // A drain that stopped on the pause gate has no terminal of its own: the Paused
+            // event was already published when the hold was requested. The claim stays so a
+            // resume continues the unfinished turn, and the restart sweep skips held sessions.
+            if (pausedExits.delete(sessionID)) {
+              subagentReport.clear(sessionID)
+              return
+            }
             const outcome = terminal(exit, reason)
             if (outcome.type === "interrupted" && outcome.reason === "shutdown") {
               subagentReport.clear(sessionID)
@@ -199,6 +245,8 @@ export const layer = Layer.effect(
       isActive: coordinator.isActive,
       interrupt: (sessionID, options) =>
         Effect.gen(function* () {
+          // Stopping wins over holding: a stopped session is not left paused.
+          yield* unpause(sessionID)
           // The user stops pending doorbells along with the current execution. Serialize
           // their retirement with report acknowledgement; later notices get fresh wakes.
           const interrupted = yield* stop(sessionID, "user")
@@ -215,8 +263,31 @@ export const layer = Layer.effect(
           if (next._tag === "Control" || next._tag === "Promote") yield* coordinator.wake(sessionID, "steer")
           return interrupted
         }),
-      resume: coordinator.run,
-      wake: coordinator.wake,
+      run: coordinator.run,
+      wake,
+      pause: (sessionID) =>
+        Effect.gen(function* () {
+          if (yield* store.paused(sessionID)) return true
+          yield* bus.publish(
+            SessionEvent.Execution.Paused,
+            { sessionID },
+            { commit: () => store.setPaused(sessionID, true) },
+          )
+          return true
+        }),
+      unpause,
+      resume: (sessionID) =>
+        Effect.gen(function* () {
+          if (!(yield* store.paused(sessionID))) return false
+          yield* unpause(sessionID)
+          // A turn that was held mid-flight keeps its claim: continue it with a forced run,
+          // which steps on from the reloaded history even with an empty inbox. Otherwise the
+          // hold only blocked new turns, so a plain wake delivers whatever queued.
+          if (yield* store.suspended(sessionID))
+            yield* coordinator.run(sessionID).pipe(Effect.ignore, Effect.forkIn(scope))
+          else yield* coordinator.wake(sessionID)
+          return true
+        }),
       awaitIdle: coordinator.awaitIdle,
     })
   }),
@@ -248,9 +319,12 @@ export const noopLayer = Layer.succeed(
   Service.of({
     active: Effect.succeed(new Set()),
     isActive: () => Effect.succeed(false),
-    resume: () => Effect.void,
+    run: () => Effect.void,
     wake: () => Effect.void,
     interrupt: () => Effect.succeed(false),
+    pause: () => Effect.succeed(false),
+    unpause: () => Effect.void,
+    resume: () => Effect.succeed(false),
     awaitIdle: () => Effect.void,
   }),
 )

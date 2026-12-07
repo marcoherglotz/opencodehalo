@@ -118,7 +118,7 @@ describe("SessionExecution lifecycle", () => {
       const before = yield* buildExecution(scope, () =>
         Deferred.succeed(running, undefined).pipe(Effect.andThen(Effect.never)),
       )
-      yield* Context.get(before, SessionExecution.Service).resume(child).pipe(Effect.forkIn(scope))
+      yield* Context.get(before, SessionExecution.Service).run(child).pipe(Effect.forkIn(scope))
       yield* Deferred.await(running)
       yield* Scope.close(scope, Exit.void)
       expect((yield* claims(database))[child]).toBe(true)
@@ -185,8 +185,8 @@ describe("SessionExecution lifecycle", () => {
       const execution = Context.get(context, SessionExecution.Service)
       const completedActive = execution.isActive(completed)
       expect(yield* completedActive).toBe(false)
-      yield* execution.resume(interrupted).pipe(Effect.forkScoped)
-      const completing = yield* execution.resume(completed).pipe(Effect.forkIn(scope))
+      yield* execution.run(interrupted).pipe(Effect.forkScoped)
+      const completing = yield* execution.run(completed).pipe(Effect.forkIn(scope))
       yield* Deferred.await(interruptedRunning)
       yield* Deferred.await(completedRunning)
 
@@ -224,7 +224,7 @@ describe("SessionExecution lifecycle", () => {
         Deferred.succeed(draining, undefined).pipe(Effect.andThen(Effect.never)),
       )
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       yield* Deferred.await(draining)
       expect((yield* claims(database))[sessionID]).toBe(true)
 
@@ -271,7 +271,7 @@ describe("SessionExecution lifecycle", () => {
         Deferred.succeed(draining, input.interruption).pipe(Effect.andThen(Effect.never)),
       )
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       const reason = yield* Deferred.await(draining)
       // Teardown interrupts without a reason, so only a user's stop reads as one.
       expect(reason?.()).toBeUndefined()
@@ -324,7 +324,7 @@ describe("SessionExecution lifecycle", () => {
           agent: "general",
           description: "Cancelled inspection",
         },
-        run: execution.resume(child).pipe(Effect.as("unused")),
+        run: execution.run(child).pipe(Effect.as("unused")),
       })
       yield* jobs.background(child)
       yield* Deferred.await(running)
@@ -659,12 +659,114 @@ describe("SessionExecution lifecycle", () => {
       yield* bus.project(SessionEvent.Synthetic, (event) => Effect.sync(() => void continued.push(event)))
 
       // A live local turn holds a claim; the sweep must not count, continue, or terminalize it.
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       yield* Deferred.await(draining)
       yield* restart.resumeSuspendedSessions
 
       expect(continued).toEqual([])
       expect(yield* attempts(database, sessionID)).toBe(0)
+      expect((yield* claims(database))[sessionID]).toBe(true)
+    }),
+  )
+})
+
+describe("SessionExecution pause", () => {
+  it.effect("holds a session: wakes wait, resume releases and delivers", () =>
+    Effect.gen(function* () {
+      const database = yield* Database.Service
+      const store = yield* SessionStore.Service
+      const sessionID = Session.ID.make("ses_pause_hold")
+      yield* seedSessions(database, [sessionID])
+      const drained: Array<SessionRunner.Position | undefined> = []
+      const scope = yield* Scope.make()
+      yield* Effect.addFinalizer(() => Scope.close(scope, Exit.void))
+      const context = yield* buildExecution(scope, ({ at }) => Effect.sync(() => void drained.push(at)))
+      const execution = Context.get(context, SessionExecution.Service)
+
+      expect(yield* execution.pause(sessionID)).toBe(true)
+      expect(yield* store.paused(sessionID)).toBe(true)
+      expect(yield* execution.pause(sessionID)).toBe(true)
+
+      // A held session swallows wakes: queued work waits until the hold is released.
+      yield* execution.wake(sessionID)
+      yield* Effect.yieldNow
+      expect(drained).toEqual([])
+
+      expect(yield* execution.resume(sessionID)).toBe(true)
+      yield* execution.awaitIdle(sessionID)
+      yield* Effect.yieldNow
+      expect(drained).toEqual([{ _tag: "Fresh", forced: false }])
+      expect(yield* store.paused(sessionID)).toBe(false)
+      // A second resume finds no hold to release.
+      expect(yield* execution.resume(sessionID)).toBe(false)
+    }),
+  )
+
+  it.effect("a resume continues a claimed turn with a forced run", () =>
+    Effect.gen(function* () {
+      const database = yield* Database.Service
+      const sessionID = Session.ID.make("ses_pause_claimed")
+      // The claim (time_suspended) marks the turn the hold interrupted mid-flight.
+      yield* seedSessions(database, [sessionID], { time_suspended: Date.now() })
+      const continued = yield* Deferred.make<Array<SessionRunner.Position | undefined>>()
+      const drained: Array<SessionRunner.Position | undefined> = []
+      const scope = yield* Scope.make()
+      yield* Effect.addFinalizer(() => Scope.close(scope, Exit.void))
+      const context = yield* buildExecution(scope, ({ at }) =>
+        Effect.sync(() => void drained.push(at)).pipe(Effect.andThen(Deferred.succeed(continued, drained))),
+      )
+      const execution = Context.get(context, SessionExecution.Service)
+
+      expect(yield* execution.pause(sessionID)).toBe(true)
+      expect(yield* execution.resume(sessionID)).toBe(true)
+      expect(yield* Deferred.await(continued)).toEqual([{ _tag: "Fresh", forced: true }])
+    }),
+  )
+
+  it.effect("stopping wins over holding", () =>
+    Effect.gen(function* () {
+      const database = yield* Database.Service
+      const store = yield* SessionStore.Service
+      const sessionID = Session.ID.make("ses_pause_then_stop")
+      yield* seedSessions(database, [sessionID])
+      const draining = yield* Deferred.make<void>()
+      const scope = yield* Scope.make()
+      yield* Effect.addFinalizer(() => Scope.close(scope, Exit.void))
+      const context = yield* buildExecution(scope, () =>
+        Deferred.succeed(draining, undefined).pipe(Effect.andThen(Effect.never)),
+      )
+      const execution = Context.get(context, SessionExecution.Service)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
+      yield* Deferred.await(draining)
+
+      expect(yield* execution.pause(sessionID)).toBe(true)
+      expect(yield* execution.interrupt(sessionID)).toBe(true)
+      yield* execution.awaitIdle(sessionID)
+      // A stopped session is not left held, and its claim is gone so it never resurrects.
+      expect(yield* store.paused(sessionID)).toBe(false)
+      expect((yield* claims(database))[sessionID]).toBe(false)
+    }),
+  )
+
+  it.effect("the restart sweep leaves held sessions claimed and untouched", () =>
+    Effect.gen(function* () {
+      const database = yield* Database.Service
+      const sessionID = Session.ID.make("ses_pause_sweep")
+      yield* seedSessions(database, [sessionID], { time_suspended: Date.now() })
+      const drained: Session.ID[] = []
+      const scope = yield* Scope.make()
+      yield* Effect.addFinalizer(() => Scope.close(scope, Exit.void))
+      const context = yield* buildExecution(scope, ({ sessionID }) =>
+        Effect.sync(() => void drained.push(sessionID)),
+      )
+      yield* Context.get(context, SessionExecution.Service).pause(sessionID)
+
+      yield* Context.get(context, SessionRestart.Service).resumeSuspendedSessions
+      // The coordinator starts drains a tick after forking, so give it room to (not) act.
+      yield* Effect.yieldNow
+      yield* Effect.yieldNow
+      yield* Effect.yieldNow
+      expect(drained).toEqual([])
       expect((yield* claims(database))[sessionID]).toBe(true)
     }),
   )
@@ -2443,7 +2545,7 @@ describe("SessionExecution interrupt continuation", () => {
         }),
       )
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       yield* Deferred.await(draining)
 
       yield* execution.interrupt(sessionID, { resume: true })
@@ -2475,7 +2577,7 @@ describe("SessionExecution interrupt continuation", () => {
         }),
       )
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       yield* Deferred.await(draining)
 
       yield* execution.interrupt(sessionID, { resume: true })
@@ -2527,7 +2629,7 @@ describe("SessionExecution interrupt continuation", () => {
         }),
       )
       const execution = Context.get(context, SessionExecution.Service)
-      yield* execution.resume(sessionID).pipe(Effect.forkScoped)
+      yield* execution.run(sessionID).pipe(Effect.forkScoped)
       yield* Deferred.await(draining)
 
       yield* execution.interrupt(sessionID, { resume: true })

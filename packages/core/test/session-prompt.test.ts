@@ -61,7 +61,10 @@ const execution = Layer.succeed(
   SessionExecution.Service.of({
     active: Effect.sync(() => new Set(activeSessions)),
     isActive: (sessionID) => Effect.sync(() => activeSessions.has(sessionID)),
-    resume: (sessionID) =>
+    pause: () => Effect.succeed(false),
+    unpause: () => Effect.void,
+    resume: () => Effect.succeed(false),
+    run: (sessionID) =>
       Effect.sync(() => {
         executionCalls.push(sessionID)
       }),

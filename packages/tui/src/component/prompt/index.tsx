@@ -241,6 +241,8 @@ export function Prompt(props: PromptProps) {
   const dialog = useDialog()
   const toast = useToast()
   const status = createMemo(() => data.session.status(props.sessionID ?? ""))
+  // A held session: the running step finished and nothing new starts until it is resumed.
+  const paused = createMemo(() => data.session.get(props.sessionID ?? "")?.paused === true)
   const stash = usePromptStash()
   const keymap = Keymap.use()
   const renderer = useRenderer()
@@ -606,6 +608,7 @@ export function Prompt(props: PromptProps) {
             return
           }
           if (!props.sessionID) return
+          const sessionID = props.sessionID
 
           setStore("interrupt", store.interrupt + 1)
 
@@ -614,11 +617,39 @@ export function Prompt(props: PromptProps) {
           }, 5000)
 
           if (store.interrupt >= 2) {
-            void interrupt(props.sessionID).catch((error) =>
+            void interrupt(sessionID).catch((error) =>
               toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }),
             )
             setStore("interrupt", 0)
+          } else {
+            // First press holds the session at the next step boundary. A second press
+            // inside the window still stops it outright, so nothing is lost by pausing.
+            void client.api.experimental.session
+              .pause({ sessionID })
+              .then((result) => {
+                // Flag off: the server holds nothing, so this press acts as the plain stop.
+                if (result && !result.paused) {
+                  setStore("interrupt", 0)
+                  return interrupt(sessionID).catch((error) =>
+                    toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }),
+                  )
+                }
+              })
+              .catch((error) => toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }))
           }
+          dialog.clear()
+        },
+      },
+      {
+        title: "Resume paused session",
+        name: "session.resume",
+        category: "Session",
+        enabled: paused(),
+        run: () => {
+          if (!props.sessionID) return
+          void client.api.experimental.session
+            .resume({ sessionID: props.sessionID })
+            .catch((error) => toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }))
           dialog.clear()
         },
       },
@@ -2123,6 +2154,17 @@ export function Prompt(props: PromptProps) {
                         warning={theme.text.feedback.warning.base}
                         flash={theme.decrease(theme.text.feedback.warning.base, 2)}
                       />
+                    </box>
+                  </Match>
+                  <Match when={paused()}>
+                    <box flexDirection="row" gap={1} flexGrow={1} justifyContent="flex-start">
+                      <box marginLeft={1}>
+                        <text fg={theme.text.muted}>[⋯]</text>
+                      </box>
+                      <text fg={theme.text.base} wrapMode="none" truncate flexShrink={1}>
+                        paused{" "}
+                        <span style={{ fg: theme.text.muted }}>ctrl+shift+p to resume</span>
+                      </text>
                     </box>
                   </Match>
                   <Match when={move.progress()}>
