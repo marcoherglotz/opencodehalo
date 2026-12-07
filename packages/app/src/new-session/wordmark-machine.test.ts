@@ -5,6 +5,7 @@ import {
   createWordmarkState,
   selectBrickBreaker,
   selectPinBoard,
+  selectTetris,
   selectWordmarkAnimating,
   selectWordmarkCanInteract,
   selectWordmarkDropOver,
@@ -52,10 +53,16 @@ const release = (distance: number, options: { nearHole?: boolean; reducedMotion?
   reducedMotion: options.reducedMotion ?? false,
 })
 
-const frame = (options: { inHole?: boolean; over?: boolean; reducedMotion?: boolean }): WordmarkEvent => ({
+const frame = (options: {
+  inHole?: boolean
+  over?: boolean
+  overBoard?: boolean
+  reducedMotion?: boolean
+}): WordmarkEvent => ({
   type: "carry.frame",
   inHole: options.inHole ?? false,
   over: options.over ?? false,
+  overBoard: options.overBoard ?? false,
   reducedMotion: options.reducedMotion ?? false,
 })
 
@@ -72,6 +79,8 @@ const IDLE = replay([
 ]).state
 
 const GAME = replay([grab, frame({ over: true }), release(40)], IDLE).state
+
+const TETRIS_GAME = replay([grab, frame({ overBoard: true }), release(40)], IDLE).state
 
 describe("wordmark lodger", () => {
   test("pulling the lodger out pops the pin board, which stays mounted while the lodger perches", () => {
@@ -113,8 +122,9 @@ describe("wordmark lodger", () => {
 
   // Bug: the lodger settled at 0.7s while Brick Breaker exited until 1s; grabbing it then left it frozen in "game".
   test("the lodger stays out of reach until Brick Breaker finishes its exit", () => {
-    expect(GAME).toEqual({ status: "game", board, ball, ballStage: "active" })
+    expect(GAME).toEqual({ status: "game", kind: "brick", board, ball, ballStage: "active" })
     expect(selectBrickBreaker(GAME)).toEqual({ board, ball })
+    expect(selectTetris(GAME)).toBeUndefined()
     expect(selectWordmarkGrip(GAME)).toBe("none")
 
     const returning = transitionWordmark(GAME, { type: "ball.done" }).state
@@ -122,7 +132,7 @@ describe("wordmark lodger", () => {
     expect(selectWordmarkLifted(returning)).toBe(true)
 
     const landed = transitionWordmark(returning, { type: "settled", phase: "return" }).state
-    expect(landed).toEqual({ status: "game", board, ball, ballStage: "landed" })
+    expect(landed).toEqual({ status: "game", kind: "brick", board, ball, ballStage: "landed" })
     expect(selectBrickBreaker(landed)).toEqual({ board, ball })
     expect(selectWordmarkGrip(landed)).toBe("none")
     expect(selectWordmarkCanInteract(landed)).toBe(false)
@@ -160,7 +170,7 @@ describe("wordmark lodger", () => {
 
   test("a carried lodger hops on a tap, flies home when let go, and packs near the hole", () => {
     const carry = transitionWordmark(IDLE, grab).state
-    expect(carry).toEqual({ status: "carry", board, over: false })
+    expect(carry).toEqual({ status: "carry", board, over: false, overBoard: false })
     expect(selectWordmarkLifted(carry)).toBe(true)
 
     const hop = transitionWordmark(carry, release(2)).state
@@ -188,6 +198,45 @@ describe("wordmark lodger", () => {
 
     const unmounted = replay([grab, { type: "drag.slip", reducedMotion: false }, { type: "settled", phase: "show" }])
     const noBoard = replay([grab, frame({ over: true }), release(40)], unmounted.state).state
+    expect(noBoard).toEqual({ status: "return", board: undefined })
+  })
+
+  test("dropping the lodger on the wordmark starts Tetris", () => {
+    expect(TETRIS_GAME).toEqual({ status: "game", kind: "tetris", board, ball, ballStage: "active" })
+    expect(selectTetris(TETRIS_GAME)).toEqual({ board, ball })
+    expect(selectBrickBreaker(TETRIS_GAME)).toBeUndefined()
+
+    const done = transitionWordmark(transitionWordmark(TETRIS_GAME, { type: "ball.done" }).state, {
+      type: "settled",
+      phase: "return",
+    }).state
+    expect(transitionWordmark(done, { type: "game.done" }).state).toEqual({ status: "idle", board })
+  })
+
+  test("the hole outranks the wordmark drop target and the composer outranks the hole", () => {
+    const onBoard = replay([grab, frame({ overBoard: true })], IDLE).state
+    expect(selectWordmarkDropOver(onBoard)).toBe(false)
+    expect(transitionWordmark(onBoard, release(40, { nearHole: true })).state).toEqual({ status: "pack", board, cue: 0 })
+
+    const both = replay([grab, frame({ over: true, overBoard: true })], IDLE).state
+    expect(transitionWordmark(both, release(40)).state).toEqual({
+      status: "game",
+      kind: "brick",
+      board,
+      ball,
+      ballStage: "active",
+    })
+
+    const off = transitionWordmark(onBoard, frame({}))
+    expect(off.state).toEqual({ status: "carry", board, over: false, overBoard: false })
+  })
+
+  test("dropping on the wordmark plays only with a pin board and motion", () => {
+    const overBoard = replay([grab, frame({ overBoard: true })], IDLE).state
+    expect(transitionWordmark(overBoard, release(40, { reducedMotion: true })).state).toEqual(IDLE)
+
+    const unmounted = replay([grab, { type: "drag.slip", reducedMotion: false }, { type: "settled", phase: "show" }])
+    const noBoard = replay([grab, frame({ overBoard: true }), release(40)], unmounted.state).state
     expect(noBoard).toEqual({ status: "return", board: undefined })
   })
 

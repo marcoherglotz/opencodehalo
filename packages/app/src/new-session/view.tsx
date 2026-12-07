@@ -39,12 +39,14 @@ import {
 } from "./workspace/checkout-machine"
 import { BaseBranchPicker } from "./workspace/selector"
 import { NewSessionBrickBreaker } from "./brick-breaker"
+import { NewSessionTetris } from "./tetris"
 import { NewSessionPinBoard } from "./pin-board"
 import { NewSessionWordmark } from "./wordmark"
 import {
   createWordmarkState,
   selectBrickBreaker,
   selectPinBoard,
+  selectTetris,
   transitionWordmark,
   type WordmarkEvent,
 } from "./wordmark-machine"
@@ -149,6 +151,16 @@ export function NewSessionView(props: {
             <NewSessionBrickBreaker
               panel={panel}
               board={game().board}
+              ball={game().ball}
+              sound={settings.sounds.interfaceEnabled}
+              onDone={() => dispatchWordmark({ type: "game.done" })}
+            />
+          )}
+        </Show>
+        <Show when={selectTetris(wordmark())}>
+          {(game) => (
+            <NewSessionTetris
+              panel={panel}
               ball={game().ball}
               sound={settings.sounds.interfaceEnabled}
               onDone={() => dispatchWordmark({ type: "game.done" })}

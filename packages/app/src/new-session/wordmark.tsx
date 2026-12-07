@@ -344,9 +344,10 @@ function mountLodger(
   // Built once, so frames and pointer moves dispatch without allocating.
   const events = {
     slip: { type: "drag.slip", reducedMotion: still },
-    hole: { type: "carry.frame", inHole: true, over: false, reducedMotion: still },
-    over: { type: "carry.frame", inHole: false, over: true, reducedMotion: still },
-    off: { type: "carry.frame", inHole: false, over: false, reducedMotion: still },
+    hole: { type: "carry.frame", inHole: true, over: false, overBoard: false, reducedMotion: still },
+    over: { type: "carry.frame", inHole: false, over: true, overBoard: false, reducedMotion: still },
+    board: { type: "carry.frame", inHole: false, over: false, overBoard: true, reducedMotion: still },
+    off: { type: "carry.frame", inHole: false, over: false, overBoard: false, reducedMotion: still },
   } as const
 
   const poses: LetterPose[] = LETTERS.map(() => ({ x: 0, y: 0, sx: 1, sy: 1, opacity: 1 }))
@@ -507,7 +508,7 @@ function mountLodger(
     if (hopping.status === "hop") hop(c.now - c.t0, hopping.cue)
     const carried = state()
 
-    if (carried.status === "carry") dragCarry(dt, carried.over)
+    if (carried.status === "carry") dragCarry(dt, carried.over, carried.overBoard)
     const returning = state()
 
     if (returning.status === "return" || (returning.status === "game" && returning.ballStage === "returning"))
@@ -726,7 +727,7 @@ function mountLodger(
   }
 
   // Carrying the lodger from HOME: dangles under the pointer and looks toward the "e" hole.
-  const dragCarry = (dt: number, wasOver: boolean) => {
+  const dragCarry = (dt: number, wasOver: boolean, wasOverBoard: boolean) => {
     const dx = pointer.x - pointer.downX
     const dy = pointer.y - pointer.downY
     const rawX = HOME + dx
@@ -760,7 +761,10 @@ function mountLodger(
     const over =
       play && !!drop.el && pointer.x > drop.l && pointer.x < drop.r && pointer.y > drop.t && pointer.y < drop.b
 
-    if (over !== wasOver) send(over ? events.over : events.off)
+    // The wordmark itself is the second drop target: dropping the lodger on it starts Tetris.
+    const overBoard = play && !over && pointer.x > -6 && pointer.x < W + 6 && pointer.y > -6 && pointer.y < H + 6
+
+    if (over !== wasOver || overBoard !== wasOverBoard) send(over ? events.over : overBoard ? events.board : events.off)
     c.ball += ((over ? 0.85 : 0) - c.ball) * (1 - Math.exp(-dt * 14))
 
     if (!over) return

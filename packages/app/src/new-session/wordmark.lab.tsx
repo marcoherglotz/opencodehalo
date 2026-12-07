@@ -1,16 +1,18 @@
 import { Show, createSignal, untrack } from "solid-js"
 import { NewSessionBrickBreaker } from "./brick-breaker"
 import { NewSessionPinBoard } from "./pin-board"
+import { NewSessionTetris } from "./tetris"
 import { NewSessionWordmark } from "./wordmark"
 import {
   createWordmarkState,
   selectBrickBreaker,
   selectPinBoard,
+  selectTetris,
   transitionWordmark,
   type WordmarkEvent,
 } from "./wordmark-machine"
 
-const modes = ["flat", "pin board", "brick breaker"] as const
+const modes = ["flat", "pin board", "brick breaker", "tetris"] as const
 
 type Args = { mode: (typeof modes)[number]; sound: boolean }
 
@@ -57,14 +59,14 @@ function Panel(props: Args) {
             ref={setLogo}
             state={state}
             onEvent={dispatch}
-            play={props.mode === "brick breaker"}
+            play={props.mode === "brick breaker" || props.mode === "tetris"}
             sound={() => props.sound}
           />
           <div data-slot="new-session-composer" class="mt-8">
             <form
               ref={composer}
               data-component="composer"
-              tabIndex={props.mode === "brick breaker" ? -1 : undefined}
+              tabIndex={props.mode === "brick breaker" || props.mode === "tetris" ? -1 : undefined}
               class="h-24 w-full rounded-xl bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
             />
           </div>
@@ -72,6 +74,12 @@ function Panel(props: Args) {
             <p data-component="new-session-tip" class="mt-3 text-center text-13-regular text-v2-text-text-muted">
               Pull the lodger out of the final “e”, then drag it from its perch onto the composer. Click to launch;
               Escape to quit.
+            </p>
+          </Show>
+          <Show when={props.mode === "tetris"}>
+            <p data-component="new-session-tip" class="mt-3 text-center text-13-regular text-v2-text-text-muted">
+              Pull the lodger out of the final “e”, then drag it from its perch onto the wordmark. Arrows move, Z X
+              rotate, space drops; Escape to quit.
             </p>
           </Show>
         </div>
@@ -98,6 +106,16 @@ function Panel(props: Args) {
           />
         )}
       </Show>
+      <Show when={selectTetris(state())}>
+        {(game) => (
+          <NewSessionTetris
+            panel={panel}
+            ball={game().ball}
+            sound={() => props.sound}
+            onDone={() => dispatch({ type: "game.done" })}
+          />
+        )}
+      </Show>
     </div>
   )
 }
@@ -107,3 +125,5 @@ export const Flat = {}
 export const PinBoard = { args: { mode: "pin board" } }
 
 export const BrickBreaker = { args: { mode: "brick breaker" } }
+
+export const Tetris = { args: { mode: "tetris" } }
