@@ -1787,6 +1787,9 @@ function ComposerEditorAlternateDelivery(props: {
 // one click on Play releases the hold again. A second click inside this window stops the session
 // outright, whether the first click paused it or resumed it. 500 ms matches the typical
 // double-click speed, so a normal double-click always lands as a stop.
+// The paused check must come first: a held drain ends without a terminal event, so the client's
+// running status stays true during the hold and `stopping` is stale — a Play click must still
+// resume, not re-pause.
 const holdWindowMs = 500
 function createHoldGesture(actions: { pause: () => void; stop: () => void; resume: () => void }) {
   let armedAt = 0
@@ -1796,14 +1799,14 @@ function createHoldGesture(actions: { pause: () => void; stop: () => void; resum
       actions.stop()
       return
     }
-    if (state.stopping) {
-      armedAt = Date.now()
-      actions.pause()
-      return
-    }
     if (state.paused) {
       armedAt = Date.now()
       actions.resume()
+      return
+    }
+    if (state.stopping) {
+      armedAt = Date.now()
+      actions.pause()
     }
   }
 }
