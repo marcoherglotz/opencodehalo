@@ -563,7 +563,7 @@ export async function createSessionTransport(input: StreamInput): Promise<Sessio
     write([], { phase: "idle", status })
   }
 
-  const write = (commits: StreamCommit[], patch?: Pick<FooterPatch, "phase" | "status" | "usage">) => {
+  const write = (commits: StreamCommit[], patch?: Pick<FooterPatch, "phase" | "status" | "usage" | "paused">) => {
     if (state.closed || controller.signal.aborted || input.footer.isClosed) return
     if (!state.initial && state.buffered === undefined)
       commits.forEach((commit) => {
@@ -1105,6 +1105,14 @@ export async function createSessionTransport(input: StreamInput): Promise<Sessio
     if (event.type === "session.step.started") {
       state.stepModel = { providerID: event.data.model.providerID, modelID: event.data.model.id }
       write([], { phase: "running", status: "assistant responding" })
+      return
+    }
+    if (event.type === "session.execution.paused") {
+      write([], { paused: true })
+      return
+    }
+    if (event.type === "session.execution.resumed") {
+      write([], { paused: false })
       return
     }
     if (event.type === "session.skill.activated") {

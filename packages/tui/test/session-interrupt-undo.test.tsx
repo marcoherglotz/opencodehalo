@@ -16,6 +16,7 @@ const session = {
 const ask = { type: "user", id: "msg_ask", text: "Reword this prompt", time: { created: 1 } }
 
 const INTERRUPT = `POST /api/session/${session.id}/interrupt`
+const PAUSE = `POST /api/experimental/session/${session.id}/pause`
 const WAIT = `POST /api/experimental/session/${session.id}/wait`
 const REVERT = `POST /api/session/${session.id}/revert/stage`
 const COMMIT = `POST /api/session/${session.id}/revert/commit`
@@ -27,6 +28,9 @@ async function interrupt(input: { content: unknown[]; draft?: string }) {
   const calls: string[] = []
   const respond: Partial<Record<string, () => Response>> = {
     [INTERRUPT]: () => json({ interrupted: true }),
+    // The first Escape holds the session at the step boundary; the second one inside the
+    // window stops it, which is the interrupt-and-take-back path these tests protect.
+    [PAUSE]: () => json({ paused: true }),
     [WAIT]: () => new Response(null, { status: 204 }),
     [REVERT]: () => json({ data: session }),
     [COMMIT]: () => new Response(null, { status: 204 }),
@@ -78,13 +82,13 @@ test("interrupting before the model answers with text or a tool call takes the p
   await using app = await interrupt({ content: [{ type: "reasoning", text: "Thinking it over" }] })
 
   await app.waitForFrame((frame) => shown(frame) === 2)
-  await app.waitForFrame(() => app.calls.length === 4)
-  expect(app.calls).toEqual([INTERRUPT, WAIT, REVERT, COMMIT])
+  await app.waitForFrame(() => app.calls.length === 5)
+  expect(app.calls).toEqual([PAUSE, INTERRUPT, WAIT, REVERT, COMMIT])
 }, 20000)
 
 test.each([
-  ["after the model answered", { content: [{ type: "text", text: "Here you go" }] }, [INTERRUPT, WAIT]],
-  ["with a draft in the composer", { content: [], draft: "something else" }, [INTERRUPT]],
+  ["after the model answered", { content: [{ type: "text", text: "Here you go" }] }, [PAUSE, INTERRUPT, WAIT]],
+  ["with a draft in the composer", { content: [], draft: "something else" }, [PAUSE, INTERRUPT]],
 ])(
   "interrupting %s only interrupts",
   async (_name, input, expected) => {

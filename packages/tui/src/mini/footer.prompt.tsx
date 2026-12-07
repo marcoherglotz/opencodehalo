@@ -132,6 +132,7 @@ type PromptInput = {
   onSubmit: (input: RunPrompt) => boolean | Promise<boolean>
   onCycle: () => void
   onInterrupt: () => boolean
+  onResume?: () => boolean
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onInputClear: () => void
   onExitRequest?: () => boolean
@@ -1179,6 +1180,15 @@ export function createPromptState(input: PromptInput): PromptState {
         group: "Session",
         run() {
           if (input.onInterrupt()) return
+          return false
+        },
+      },
+      {
+        id: "session.resume",
+        title: "Resume paused session",
+        group: "Session",
+        run() {
+          if (input.onResume?.()) return
           return false
         },
       },

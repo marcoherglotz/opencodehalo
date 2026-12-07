@@ -146,6 +146,7 @@ function footerState(input: Partial<FooterState> = {}) {
     first: false,
     interrupt: 0,
     exit: 0,
+    paused: false,
     ...input,
   })
 }
@@ -218,6 +219,7 @@ async function renderFooter(
           onFormCancel={() => {}}
           onCycle={input.onCycle ?? (() => {})}
           onInterrupt={() => false}
+          onResume={() => false}
           onQueuedPromptAction={input.onQueuedPromptAction}
           onEditorOpen={async () => undefined}
           onInputClear={() => {}}

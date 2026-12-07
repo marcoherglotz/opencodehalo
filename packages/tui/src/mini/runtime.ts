@@ -383,6 +383,15 @@ async function runInteractiveRuntime(input: RunRuntimeInput, deps: RunRuntimeDep
       ).catch(() => {})
       return true
     },
+    onPause: async () => {
+      if (!state.sessionID) return false
+      const result = await state.sdk.experimental.session.pause({ sessionID: state.sessionID }).catch(() => undefined)
+      return result?.paused === true
+    },
+    onResume: () => {
+      if (!state.sessionID) return
+      void state.sdk.experimental.session.resume({ sessionID: state.sessionID }).catch(() => {})
+    },
     onQueuedPromptAction: async (action, inboxID) => {
       if (!state.sessionID) return
       log?.write(`send.pending.${action}`, { sessionID: state.sessionID, inboxID })

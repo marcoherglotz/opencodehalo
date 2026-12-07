@@ -100,6 +100,9 @@ type RunFooterOptions = {
   onModelSelect?: (model: NonNullable<RunInput["model"]>) => CycleResult | void | Promise<CycleResult | void>
   onVariantSelect?: (variant: string | undefined) => CycleResult | void | Promise<CycleResult | void>
   onInterrupt?: () => void
+  /** Requests the hold at the next step boundary; resolves true only when the server held the session. */
+  onPause?: () => Promise<boolean>
+  onResume?: () => void
   onQueuedPromptAction?: (action: QueuedPromptAction, inboxID: string) => Promise<void>
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onSubagentSelect?: (sessionID: string | undefined) => void
@@ -143,6 +146,8 @@ function eventPatch(next: FooterEvent): FooterPatch | undefined {
       status: "sending prompt",
       interrupt: 0,
       exit: 0,
+      // A new prompt auto-resumes a held session server-side; clear the hold marker locally too.
+      paused: false,
     }
   }
 
@@ -250,6 +255,7 @@ export class RunFooter implements FooterApi {
       first: options.first,
       interrupt: 0,
       exit: 0,
+      paused: false,
     })
     this.state = state
     this.setState = setState
@@ -358,6 +364,7 @@ export class RunFooter implements FooterApi {
               onFormCancel: footer.handleFormCancel,
               onCycle: footer.handleCycle,
               onInterrupt: footer.handleInterrupt,
+              onResume: footer.handleResume,
               onQueuedPromptAction: options.onQueuedPromptAction,
               onEditorOpen: (input) => {
                 footer.finishStartup()
@@ -560,6 +567,7 @@ export class RunFooter implements FooterApi {
           : prev.interrupt,
       exit:
         typeof next.exit === "number" && Number.isFinite(next.exit) ? Math.max(0, Math.floor(next.exit)) : prev.exit,
+      paused: typeof next.paused === "boolean" ? next.paused : prev.paused,
     }
 
     if (state.phase === "idle") {
@@ -990,9 +998,10 @@ export class RunFooter implements FooterApi {
     }, 5000)
   }
 
-  // Two-press interrupt: first press shows a hint ("esc again to interrupt"),
-  // second press within 5 seconds fires onInterrupt. The timer resets the
-  // counter if the user doesn't follow through.
+  // Two-press interrupt: first press holds the session at the next step boundary
+  // (while the hold is unavailable the old "esc again to interrupt" hint is all that shows),
+  // second press within 5 seconds stops it outright. The timer resets the counter if the
+  // user doesn't follow through.
   private handleInterrupt = (): boolean => {
     if (this.isClosed || this.state().phase !== "running") {
       return false
@@ -1003,13 +1012,23 @@ export class RunFooter implements FooterApi {
 
     if (next < 2) {
       this.armInterruptTimer()
+      void this.options.onPause?.()
       return true
     }
 
     this.clearInterruptTimer()
-    this.patch({ interrupt: 0 })
+    this.patch({ interrupt: 0, paused: false })
     this.setNotice("interrupting")
     this.options.onInterrupt?.()
+    return true
+  }
+
+  // Releases a hold; the resumed event clears the indicator, so a failed resume keeps it.
+  private handleResume = (): boolean => {
+    if (!this.state().paused) {
+      return false
+    }
+    this.options.onResume?.()
     return true
   }
 

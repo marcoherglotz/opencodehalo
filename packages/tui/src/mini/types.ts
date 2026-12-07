@@ -183,6 +183,8 @@ export type FooterState = {
   first: boolean
   interrupt: number
   exit: number
+  /** The session is held at a step boundary; no new step starts until resume. */
+  paused: boolean
 }
 
 // A partial update to FooterState. The footer merges this onto the current state.

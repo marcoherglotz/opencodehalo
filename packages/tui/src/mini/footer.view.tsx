@@ -108,6 +108,7 @@ type RunFooterViewProps = {
   onFormCancel: (input: FormCancel) => void | Promise<void>
   onCycle: () => void
   onInterrupt: () => boolean
+  onResume: () => boolean
   onQueuedPromptAction?: (action: QueuedPromptAction, inboxID: string) => Promise<void>
   onEditorOpen: (input: { value: string }) => Promise<string | undefined>
   onInputClear: () => void
@@ -199,6 +200,7 @@ export function RunFooterView(props: RunFooterViewProps) {
   const queuedShortcut = () => shortcut("session.queued_prompts")
   const subagentInterruptShortcut = () => shortcut("composer.subagent.interrupt")
   const interrupt = () => shortcut("session.interrupt")
+  const resumeShortcut = () => shortcut("session.resume")
   const variantCycle = () => monoShortcut(shortcuts.all("variant.cycle") ?? "", props.mono)
   const clearShortcut = () => shortcut("prompt.clear")
   const busy = createMemo(() => props.state().phase === "running")
@@ -382,6 +384,7 @@ export function RunFooterView(props: RunFooterViewProps) {
     onSubmit: props.onSubmit,
     onCycle: props.onCycle,
     onInterrupt: props.onInterrupt,
+    onResume: props.onResume,
     onEditorOpen: props.onEditorOpen,
     onInputClear: props.onInputClear,
     onExitRequest: props.onExitRequest,
@@ -409,6 +412,7 @@ export function RunFooterView(props: RunFooterViewProps) {
     }
 
     if (notice()) return notice()
+    if (props.state().paused) return resumeShortcut() ? `paused — ${resumeShortcut()} resume` : "paused"
     if (!footerDetails()) return shell() ? "Shell" : ""
     if (busy()) {
       if (stateStatus() === "reconnecting") return "reconnecting"

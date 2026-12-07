@@ -18,6 +18,7 @@ async function renderSubagent(interrupt: "ctrl+i" | "none") {
     first: false,
     interrupt: 0,
     exit: 0,
+    paused: false,
   })
   const [view] = createSignal<FooterView>({ type: "prompt" })
   const [subagents] = createSignal<FooterSubagentState>({
@@ -82,6 +83,7 @@ async function renderSubagent(interrupt: "ctrl+i" | "none") {
           onFormCancel={() => {}}
           onCycle={() => {}}
           onInterrupt={() => false}
+          onResume={() => false}
           onEditorOpen={async () => undefined}
           onInputClear={() => {}}
           onExit={() => {}}
