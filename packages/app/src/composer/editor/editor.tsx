@@ -1783,9 +1783,11 @@ function ComposerEditorAlternateDelivery(props: {
   )
 }
 
-// One click on Stop holds a running session at the next step boundary instead of killing it.
-// A second click inside this window stops it outright; a later click releases the hold again.
-const holdWindowMs = 400
+// One click on Stop holds a running session at the next step boundary instead of killing it, and
+// one click on Play releases the hold again. A second click inside this window stops the session
+// outright, whether the first click paused it or resumed it. 500 ms matches the typical
+// double-click speed, so a normal double-click always lands as a stop.
+const holdWindowMs = 500
 function createHoldGesture(actions: { pause: () => void; stop: () => void; resume: () => void }) {
   let armedAt = 0
   return (state: { stopping: boolean; paused: boolean }) => {
@@ -1799,7 +1801,10 @@ function createHoldGesture(actions: { pause: () => void; stop: () => void; resum
       actions.pause()
       return
     }
-    if (state.paused) actions.resume()
+    if (state.paused) {
+      armedAt = Date.now()
+      actions.resume()
+    }
   }
 }
 
