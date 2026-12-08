@@ -3,15 +3,18 @@ import { Effect, FileSystem } from "effect"
 import { HttpServerError, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { createHash } from "node:crypto"
 import { load, type AssetMap, type BrotliMap } from "../app-assets"
+import { createHaloColor, type HaloColor } from "./halo-color"
 
 export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
   readonly assets?: AssetMap
   readonly brotli?: BrotliMap
+  readonly configDirectory?: string
 }) {
   const fileSystem = yield* FileSystem.FileSystem
   const assets = options?.assets
     ? Effect.succeed({ files: options.assets, brotli: options.brotli })
     : yield* Effect.cached(load().pipe(Effect.provideService(FileSystem.FileSystem, fileSystem)))
+  const halo = createHaloColor(fileSystem, options?.configDirectory)
   return <E, R>(api: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest
@@ -28,7 +31,9 @@ export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
         return yield* api.pipe(
           Effect.catchIf(isRouteNotFound, () => Effect.succeed(HttpServerResponse.empty({ status: 404 }))),
         )
-      return yield* assets.pipe(Effect.flatMap((loaded) => serveUI(request, url, loaded.files, loaded.brotli)))
+      return yield* Effect.all([assets, halo()], { concurrency: "unbounded" }).pipe(
+        Effect.flatMap(([loaded, color]) => serveUI(request, url, loaded.files, loaded.brotli, color)),
+      )
     })
 })
 
@@ -37,12 +42,17 @@ function serveUI(
   url: URL,
   assets: AssetMap,
   brotli: BrotliMap | undefined,
+  color: HaloColor,
 ) {
   const key = url.pathname.replace(/^\//, "")
+  const haloKey = haloScoped(key, color)
   // A browser that takes brotli gets the embedded bytes as they are, so the server decompresses nothing. The HTML stays
   // decoded, because its CSP hashes the inline theme script.
-  const encoded = key !== "index.html" && acceptsBrotli(request.headers["accept-encoding"]) ? brotli?.[key] : undefined
-  const requested = encoded ?? assets[key]
+  const encoded =
+    key !== "index.html" && acceptsBrotli(request.headers["accept-encoding"])
+      ? (brotli?.[haloKey] ?? brotli?.[key])
+      : undefined
+  const requested = encoded ?? assets[haloKey] ?? assets[key]
   if ((key.startsWith("_assets/") || key.startsWith("icons/")) && requested === undefined)
     return Effect.succeed(HttpServerResponse.empty({ status: 404, headers: { "cache-control": "no-store" } }))
   const name = requested !== undefined ? key : "index.html"
@@ -51,13 +61,15 @@ function serveUI(
   if (request.method !== "GET" && request.method !== "HEAD")
     return Effect.succeed(HttpServerResponse.empty({ status: 405 }))
   const html = name === "index.html"
-  const revalidate = html || name === "sw.js" || name === "registerSW.js"
+  const htmlText = html ? injectHalo(typeof file === "string" ? file : Buffer.from(file).toString(), color) : undefined
+  const body = htmlText ?? file
+  // Icons revalidate so a halo color change reaches open browsers on the next request instead of
+  // hiding behind a year of immutable caching.
+  const revalidate = html || name === "sw.js" || name === "registerSW.js" || isHaloIcon(name)
   const headers = {
     "content-type": FSUtil.mimeType(name),
     "cache-control": revalidate ? "no-cache" : "public, max-age=31536000, immutable",
-    "content-security-policy": html
-      ? cspForHtml(typeof file === "string" ? file : Buffer.from(file).toString())
-      : csp(),
+    "content-security-policy": htmlText !== undefined ? cspForHtml(htmlText) : csp(),
     "x-content-type-options": "nosniff",
     ...(!html && brotli?.[name] !== undefined ? { vary: "accept-encoding" } : {}),
     ...(encoded ? { "content-encoding": "br" } : {}),
@@ -65,8 +77,27 @@ function serveUI(
   return Effect.succeed(
     request.method === "HEAD"
       ? HttpServerResponse.empty({ status: 200, headers })
-      : HttpServerResponse.raw(file, { headers, contentType: headers["content-type"] }),
+      : HttpServerResponse.raw(body, { headers, contentType: headers["content-type"] }),
   )
+}
+
+// The HTML always references the plain icon URLs; the configured color picks the variant embedded
+// beside them. The plain assets stay the fallback for builds without generated color directories.
+function haloScoped(key: string, color: HaloColor) {
+  const match = key.match(/^icons\/([^/]+)\/(favicon\.ico|apple-touch-icon\.png|web-app-manifest-\d+x\d+\.png)$/)
+  if (match === null || color === "red") return key
+  return `icons/${match[1]}/${color}/${match[2]}`
+}
+
+function isHaloIcon(key: string) {
+  return /^icons\/[^/]+\/(favicon\.ico|apple-touch-icon\.png|web-app-manifest-\d+x\d+\.png)$/.test(key)
+}
+
+// The color attribute is injected server-side so the first paint carries the instance's brand color
+// before any app script runs; only the <html> tag changes, so the CSP hash of the inline theme
+// script is untouched.
+function injectHalo(html: string, color: HaloColor) {
+  return html.replace("<html ", `<html data-halo-color="${color}" `)
 }
 
 function acceptsBrotli(header: string | undefined) {

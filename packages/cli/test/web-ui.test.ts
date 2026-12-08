@@ -258,4 +258,59 @@ describe("web UI", () => {
       ).pipe(Effect.provide(NodeFileSystem.layer)),
     )
   })
+
+  test("routes icon URLs to the configured halo color and stamps the html", async () => {
+    const config = await mkdtemp(path.join(root, "config-"))
+    await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "violet" } }))
+    const red = new Uint8Array([1, 1, 1])
+    const violet = new Uint8Array([9, 9, 9])
+
+    await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const transform = yield* WebUi.handler({
+            assets: {
+              "index.html": '<html lang="en"><body>shell</body></html>',
+              "icons/dev/favicon.ico": red,
+              "icons/dev/violet/favicon.ico": violet,
+            },
+            configDirectory: config,
+          })
+          const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
+          yield* http.serve(transform(Effect.succeed(HttpServerResponse.empty({ status: 404 }))))
+          const origin = HttpServer.formatAddress(http.address)
+
+          const page = yield* Effect.promise(() => fetch(`${origin}/`))
+          expect(yield* Effect.promise(() => page.text())).toContain('data-halo-color="violet"')
+
+          const icon = yield* Effect.promise(() => fetch(`${origin}/icons/dev/favicon.ico`))
+          expect(new Uint8Array(yield* Effect.promise(() => icon.arrayBuffer()))).toEqual(violet)
+          expect(icon.headers.get("cache-control")).toBe("no-cache")
+        }),
+      ).pipe(Effect.provide(NodeFileSystem.layer)),
+    )
+
+    // A color without a generated variant falls back to the plain asset instead of failing.
+    await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "cyan" } }))
+    await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const transform = yield* WebUi.handler({
+            assets: {
+              "index.html": '<html lang="en"><body>shell</body></html>',
+              "icons/dev/favicon.ico": red,
+              "icons/dev/violet/favicon.ico": violet,
+            },
+            configDirectory: config,
+          })
+          const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
+          yield* http.serve(transform(Effect.succeed(HttpServerResponse.empty({ status: 404 }))))
+          const icon = yield* Effect.promise(() =>
+            fetch(`${HttpServer.formatAddress(http.address)}/icons/dev/favicon.ico`),
+          )
+          expect(new Uint8Array(yield* Effect.promise(() => icon.arrayBuffer()))).toEqual(red)
+        }),
+      ).pipe(Effect.provide(NodeFileSystem.layer)),
+    )
+  })
 })

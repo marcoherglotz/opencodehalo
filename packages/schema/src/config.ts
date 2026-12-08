@@ -10,6 +10,7 @@ import { ConfigCompaction } from "./config/compaction.js"
 import { ConfigCommand } from "./config/command.js"
 import { ConfigExperimental } from "./config/experimental.js"
 import { ConfigFormatter } from "./config/formatter.js"
+import { ConfigHalo } from "./config/halo.js"
 import { ConfigIdentity } from "./config/identity.js"
 import { ConfigLSP } from "./config/lsp.js"
 import { ConfigMCP } from "./config/mcp.js"
@@ -111,6 +112,9 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   worktree: ConfigWorktree.Info.pipe(optional).annotate({
     description: "Directory defaults for local worktree creation",
   }),
+  halo: ConfigHalo.Info.pipe(optional).annotate({
+    description: "Halo brand appearance of this instance: the wordmark, favicon and easter-egg color",
+  }),
   warming: ConfigWarming.Warming.pipe(optional).annotate({
     description: "Keep recently active sessions warm with transient model requests (default: false)",
   }),
@@ -133,6 +137,7 @@ export const Patch = Schema.Struct({
     mcp_apps: Schema.NullOr(Schema.Boolean).pipe(optional),
     env_secrets: Schema.NullOr(Schema.Boolean).pipe(optional),
   }).pipe(optional),
+  halo: Schema.NullOr(ConfigHalo.Info).pipe(optional),
 }).annotate({ identifier: "Config.Patch" })
 export interface Patch extends Schema.Schema.Type<typeof Patch> {}
 

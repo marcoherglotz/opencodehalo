@@ -10,7 +10,11 @@ export const Mark = (props: { class?: string }) => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path data-slot="logo-logo-mark-shadow" d="M55.384 110.143H18.461V36.429H55.384V110.143Z" fill="var(--icon-weak-base)" />
+      <path
+        data-slot="logo-logo-mark-shadow"
+        d="M55.384 110.143H18.461V36.429H55.384V110.143Z"
+        fill="var(--icon-weak-base)"
+      />
       <path
         data-slot="logo-logo-mark-h"
         d="M55.384 36.429H18.461L18.261 110.143H55.384ZM73.846 110.143H0V0H18.461V18H73.846Z"
@@ -49,9 +53,9 @@ export const Logo = (props: { class?: string }) => {
     >
       <defs>
         <linearGradient id={fire} x1="0" y1="0" x2="0" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#ff5400" />
-          <stop offset="0.45" stop-color="#d90429" />
-          <stop offset="1" stop-color="#660708" />
+          <stop offset="0" stop-color="var(--halo-fire-top)" />
+          <stop offset="0.45" stop-color="var(--halo-fire-mid)" />
+          <stop offset="1" stop-color="var(--halo-fire-bottom)" />
         </linearGradient>
       </defs>
       <g>
@@ -74,7 +78,10 @@ export const Logo = (props: { class?: string }) => {
         <path d="M240 36H264V18H240Z" fill="#282828" />
         <path d="M258 12H246L246 36H258ZM264 36H240V0H246V6H264Z" fill={`url(#${fire})`} />
         <path d="M288 30H276V24H288V30Z" fill="#282828" />
-        <path d="M288 30V24L276 24V30ZM270 18H276L279 18L283 18L288 18V12L270 12V6H276L282 6L288 6L294 6V36H270V32V27V24Z" fill={`url(#${fire})`} />
+        <path
+          d="M288 30V24L276 24V30ZM270 18H276L279 18L283 18L288 18V12L270 12V6H276L282 6L288 6L294 6V36H270V32V27V24Z"
+          fill={`url(#${fire})`}
+        />
         <path d="M300 36H324V18H300Z" fill="#282828" />
         <path d="M306 12V18ZM306 24V30H324V36H300V0H306Z" fill={`url(#${fire})`} />
         <path d="M348 30H336V18H348V30Z" fill="#282828" />

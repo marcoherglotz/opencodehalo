@@ -1032,7 +1032,7 @@ function readColors(stage: HTMLElement) {
     // "open" and "code" share the brand grey of the wordmark file, fixed like the file itself.
     [0x5a, 0x58, 0x58],
     [0x5a, 0x58, 0x58],
-    [0xd9, 0x04, 0x29], // "halo" pins: the fixed brand fire red, not a theme token
+    token("--halo-fire-accent", "#d90429"), // "halo" pins: the instance's halo color, mid gradient stop
   ]
 
   const brand = token("--v2-orange-500", "#ffa478")

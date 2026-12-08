@@ -615,13 +615,16 @@ export const node = configured()
 
 function applyPatch(text: string, patch: Patch) {
   const withShell = patch.shell !== undefined ? editConfigJson(text, ["shell"], patch.shell ?? undefined) : text
+  // An absent patch field leaves that key untouched; null removes it from the document.
+  const withHalo =
+    patch.halo === undefined ? withShell : editConfigJson(withShell, ["halo", "color"], patch.halo?.color ?? undefined)
   const withAgents = patch.agents
     ? Object.entries(patch.agents).reduce(
         (current, [id, agent]) =>
           agent.model === undefined ? current : applyAgentModelPatch(current, id, agent.model),
-        withShell,
+        withHalo,
       )
-    : withShell
+    : withHalo
   const withMcpApps =
     patch.experimental?.mcp_apps === undefined
       ? withAgents
@@ -658,7 +661,8 @@ function applyAgentModelPatch(text: string, id: string, model: string | null) {
           : withoutModel
       return pruneEmptyObjectPath(withoutVariant, [root, id])
     }, text)
-    if (id === "title" && typeof parsed.small_model === "string") return editConfigJson(cleared, ["agents", "title"], {})
+    if (id === "title" && typeof parsed.small_model === "string")
+      return editConfigJson(cleared, ["agents", "title"], {})
     return cleared
   }
 

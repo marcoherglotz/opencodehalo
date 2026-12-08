@@ -263,9 +263,9 @@ function WordmarkLodger(props: {
         <svg viewBox="0 0 354 42" fill="none" class="block size-full overflow-visible">
           <defs>
             <linearGradient id="wordmark-halo-fire" x1="0" y1="0" x2="0" y2="36" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#ff5400" />
-              <stop offset="0.45" stop-color="#d90429" />
-              <stop offset="1" stop-color="#660708" />
+              <stop offset="0" stop-color="var(--halo-fire-top)" />
+              <stop offset="0.45" stop-color="var(--halo-fire-mid)" />
+              <stop offset="1" stop-color="var(--halo-fire-bottom)" />
             </linearGradient>
           </defs>
           <For each={LETTERS}>

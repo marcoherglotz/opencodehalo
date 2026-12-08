@@ -1,4 +1,4 @@
-import { Component, Show, createMemo } from "solid-js"
+import { Component, For, Show, createMemo } from "solid-js"
 import { createMediaQuery } from "@solid-primitives/media"
 import { Select } from "@opencode/ui/select"
 import { Switch } from "@opencode/ui/switch"
@@ -20,7 +20,8 @@ import { formatKeybind } from "@/shell/commands/command"
 import { SettingsList } from "@/settings/list"
 import { SettingsRow } from "@/settings/row"
 import { createShellOptions } from "./behavior"
-import { createOptimisticSetting, type ShellSettingsController } from "./controllers"
+import { createOptimisticSetting, type HaloColorController, type ShellSettingsController } from "./controllers"
+import { haloColorIds, haloColors } from "@opencode/ui/brand/palette"
 import { NavigationSettingsSection } from "@/shell/navigation/settings-page"
 import { InterfaceModeSetting } from "./interface-mode"
 import "@/settings/settings.css"
@@ -104,6 +105,45 @@ export const ShellSetting: Component<{ controller: ShellSettingsController }> = 
         }}
         onSelect={(option) => option && props.controller.select(option.value)}
       />
+    </SettingsRow>
+  )
+}
+
+export const HaloColorSetting: Component<{ controller: HaloColorController }> = (props) => {
+  const language = useLanguage()
+
+  return (
+    <SettingsRow
+      title={language.t("settings.general.row.haloColor.title")}
+      description={language.t("settings.general.row.haloColor.description")}
+    >
+      <div
+        class="flex items-center gap-2"
+        role="radiogroup"
+        aria-label={language.t("settings.general.row.haloColor.title")}
+      >
+        <For each={haloColorIds}>
+          {(id) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={props.controller.current() === id}
+              data-action="settings-halo-color"
+              aria-label={language.t(`settings.general.row.haloColor.color.${id}`)}
+              title={language.t(`settings.general.row.haloColor.color.${id}`)}
+              onClick={() => props.controller.select(id)}
+              classList={{
+                "size-6 shrink-0 cursor-pointer rounded-full": true,
+                "border-2 border-v2-border-border-strong": props.controller.current() === id,
+                "border border-v2-border-border-base": props.controller.current() !== id,
+              }}
+              style={{
+                background: `linear-gradient(180deg, ${haloColors[id].top} 0%, ${haloColors[id].mid} 45%, ${haloColors[id].bottom} 100%)`,
+              }}
+            />
+          )}
+        </For>
+      </div>
     </SettingsRow>
   )
 }

@@ -71,24 +71,14 @@ export function Wordmark(
           >
             <Show when={solid}>
               <g fill={SHADOW}>
-                <For each={COUNTERS}>
-                  {([x, y]) => <rect x={x} y={y} width={73.733} height={55.346} />}
-                </For>
+                <For each={COUNTERS}>{([x, y]) => <rect x={x} y={y} width={73.733} height={55.346} />}</For>
               </g>
             </Show>
             <g fill={solid ? GREY : undefined}>
-              <For each={[...OPEN, ...CODE]}>
-                {(d) => (
-                  <path pathLength={pathLength} d={d} />
-                )}
-              </For>
+              <For each={[...OPEN, ...CODE]}>{(d) => <path pathLength={pathLength} d={d} />}</For>
             </g>
             <g fill={solid ? `url(#${fire})` : undefined}>
-              <For each={HALO}>
-                {(d) => (
-                  <path pathLength={pathLength} d={d} />
-                )}
-              </For>
+              <For each={HALO}>{(d) => <path pathLength={pathLength} d={d} />}</For>
             </g>
           </g>
         </g>
@@ -103,9 +93,9 @@ export function Wordmark(
           gradientUnits="userSpaceOnUse"
           gradientTransform="translate(738.462)"
         >
-          <stop stop-color="#ff5400" offset="0" />
-          <stop stop-color="#d90429" offset="0.45" />
-          <stop stop-color="#660708" offset="1" />
+          <stop stop-color="var(--halo-fire-top)" offset="0" />
+          <stop stop-color="var(--halo-fire-mid)" offset="0.45" />
+          <stop stop-color="var(--halo-fire-bottom)" offset="1" />
         </linearGradient>
         <mask id={mask} style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="1079.846" height="129">
           <rect width="1079.846" height="129" fill={`url(#${maskGradient})`} />

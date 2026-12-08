@@ -22,6 +22,7 @@ import { createSoundPreviewController } from "./behavior"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useServerCtx } from "@/runtime/server/runtime"
 import { useLanguage } from "@/runtime/i18n/language"
+import { defaultHaloColor } from "@opencode/ui/brand/palette"
 import { showToast } from "@/shell/notifications/toast"
 import { errorMessage } from "@/shell/layout/helpers"
 import {
@@ -146,6 +147,55 @@ export function createServerShellController(server: Accessor<ServerConnection.An
 
   return {
     shells: setting.meta,
+    current: setting.value,
+    select: setting.select,
+  }
+}
+
+export type HaloColorController = ReturnType<typeof createServerHaloColorController>
+
+// The halo color is a server-side brand choice: one config write restyles the wordmark, favicon and
+// easter eggs of that instance for every browser, so it lives in the global config, not in settings.v3.
+export function createServerHaloColorController(server: Accessor<ServerConnection.Any>) {
+  const language = useLanguage()
+
+  const setting = createOptimisticSetting({
+    source: useServerCtx(server),
+    initial: defaultHaloColor,
+    initialMeta: Array.of<string>(),
+    load: async (context) => {
+      const entries = await context.sdk.api.config.get().catch(() => [])
+
+      const boundary = entries.findIndex((entry) => entry.type === "directory")
+      const global = boundary === -1 ? entries : entries.slice(0, boundary)
+
+      return {
+        meta: [],
+        value:
+          global
+            .flatMap((entry) =>
+              entry.type === "document" && entry.info.halo?.color !== undefined ? [entry.info.halo.color] : [],
+            )
+            .at(-1) ?? defaultHaloColor,
+      }
+    },
+    write: async (value, context) => {
+      await context.sdk.api.experimental.config.update({ halo: { color: value } })
+      // Apply at once in this browser; other browsers pick the color up on their next page load.
+      document.documentElement.dataset.haloColor = value
+    },
+    onError: (failure) =>
+      showToast({
+        variant: "error",
+        title: language.t("common.requestFailed"),
+        description:
+          failure.kind === "timeout"
+            ? language.t("home.sessions.load.timeout")
+            : failure.message || language.t("common.requestFailed"),
+      }),
+  })
+
+  return {
     current: setting.value,
     select: setting.select,
   }

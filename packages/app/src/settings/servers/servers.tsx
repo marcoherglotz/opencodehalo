@@ -10,8 +10,8 @@ import { ServerConnection } from "@/runtime/server/registry"
 import { useServerCollectionController } from "@/servers/registry/controller"
 import { DialogServer } from "@/servers/connect/dialog"
 import { SettingsList } from "@/settings/list"
-import { ShellSetting } from "@/settings/general/general"
-import { createServerShellController } from "@/settings/general/controllers"
+import { ShellSetting, HaloColorSetting } from "@/settings/general/general"
+import { createServerShellController, createServerHaloColorController } from "@/settings/general/controllers"
 import type { SettingsServer } from "./inventory"
 import { serverPagesConnection, unauthorizedHttpServer } from "./machine"
 import "@/settings/settings.css"
@@ -38,6 +38,7 @@ export const SettingsServerGeneral: Component<{ entry: SettingsServer; onAddServ
               <h3 class="settings-section-title">{language.t("settings.tab.preferences")}</h3>
               <SettingsList>
                 <ServerShell server={server} />
+                <ServerHaloColor server={server} />
               </SettingsList>
             </section>
           )}
@@ -185,4 +186,10 @@ function ServerShell(props: { server: ServerConnection.Any }) {
   const controller = createServerShellController(() => props.server)
 
   return <ShellSetting controller={controller} />
+}
+
+function ServerHaloColor(props: { server: ServerConnection.Any }) {
+  const controller = createServerHaloColorController(() => props.server)
+
+  return <HaloColorSetting controller={controller} />
 }

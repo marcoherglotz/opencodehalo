@@ -56,9 +56,9 @@ export function AnimatedWordmark(props: { active: boolean }) {
     <svg class="settings-about-wordmark" viewBox="0 0 384 42" aria-hidden="true">
       <defs>
         <linearGradient id="settings-about-fire" x1="0" y1="0" x2="0" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#ff5400" />
-          <stop offset="0.45" stop-color="#d90429" />
-          <stop offset="1" stop-color="#660708" />
+          <stop offset="0" stop-color="var(--halo-fire-top)" />
+          <stop offset="0.45" stop-color="var(--halo-fire-mid)" />
+          <stop offset="1" stop-color="var(--halo-fire-bottom)" />
         </linearGradient>
         <symbol id="settings-about-letter-o" viewBox="0 0 24 42">
           <path class="settings-about-letter-shadow" d="M18 30H6V18H18V30Z" />

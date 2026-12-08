@@ -109,14 +109,14 @@ export function NewSessionTetris(props: {
       <svg ref={well} data-slot="tetris-well" class="absolute inset-0 size-full overflow-visible">
         <defs>
           <linearGradient id="tetris-fire" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#ff5400" />
-            <stop offset="0.45" stop-color="#d90429" />
-            <stop offset="1" stop-color="#660708" />
+            <stop offset="0" stop-color="var(--halo-fire-top)" />
+            <stop offset="0.45" stop-color="var(--halo-fire-mid)" />
+            <stop offset="1" stop-color="var(--halo-fire-bottom)" />
           </linearGradient>
           <linearGradient id="tetris-fire-mini" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ff5400" />
-            <stop offset="0.45" stop-color="#d90429" />
-            <stop offset="1" stop-color="#660708" />
+            <stop offset="0" stop-color="var(--halo-fire-top)" />
+            <stop offset="0.45" stop-color="var(--halo-fire-mid)" />
+            <stop offset="1" stop-color="var(--halo-fire-bottom)" />
           </linearGradient>
         </defs>
         <g ref={scene}>
@@ -161,13 +161,7 @@ export function NewSessionTetris(props: {
   )
 }
 
-function mountTetris(
-  panel: HTMLElement,
-  parts: Parts,
-  ball: LodgerBall,
-  sound: () => boolean,
-  onDone: () => void,
-) {
+function mountTetris(panel: HTMLElement, parts: Parts, ball: LodgerBall, sound: () => boolean, onDone: () => void) {
   const wrap = panel.querySelector<HTMLElement>('[data-slot="new-session-composer"]')
   const tip = panel.querySelector<HTMLElement>('[data-component="new-session-tip"]')
   const still = prefersReducedMotion()
@@ -349,8 +343,7 @@ function mountTetris(
 
   const drawBoard = (board: TetrisBoard | undefined) => {
     let n = 0
-    if (board)
-      for (const row of board) for (const c of row) if (c) n++
+    if (board) for (const row of board) for (const c of row) if (c) n++
     const rects = pools[0](n)
     let i = 0
     if (!board) return
@@ -379,7 +372,7 @@ function mountTetris(
     cells.forEach(([dx, dy], i) => {
       setBox(ghosts[i], cellBox(well.x + (g.x + dx) * cell, well.y + (g.y + dy) * cell, cell))
       ghosts[i].setAttribute("fill", "none")
-      ghosts[i].setAttribute("stroke", "#d90429")
+      ghosts[i].style.stroke = "var(--halo-fire-accent)"
       ghosts[i].setAttribute("stroke-width", "1.5")
       ghosts[i].style.opacity = "0.35"
       setBox(actives[i], cellBox(well.x + (active.x + dx) * cell, well.y + (active.y + dy) * cell, cell))
@@ -391,7 +384,13 @@ function mountTetris(
     if (state.status !== "clear") return pools[1](0)
     const rects = pools[1](state.rows.length)
     state.rows.forEach((row, i) => {
-      setBox(rects[i], { x: well.x + 1, y: well.y + row * cell + 1, width: well.w - 2, height: cell - 2, rx: cell * 0.18 })
+      setBox(rects[i], {
+        x: well.x + 1,
+        y: well.y + row * cell + 1,
+        width: well.w - 2,
+        height: cell - 2,
+        rx: cell * 0.18,
+      })
       rects[i].setAttribute("fill", "url(#tetris-fire)")
     })
   }
@@ -417,17 +416,23 @@ function mountTetris(
       parts.lines.textContent = linesText
     }
 
-    drawMini(parts.nextG, pools[4], "queue" in state && state.queue.length ? state.queue[0] : null, "url(#tetris-fire-mini)", 1)
-    drawMini(parts.holdG, pools[5], "hold" in state ? state.hold : null, LETTER_GREY, "canHold" in state && !state.canHold ? 0.35 : 1)
+    drawMini(
+      parts.nextG,
+      pools[4],
+      "queue" in state && state.queue.length ? state.queue[0] : null,
+      "url(#tetris-fire-mini)",
+      1,
+    )
+    drawMini(
+      parts.holdG,
+      pools[5],
+      "hold" in state ? state.hold : null,
+      LETTER_GREY,
+      "canHold" in state && !state.canHold ? 0.35 : 1,
+    )
   }
 
-  const drawMini = (
-    g: SVGGElement,
-    p: RectPool,
-    kind: TetrisKind | null,
-    fill: string,
-    opacity: number,
-  ) => {
+  const drawMini = (g: SVGGElement, p: RectPool, kind: TetrisKind | null, fill: string, opacity: number) => {
     g.style.opacity = `${opacity}`
     if (!kind) return p(0)
     const size = Math.max(8, well.w * 0.065)
