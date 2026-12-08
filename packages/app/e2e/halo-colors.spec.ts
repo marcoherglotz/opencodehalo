@@ -19,6 +19,9 @@ import path from "node:path"
  * The tests share one server-side config, so they run serially; each color test sets its own color
  * first, and the tail test restores the color found on entry. Service workers are blocked by the
  * shared playwright.config.ts, so nothing here reads a cached icon.
+ *
+ * The halo.name block (instance label in title/manifest) additionally needs HALO_INSTANCE_NAME: the
+ * name the instance is configured with. Without it that block skips and the color suite is intact.
  */
 
 // Contract: plan §1, frozen. The ids and the 3-stop structure are frozen; the hexes are the source
@@ -61,6 +64,10 @@ const base = process.env.HALO_BASE_URL?.replace(/\/$/, "") ?? ""
 const user = process.env.HALO_USER ?? "opencode"
 const pass = process.env.HALO_PASS ?? ""
 const deployed = process.env.HALO_FEATURE_DEPLOYED === "1"
+// The instance label the running instance is configured with (halo.name); the halo.name block
+// skips without it. Empty/absent halo.name means the feature is off, so the block only makes
+// sense against an instance that actually carries a name.
+const instanceName = process.env.HALO_INSTANCE_NAME ?? ""
 const repoRoot = path.resolve(import.meta.dirname, "../../..")
 
 test.skip(!base, "live-instance suite: set HALO_BASE_URL (plus HALO_USER / HALO_PASS) to run")
@@ -181,6 +188,29 @@ async function expectConfigColor(request: APIRequestContext, color: string) {
   await expect.poll(() => configColor(request), { timeout: 5_000 }).toBe(color)
 }
 
+// halo.name lives in the same config section as halo.color and follows the same precedence scan.
+// An empty string is the contract's "off" value, so it is a real value here, not a miss.
+function effectiveName(entries: { type: string; info?: { halo?: { name?: string } } }[]) {
+  for (const entry of [...entries].reverse()) {
+    if (entry.type === "document" && entry.info?.halo?.name !== undefined) return entry.info.halo.name
+  }
+  return undefined
+}
+
+async function configName(request: APIRequestContext) {
+  const response = await request.get(`${base}/api/config`, { headers: authHeaders() })
+  expect(response.status()).toBe(200)
+  return effectiveName(await response.json())
+}
+
+async function setConfigName(request: APIRequestContext, name: string) {
+  const response = await request.patch(`${base}/api/experimental/config`, {
+    headers: { ...authHeaders(), "content-type": "application/json" },
+    data: { halo: { name } },
+  })
+  expect(response.status(), `PATCH halo.name=${name}`).toBe(204)
+}
+
 // Once the feature is deployed the instance may be configured to another color (q9 is slated blue);
 // the red baseline must make red effective first. Pre-feature red is the only state and a config
 // write is not available, so nothing to do.
@@ -242,10 +272,13 @@ async function tetrisChunk(page: Page) {
 
 // The color tests share the suite's config; remember what the instance was set to on entry.
 let originalColor: string | undefined
+let originalName: string | undefined
 
-test("capture the config color on entry", async ({ request }) => {
+test("capture the config color and name on entry", async ({ request }) => {
   test.skip(!deployed, "only the color-switching matrix needs the entry color")
   originalColor = (await configColor(request)) ?? "red"
+  // Empty string and absent are the same "off" state in the contract; normalize to undefined.
+  originalName = (await configName(request)) || undefined
 })
 
 test("red baseline: initial HTML carries the red color pre-paint (2-red)", async ({ request }) => {
@@ -414,6 +447,64 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   await page.goto(authedUrl("/settings?tab=servers"), { waitUntil: "load" })
   await expect(page.locator("html")).toHaveAttribute("data-halo-color", target)
   await expectConfigColor(request, target)
+})
+
+// halo.name: an instance label appended to the window title and the PWA name so installed PWAs
+// are distinguishable ("OpenCodeHalo - L9"). The block runs only when HALO_INSTANCE_NAME declares
+// the name the instance is configured with, and needs the name-feature binary (PATCH + injection),
+// so it rides the same deployed gate as the color matrix. It sits after the color tests (the
+// color is then whatever the settings test left) and restores the entry name itself.
+function nameGate() {
+  test.skip(!deployed, "halo.name needs the feature binary (HALO_FEATURE_DEPLOYED=1)")
+  test.skip(!instanceName, "the halo.name block needs HALO_INSTANCE_NAME (the configured instance name)")
+}
+
+test("halo.name: served HTML carries data-halo-name and the rewritten title (a)", async ({ request }) => {
+  nameGate()
+  const html = await rawHtml(request)
+  const color = await configColor(request)
+  // Contract: data-halo-name sits on <html> right after data-halo-color.
+  expect(html).toContain(`data-halo-color="${color}" data-halo-name="${instanceName}"`)
+  const title = /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1]
+  expect(title, "static <title> in the served HTML").toBe(`OpenCodeHalo - ${instanceName}`)
+})
+
+test("halo.name: manifest name and short_name carry the instance label (b)", async ({ request }) => {
+  nameGate()
+  const html = await rawHtml(request)
+  const response = await request.get(absoluteUrl(iconHrefs(html).manifest!), { headers: authHeaders() })
+  expect(response.status()).toBe(200)
+  const manifest = await response.json()
+  expect(manifest.name).toBe(`OpenCodeHalo - ${instanceName}`)
+  expect(manifest.short_name).toBe(`OpenCodeHalo - ${instanceName}`)
+  // The name rewrite must not touch the icon srcs: they stay scoped to the current color dir.
+  const color = await configColor(request)
+  for (const icon of manifest.icons as { src: string }[]) expect(icon.src).toContain(`/${color}/`)
+})
+
+test("halo.name: runtime document.title carries the instance label (c)", async ({ page }) => {
+  nameGate()
+  // Untitled view (the draft): the runtime title is "OpenCodeHalo - <name>" with no session part.
+  await openNewSession(page)
+  await expect.poll(() => page.title(), { timeout: 10_000 }).toContain(`OpenCodeHalo - ${instanceName}`)
+})
+
+test("halo.name: PATCH round trip keeps halo.color and restores the entry name (d)", async ({ request }) => {
+  nameGate()
+  const colorBefore = await configColor(request)
+
+  await setConfigName(request, "QA1")
+  await expect.poll(() => configName(request), { timeout: 5_000 }).toBe("QA1")
+  expect(await rawHtml(request)).toContain('data-halo-name="QA1"')
+  // Explicit product contract: writing halo.name must not drop halo.color.
+  expect(await configColor(request), "PATCH halo.name must not drop halo.color").toBe(colorBefore)
+
+  // Back to the entry name; "" is the contract's off value, and an unset entry restores as off.
+  await setConfigName(request, originalName ?? "")
+  await expect.poll(() => configName(request) ?? "", { timeout: 5_000 }).toBe(originalName ?? "")
+  const restored = await rawHtml(request)
+  if (originalName) expect(restored).toContain(`data-halo-name="${originalName}"`)
+  else expect(restored).not.toContain("data-halo-name")
 })
 
 test("restore the config color found on entry (9)", async ({ request }) => {
