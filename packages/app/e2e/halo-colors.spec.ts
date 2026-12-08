@@ -462,6 +462,39 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   await expectConfigColor(request, target)
 })
 
+test("badge: gray letter badges wear the halo gradient and contrast ink (10)", async ({ page, request }) => {
+  test.skip(!deployed, "the halo-painted badge needs the feature binary (HALO_FEATURE_DEPLOYED=1)")
+  // Frozen like the palette: the ink each mid stop must judge to (haloInk's contract).
+  const ink = {
+    red: "#ffffff",
+    blue: "#ffffff",
+    green: "#ffffff",
+    white: "#000000",
+    yellow: "#000000",
+    cyan: "#ffffff",
+    magenta: "#ffffff",
+    violet: "#ffffff",
+  } as const
+
+  const color = ((await configColor(request)) ?? "red") as keyof typeof ink
+  await page.goto(authedUrl("/"), { waitUntil: "load" })
+  // The sidebar session rows carry the gray letter badges on every live instance.
+  const badges = page.locator('[data-slot="project-avatar-surface"][data-variant="gray"]', {
+    has: page.locator('[data-slot="project-avatar-initial"]'),
+  })
+  await expect(badges.first()).toBeVisible()
+  const paints = await badges.evaluateAll((els) =>
+    els.map((el) => {
+      const style = getComputedStyle(el)
+      return [style.color, style.backgroundImage]
+    }),
+  )
+  for (const [paintColor, paintBackground] of paints) {
+    expect(paintColor, "letter ink is the contrast color for the mid stop").toBe(hexToRgb(ink[color]))
+    expect(paintBackground, "surface paints the fire gradient (mid stop present)").toContain(hexToRgb(PALETTE[color].mid))
+  }
+})
+
 // halo.name: an instance label appended to the window title and the PWA name so installed PWAs
 // are distinguishable ("OpenCodeHalo - L9"). The block runs only when HALO_INSTANCE_NAME declares
 // the name the instance is configured with, and needs the name-feature binary (PATCH + injection),

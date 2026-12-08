@@ -5,6 +5,7 @@
   --halo-fire-mid: #d90429;
   --halo-fire-bottom: #660708;
   --halo-fire-accent: #d90429;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="red"] {
@@ -12,6 +13,7 @@
   --halo-fire-mid: #d90429;
   --halo-fire-bottom: #660708;
   --halo-fire-accent: #d90429;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="blue"] {
@@ -19,6 +21,7 @@
   --halo-fire-mid: #0b5fd0;
   --halo-fire-bottom: #071f4d;
   --halo-fire-accent: #0b5fd0;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="green"] {
@@ -26,6 +29,7 @@
   --halo-fire-mid: #12a150;
   --halo-fire-bottom: #053d26;
   --halo-fire-accent: #12a150;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="white"] {
@@ -33,6 +37,7 @@
   --halo-fire-mid: #d3dae3;
   --halo-fire-bottom: #7a8494;
   --halo-fire-accent: #d3dae3;
+  --halo-ink: #000000;
 }
 
 [data-halo-color="yellow"] {
@@ -40,6 +45,7 @@
   --halo-fire-mid: #f5b301;
   --halo-fire-bottom: #7a5200;
   --halo-fire-accent: #f5b301;
+  --halo-ink: #000000;
 }
 
 [data-halo-color="cyan"] {
@@ -47,6 +53,7 @@
   --halo-fire-mid: #06a7c4;
   --halo-fire-bottom: #0a4a5c;
   --halo-fire-accent: #06a7c4;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="magenta"] {
@@ -54,6 +61,7 @@
   --halo-fire-mid: #d6008c;
   --halo-fire-bottom: #4a0536;
   --halo-fire-accent: #d6008c;
+  --halo-ink: #ffffff;
 }
 
 [data-halo-color="violet"] {
@@ -61,4 +69,5 @@
   --halo-fire-mid: #7c3aed;
   --halo-fire-bottom: #2e1065;
   --halo-fire-accent: #7c3aed;
+  --halo-ink: #ffffff;
 }
