@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="40mm"
+   height="40mm"
+   viewBox="0 0 40 40"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4 (86a8ad7, 2024-10-11)"
+   sodipodi:docname="fav_halo.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.7145008"
+     inkscape:cx="64.450247"
+     inkscape:cy="78.44849"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#fire"
+       id="linearGradient14"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.26458333,0,0,0.26458333,49.276003,115.08388)"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="110.143" />
+    <linearGradient
+       id="fire"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="110.143"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(738.462)">
+      <stop
+         offset="0"
+         stop-color="#a78bfa"
+         id="stop1" />
+      <stop
+         offset="0.45"
+         stop-color="#7c3aed"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#2e1065"
+         id="stop3" />
+    </linearGradient>
+  </defs>
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-37.171001,-108.56878)">
+    <rect
+       style="fill:#000000;fill-rule:evenodd;stroke-width:0.242674"
+       id="rect1"
+       width="40"
+       height="40"
+       x="37.171001"
+       y="108.56878" />
+    <g
+       id="g1"
+       transform="matrix(1.0188712,0,0,1.029442,-2.9420327,-4.9033996)">
+      <rect
+         style="fill:#282828;fill-opacity:1;fill-rule:evenodd;stroke-width:0.341051"
+         id="rect25-33"
+         width="19.508566"
+         height="14.643562"
+         x="49.184856"
+         y="129.55367" />
+      <path
+         d="m 63.929683,124.72228 h -9.76921 l -0.0529,19.5036 h 9.82213 z m 4.88474,19.5036 h -19.53842 v -29.142 h 4.88447 v 4.7625 h 14.65395 z"
+         id="path11"
+         style="fill:url(#linearGradient14);stroke-width:0.264583"
+         sodipodi:nodetypes="cccccccccccc" />
+    </g>
+  </g>
+</svg>
