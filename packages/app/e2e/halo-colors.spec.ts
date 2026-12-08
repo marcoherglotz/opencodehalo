@@ -229,7 +229,10 @@ async function openNewSession(page: Page) {
   await page.goto(authedUrl("/"), { waitUntil: "load" })
   await page.getByRole("button", { name: "New session", exact: true }).click()
   // The hero wordmark is the mount signal of the draft view and owns the fire gradient.
-  await expect(page.locator("#wordmark-halo-fire stop").first()).toBeAttached()
+  // On a cold remote link (r9 over the tailnet) the draft view's lazy chunk can take well over
+  // the default budget on the first load of a browser session; this wait is idempotent, so it
+  // gets the room the download needs instead of flaking.
+  await expect(page.locator("#wordmark-halo-fire stop").first()).toBeAttached({ timeout: 30_000 })
 }
 
 // getComputedStyle resolves stop-color whether the stop hard-codes a hex or reads var(--halo-fire-*).
