@@ -409,5 +409,7 @@ test("restore the config color found on entry (9)", async ({ request }) => {
   test.skip(!deployed, "nothing was switched without the feature binary")
   test.skip(originalColor === undefined, "no entry color was captured because no color test ran")
   await setConfigColor(request, originalColor!)
-  expect(await configColor(request)).toBe(originalColor)
+  // Same PATCH->GET reload race as every other color round trip: the async config reload
+  // (~300ms PubSub) may not have landed when the immediate GET answers, so poll.
+  await expectConfigColor(request, originalColor!)
 })
