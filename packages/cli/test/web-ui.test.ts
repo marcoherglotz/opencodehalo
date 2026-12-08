@@ -277,6 +277,15 @@ describe("web UI", () => {
               "icons/dev/favicon.ico": red,
               "icons/dev/violet/favicon.ico": violet,
             },
+            brotli: {
+              // The embedded brotli variant must never win for the manifest: the color rewrite runs
+              // on the decoded text, and serving the compressed bytes untouched would skip it.
+              "site.webmanifest": new Uint8Array(
+                brotliCompressSync(
+                  Buffer.from(JSON.stringify({ icons: [{ src: "/icons/dev/web-app-manifest-192x192.png" }] })),
+                ),
+              ),
+            },
             configDirectory: config,
           })
           const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
@@ -292,7 +301,10 @@ describe("web UI", () => {
           expect(new Uint8Array(yield* Effect.promise(() => icon.arrayBuffer()))).toEqual(violet)
           expect(icon.headers.get("cache-control")).toBe("no-cache")
 
-          const manifest = yield* Effect.promise(() => fetch(`${origin}/site.webmanifest`))
+          const manifest = yield* Effect.promise(() =>
+            fetch(`${origin}/site.webmanifest`, { headers: { "accept-encoding": "br" } }),
+          )
+          expect(manifest.headers.get("content-encoding")).toBeNull()
           expect(yield* Effect.promise(() => manifest.text())).toContain(
             "/icons/dev/violet/web-app-manifest-192x192.png",
           )

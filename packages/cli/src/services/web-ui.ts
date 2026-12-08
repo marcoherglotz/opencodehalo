@@ -47,8 +47,11 @@ function serveUI(
   const key = url.pathname.replace(/^\//, "")
   // A browser that takes brotli gets the embedded bytes as they are, so the server decompresses nothing. The HTML stays
   // decoded, because its CSP hashes the inline theme script; the manifest stays decoded too, because its icon URLs
-  // carry the halo color.
-  const encoded = acceptsBrotli(request.headers["accept-encoding"]) ? brotli?.[key] : undefined
+  // carry the halo color and recompressing here would corrupt the payload.
+  const encoded =
+    key !== "index.html" && key !== "site.webmanifest" && acceptsBrotli(request.headers["accept-encoding"])
+      ? brotli?.[key]
+      : undefined
   const requested = encoded ?? assets[key] ?? plainIconFallback(key, assets)
   if ((key.startsWith("_assets/") || key.startsWith("icons/")) && requested === undefined)
     return Effect.succeed(HttpServerResponse.empty({ status: 404, headers: { "cache-control": "no-store" } }))

@@ -163,6 +163,13 @@ async function configColor(request: APIRequestContext) {
   return effectiveColor(await response.json())
 }
 
+// PATCH answers 204 before the async config reload (PubSub, observed < 300 ms) reflects the write
+// in GET; the served HTML reflects immediately because it reads the config file directly. Poll the
+// read instead of racing it - the same eventual consistency the shell setting has.
+async function expectConfigColor(request: APIRequestContext, color: string) {
+  await expect.poll(() => configColor(request), { timeout: 5_000 }).toBe(color)
+}
+
 // Once the feature is deployed the instance may be configured to another color (q9 is slated blue);
 // the red baseline must make red effective first. Pre-feature red is the only state and a config
 // write is not available, so nothing to do.
@@ -325,7 +332,7 @@ for (const color of COLOR_IDS.filter((id) => id !== "red")) {
     test.skip(!deployed, "color switching needs the feature binary (HALO_FEATURE_DEPLOYED=1)")
 
     await setConfigColor(request, color)
-    expect(await configColor(request)).toBe(color)
+    await expectConfigColor(request, color)
 
     const html = await rawHtml(request)
     const hrefs = iconHrefs(html)
@@ -367,8 +374,10 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   await expect(page).toHaveURL(/tab=servers/)
 
   // Contract (plan §3.4): a "Halo color" SettingsRow whose control holds 8 swatch buttons.
+  // The `has` locator must be rooted at the page: a locator rooted at `settings` is resolved
+  // inside each candidate row, where the screen element can never appear.
   const row = settings.locator('[data-component="settings-row"]').filter({
-    has: settings.locator('[data-slot="settings-row-title"]', { hasText: "Halo color" }),
+    has: page.locator('[data-slot="settings-row-title"]', { hasText: "Halo color" }),
   })
   await expect(row).toHaveCount(1)
   await expect(row.locator('[data-slot="settings-row-control"] button')).toHaveCount(8)
@@ -380,12 +389,12 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   const response = await patch
   expect(response.status()).toBe(204)
   expect(response.request().postDataJSON()).toMatchObject({ halo: { color: target } })
-  expect(await configColor(request)).toBe(target)
+  await expectConfigColor(request, target)
 
   // Survives a reload: the server re-injects the color into the fresh HTML and the config kept it.
   await page.goto(authedUrl("/settings?tab=servers"), { waitUntil: "load" })
   await expect(page.locator("html")).toHaveAttribute("data-halo-color", target)
-  expect(await configColor(request)).toBe(target)
+  await expectConfigColor(request, target)
 })
 
 test("restore the config color found on entry (9)", async ({ request }) => {
