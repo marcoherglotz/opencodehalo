@@ -15,4 +15,8 @@ export class Info extends Schema.Class<Info>("ConfigHalo.Info")({
   color: Color.pipe(optional).annotate({
     description: "Halo brand color for this instance; defaults to red, the classic fire gradient",
   }),
+  name: Schema.String.pipe(optional).annotate({
+    description:
+      "Instance label appended to the window title and the PWA name, e.g. L9 renders OpenCodeHalo - L9; unset keeps the plain name",
+  }),
 }) {}

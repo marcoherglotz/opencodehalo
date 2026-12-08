@@ -3009,7 +3009,7 @@ export type ConfigEntry =
         websearch?: false | { provider: "random" | WebSearchID }
         plugins?: Array<string | { package: string; options?: { [x: string]: JsonValue } }>
         worktree?: ConfigWorktree
-        halo?: { color?: ConfigHaloColor }
+        halo?: { color?: ConfigHaloColor; name?: string }
         warming?: boolean | { prompt?: string; interval?: "auto" | (string & {}); duration?: string }
         providers?: {
           [x: string]: {
@@ -5786,7 +5786,10 @@ export type ExperimentalConfigUpdateInput = {
   readonly agents?: { readonly [x: string]: { readonly model?: string | null } } | undefined
   readonly experimental?: { readonly mcp_apps?: boolean | null; readonly env_secrets?: boolean | null } | undefined
   readonly halo?:
-    | { readonly color?: "red" | "blue" | "green" | "white" | "yellow" | "cyan" | "magenta" | "violet" }
+    | {
+        readonly color?: "red" | "blue" | "green" | "white" | "yellow" | "cyan" | "magenta" | "violet"
+        readonly name?: string
+      }
     | null
     | undefined
 }

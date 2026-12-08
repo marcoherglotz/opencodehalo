@@ -2,8 +2,9 @@ import { FSUtil } from "@opencode/util/fs-util"
 import { Effect, FileSystem } from "effect"
 import { HttpServerError, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { createHash } from "node:crypto"
+import { parse } from "jsonc-parser"
 import { load, type AssetMap, type BrotliMap } from "../app-assets"
-import { createHaloColor, type HaloColor } from "./halo-color"
+import { createHaloAppearance, type HaloAppearance, type HaloColor } from "./halo-color"
 
 export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
   readonly assets?: AssetMap
@@ -14,7 +15,7 @@ export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
   const assets = options?.assets
     ? Effect.succeed({ files: options.assets, brotli: options.brotli })
     : yield* Effect.cached(load().pipe(Effect.provideService(FileSystem.FileSystem, fileSystem)))
-  const halo = createHaloColor(fileSystem, options?.configDirectory)
+  const halo = createHaloAppearance(fileSystem, options?.configDirectory)
   return <E, R>(api: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest
@@ -32,7 +33,7 @@ export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
           Effect.catchIf(isRouteNotFound, () => Effect.succeed(HttpServerResponse.empty({ status: 404 }))),
         )
       return yield* Effect.all([assets, halo()], { concurrency: "unbounded" }).pipe(
-        Effect.flatMap(([loaded, color]) => serveUI(request, url, loaded.files, loaded.brotli, color)),
+        Effect.flatMap(([loaded, appearance]) => serveUI(request, url, loaded.files, loaded.brotli, appearance)),
       )
     })
 })
@@ -42,7 +43,7 @@ function serveUI(
   url: URL,
   assets: AssetMap,
   brotli: BrotliMap | undefined,
-  color: HaloColor,
+  appearance: HaloAppearance,
 ) {
   const key = url.pathname.replace(/^\//, "")
   // A browser that takes brotli gets the embedded bytes as they are, so the server decompresses nothing. The HTML stays
@@ -64,9 +65,9 @@ function serveUI(
   const manifest = name === "site.webmanifest"
   const text = html || manifest ? (typeof file === "string" ? file : Buffer.from(file).toString()) : undefined
   const body = html
-    ? colorizeIcons(injectHaloColor(text!, color), color)
+    ? colorizeIcons(injectHalo(text!, appearance), appearance.color)
     : manifest
-      ? colorizeIcons(text!, color)
+      ? renameApp(colorizeIcons(text!, appearance.color), appearance.name)
       : file
   // Icons and the manifest revalidate so a halo color change reaches open browsers on the next request
   // instead of hiding behind a year of immutable caching.
@@ -86,11 +87,31 @@ function serveUI(
   )
 }
 
-// The color attribute is injected server-side so the first paint carries the instance's brand color
-// before any app script runs; only the <html> tag changes, so the CSP hash of the inline theme
-// script is untouched.
-function injectHaloColor(html: string, color: HaloColor) {
-  return html.replace("<html ", `<html data-halo-color="${color}" `)
+// The color attribute and the instance label are injected server-side so the first paint carries
+// them before any app script runs; only the <html> tag and the static <title> change, so the CSP
+// hash of the inline theme script is untouched. sanitizeName in halo-color.ts has already removed
+// quotes and angle brackets from the label.
+function injectHalo(html: string, appearance: HaloAppearance) {
+  const attributes =
+    appearance.name === undefined
+      ? `data-halo-color="${appearance.color}"`
+      : `data-halo-color="${appearance.color}" data-halo-name="${appearance.name}"`
+  const injected = html.replace("<html ", `<html ${attributes} `)
+  if (appearance.name === undefined) return injected
+  return injected.replace(
+    "<title data-sm>OpenCodeHalo</title>",
+    `<title data-sm>OpenCodeHalo - ${appearance.name}</title>`,
+  )
+}
+
+// Chrome names an installed PWA after the manifest name/short_name, so the label turns each fleet
+// machine into a visibly distinct installed app. A manifest that does not parse stays untouched.
+function renameApp(manifest: string, name: string | undefined) {
+  if (name === undefined) return manifest
+  const parsed = parse(manifest)
+  if (parsed === null || parsed === undefined || typeof parsed !== "object") return manifest
+  const branded = { ...parsed, name: `OpenCodeHalo - ${name}`, short_name: `OpenCodeHalo - ${name}` }
+  return JSON.stringify(branded)
 }
 
 // Icon URLs in the HTML and the web manifest point into the color directory the generator emitted

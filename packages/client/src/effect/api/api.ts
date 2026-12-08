@@ -3363,7 +3363,10 @@ export type ExperimentalConfigUpdateInput = {
     readonly env_secrets?: boolean | null | undefined
   }
   readonly halo?:
-    | { readonly color?: ("red" | "blue" | "green" | "white" | "yellow" | "cyan" | "magenta" | "violet") | undefined }
+    | {
+        readonly color?: ("red" | "blue" | "green" | "white" | "yellow" | "cyan" | "magenta" | "violet") | undefined
+        readonly name?: string | undefined
+      }
     | null
     | undefined
 }

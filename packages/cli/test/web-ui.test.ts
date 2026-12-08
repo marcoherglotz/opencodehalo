@@ -335,4 +335,56 @@ describe("web UI", () => {
       ).pipe(Effect.provide(NodeFileSystem.layer)),
     )
   })
+
+  test("appends the halo name label to the title, the html attribute and the manifest app name", async () => {
+    const config = await mkdtemp(path.join(root, "config-"))
+    await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "blue", name: "Q9" } }))
+    const shell =
+      '<html lang="en"><head><title data-sm>OpenCodeHalo</title><link rel="manifest" href="/site.webmanifest"></head><body>shell</body></html>'
+    const manifest = JSON.stringify({ name: "OpenCodeHalo", short_name: "OpenCodeHalo", icons: [] })
+
+    await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const transform = yield* WebUi.handler({
+            assets: { "index.html": shell, "site.webmanifest": manifest },
+            configDirectory: config,
+          })
+          const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
+          yield* http.serve(transform(Effect.succeed(HttpServerResponse.empty({ status: 404 }))))
+          const origin = HttpServer.formatAddress(http.address)
+
+          const html = yield* Effect.promise(() => fetch(`${origin}/`).then((r) => r.text()))
+          expect(html).toContain('data-halo-color="blue" data-halo-name="Q9"')
+          expect(html).toContain("<title data-sm>OpenCodeHalo - Q9</title>")
+
+          const branded = yield* Effect.promise(() => fetch(`${origin}/site.webmanifest`).then((r) => r.json()))
+          expect(branded.name).toBe("OpenCodeHalo - Q9")
+          expect(branded.short_name).toBe("OpenCodeHalo - Q9")
+        }),
+      ).pipe(Effect.provide(NodeFileSystem.layer)),
+    )
+
+    // Without a name the shell and the manifest stay byte-identical to the pre-feature output.
+    await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "blue" } }))
+    await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const transform = yield* WebUi.handler({
+            assets: { "index.html": shell, "site.webmanifest": manifest },
+            configDirectory: config,
+          })
+          const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
+          yield* http.serve(transform(Effect.succeed(HttpServerResponse.empty({ status: 404 }))))
+          const origin = HttpServer.formatAddress(http.address)
+
+          const html = yield* Effect.promise(() => fetch(`${origin}/`).then((r) => r.text()))
+          expect(html).not.toContain("data-halo-name")
+          expect(html).toContain("<title data-sm>OpenCodeHalo</title>")
+          const plain = yield* Effect.promise(() => fetch(`${origin}/site.webmanifest`).then((r) => r.text()))
+          expect(plain).toBe(manifest)
+        }),
+      ).pipe(Effect.provide(NodeFileSystem.layer)),
+    )
+  })
 })

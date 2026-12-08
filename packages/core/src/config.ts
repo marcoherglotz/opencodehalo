@@ -615,9 +615,7 @@ export const node = configured()
 
 function applyPatch(text: string, patch: Patch) {
   const withShell = patch.shell !== undefined ? editConfigJson(text, ["shell"], patch.shell ?? undefined) : text
-  // An absent patch field leaves that key untouched; null removes it from the document.
-  const withHalo =
-    patch.halo === undefined ? withShell : editConfigJson(withShell, ["halo", "color"], patch.halo?.color ?? undefined)
+  const withHalo = patch.halo === undefined ? withShell : applyHaloPatch(withShell, patch.halo)
   const withAgents = patch.agents
     ? Object.entries(patch.agents).reduce(
         (current, [id, agent]) =>
@@ -631,6 +629,20 @@ function applyPatch(text: string, patch: Patch) {
       : editConfigJson(withAgents, ["experimental", "mcp_apps"], patch.experimental.mcp_apps ?? undefined)
   if (patch.experimental?.env_secrets === undefined) return withMcpApps
   return editConfigJson(withMcpApps, ["experimental", "env_secrets"], patch.experimental.env_secrets ?? undefined)
+}
+
+function applyHaloPatch(text: string, haloPatch: Exclude<Patch["halo"], undefined>) {
+  // The halo keys are merged against the document's current halo object and written as one
+  // edit: two positional edits that both create the halo key would corrupt the document,
+  // and replacing the whole object would drop the field the patch does not mention. A null
+  // patch removes the halo key entirely.
+  const current =
+    haloPatch === null ? {} : ((parse(text) as { halo?: { color?: unknown; name?: unknown } } | null)?.halo ?? {})
+  const merged: Record<string, unknown> = { ...current }
+  if (haloPatch !== null && haloPatch.color !== undefined) merged.color = haloPatch.color
+  if (haloPatch !== null && haloPatch.name !== undefined) merged.name = haloPatch.name
+  Object.keys(merged).forEach((key) => merged[key] === undefined && delete merged[key])
+  return editConfigJson(text, ["halo"], Object.keys(merged).length ? merged : undefined)
 }
 
 function applyAgentModelPatch(text: string, id: string, model: string | null) {
