@@ -8,11 +8,11 @@ import { join, extname, relative, sep } from "node:path"
 import { tmpdir } from "node:os"
 import { fileURLToPath } from "node:url"
 import { build } from "vite"
-import { onDemandAsset, serviceWorker } from "../../vite.pwa"
+import { onDemandAsset, serverMutatedDocuments, serviceWorker } from "../../vite.pwa"
 
 type Site = {
   url: string
-  deploy: (fault?: "failed" | "html" | "corrupt" | "mixed-html" | "blocked") => void
+  deploy: (fault?: "failed" | "html" | "corrupt" | "mutated" | "blocked") => void
   legacy: () => void
   requests: string[]
   release: () => void
@@ -29,6 +29,7 @@ const fixture = test.extend<{ site: Site }, { builds: Record<string, Record<stri
           const root = join(directory, version)
           const outDir = join(root, "dist")
           await mkdir(join(root, "public", "nested"), { recursive: true })
+          await mkdir(join(root, "public", "icons", "prod", "red"), { recursive: true })
           await Promise.all(
             Object.entries({
               "index.html": `<html><head></head><body><h1>Loading</h1><label>Draft<textarea></textarea></label><button>Load lazy</button><output></output><script type="module" src="/main.js"></script></body></html>`,
@@ -41,6 +42,13 @@ const fixture = test.extend<{ site: Site }, { builds: Record<string, Record<stri
               "public/nested/data.json": JSON.stringify({ version }),
               "public/nested/font.woff2": `font-${version}`,
               "public/nested/module.wasm": Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]),
+              // The brand documents the CLI server rewrites per instance, in the shapes it rewrites.
+              "public/site.webmanifest": JSON.stringify({
+                name: "OpenCodeHalo",
+                icons: [{ src: "/icons/prod/favicon.ico", sizes: "48x48", type: "image/x-icon" }],
+              }),
+              "public/favicon.ico": Buffer.from(`${version} classic brand icon`),
+              "public/icons/prod/red/favicon.ico": Buffer.from(`${version} red brand icon`),
               "public/large.bin": Buffer.alloc(2 * 1024 * 1024 + 1, version === "old" ? 1 : 2),
               "public/_headers": "/*\n  Cache-Control: no-cache",
               "public/_redirects": "/* /index.html 200",
@@ -112,10 +120,20 @@ const fixture = test.extend<{ site: Site }, { builds: Record<string, Record<stri
         `)
       }
 
-      if (path === "/index.html" && state.fault === "mixed-html")
-        return void response.writeHead(200, { "content-type": "text/html" }).end(builds.old["/index.html"])
+      if (state.fault === "mutated" && (path === "/" || path === "/index.html" || path === "/site.webmanifest")) {
+        // Model the CLI server rewriting the documents per instance: halo attributes on the HTML
+        // tag, a renamed manifest with color-scoped icon URLs. These bytes can never match the
+        // build-time integrity, so the documents must stay out of the precache.
+        const html = path !== "/site.webmanifest"
+        const body = (html ? builds[state.version]["/index.html"] : builds[state.version]["/site.webmanifest"]).toString()
+        const mutated = html
+          ? body.replace("<head>", '<head data-halo-color="red">')
+          : body.replace("OpenCodeHalo", "OpenCodeHalo - L9").replace("/icons/prod/", "/icons/prod/red/")
 
-      if (path === "/large.bin" && state.fault && state.fault !== "mixed-html") {
+        return void response.writeHead(200, { "content-type": html ? "text/html" : "application/manifest+json" }).end(mutated)
+      }
+
+      if (path === "/large.bin" && state.fault && state.fault !== "mutated") {
         if (state.fault === "blocked") return void blocked.push(response)
 
         if (state.fault === "failed") return void response.writeHead(503).end("Unavailable")
@@ -211,14 +229,32 @@ async function waiting(page: Page) {
     .toBe("installed")
 }
 
+async function precached(page: Page) {
+  return page.evaluate(async () =>
+    (
+      await Promise.all(
+        (await caches.keys()).map(async (name) =>
+          (await (await caches.open(name)).keys()).map((request) => new URL(request.url).pathname),
+        ),
+      )
+    )
+      .flat()
+      .sort(),
+  )
+}
+
 fixture(
-  "opens an uncached route offline and executes never-used nested lazy chunks",
+  "sends every navigation to the server and serves precached lazy chunks offline",
   async ({ page, context, site }) => {
     await install(page, site.url)
-    await expect(page.getByRole("status")).toBeEmpty()
+    // Without a navigation fallback an uncached route cannot load offline: the app is server-bound,
+    // so an offline shell is not a contract. Precached assets still serve the running tab offline.
     await context.setOffline(true)
+    expect(await page.goto(`${site.url}/workspace/never-visited`).catch(() => null)).toBeNull()
+    await context.setOffline(false)
     await page.goto(`${site.url}/workspace/never-visited`)
     await expect(page.getByRole("heading")).toHaveText("old")
+    await context.setOffline(true)
     await page.getByRole("button", { name: "Load lazy" }).click()
     await expect(page.getByRole("status")).toHaveText("old nested lazy loaded")
   },
@@ -233,6 +269,13 @@ fixture(
     }
 
     await install(page, site.url)
+    // The documents the CLI server rewrites per instance stay out of the precache, so their live
+    // bytes always win; the static build files are precached with integrity as before.
+    const cached = await precached(page)
+    expect(cached).not.toContain("/index.html")
+    expect(cached).not.toContain("/site.webmanifest")
+    expect(cached).not.toContain("/favicon.ico")
+    expect(cached).not.toContain("/icons/prod/red/favicon.ico")
     const files = ["/nested/data.json", "/nested/font.woff2", "/nested/module.wasm", "/large.bin"]
     await context.setOffline(true)
 
@@ -294,17 +337,19 @@ fixture(
         }),
       )
       .toEqual({ waiting: false, active: "activated" })
-    await context.setOffline(true)
+    // Navigations reach the server, so the reopened tab gets its HTML there; the offline lazy load
+    // below proves the new worker's precache is what serves the new build's chunks.
     const observer = await context.newPage()
     await observer.goto(`${site.url}/workspace/reopened`)
     await expect(observer.getByRole("heading")).toHaveText("new")
+    await context.setOffline(true)
     await observer.getByRole("button", { name: "Load lazy" }).click()
     await expect(observer.getByRole("status")).toHaveText("new nested lazy loaded")
   },
 )
 
-for (const fault of ["failed", "html", "corrupt", "mixed-html"] as const) {
-  fixture(`retains the old complete build when a precache download is ${fault}`, async ({ page, context, site }) => {
+for (const fault of ["failed", "html", "corrupt"] as const) {
+  fixture(`retains the old complete build when a precache download is ${fault}`, async ({ page, site }) => {
     await install(page, site.url)
     await page.getByLabel("Draft").fill("Still editing")
     site.deploy(fault)
@@ -312,29 +357,50 @@ for (const fault of ["failed", "html", "corrupt", "mixed-html"] as const) {
     await expect.poll(() => worker.evaluate((worker) => worker.state)).toBe("redundant")
     expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting)).toBeNull()
     await expect(page.getByLabel("Draft")).toHaveValue("Still editing")
-    await context.setOffline(true)
-    await page.goto(`${site.url}/workspace/after-failure`)
-    await expect(page.getByRole("heading")).toHaveText("old")
+    // The old worker stays active, so the running tab keeps its complete old build from the precache.
+    expect(
+      await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state),
+    ).toBe("activated")
     await page.getByRole("button", { name: "Load lazy" }).click()
     await expect(page.getByRole("status")).toHaveText("old nested lazy loaded")
   })
 }
 
-fixture("does not expose new HTML while a precache download is blocked", async ({ page, context, site }) => {
+fixture("keeps the old worker active while a precache download is blocked", async ({ page, context, site }) => {
   await install(page, site.url)
   site.requests.length = 0
   site.deploy("blocked")
   const worker = await update(page)
   await expect.poll(() => site.requests.includes("/large.bin")).toBe(true)
   expect(await worker.evaluate((worker) => worker.state)).toBe("installing")
+  // Navigations reach the server, so a second tab already gets the new build's HTML while the new
+  // worker is still installing; the old worker keeps its own tab on the old build until it closes.
   const second = await context.newPage()
   await second.goto(`${site.url}/workspace/during-install`)
-  await expect(second.getByRole("heading")).toHaveText("old")
+  await expect(second.getByRole("heading")).toHaveText("new")
   site.release()
   await waiting(page)
-  await second.reload()
-  await expect(second.getByRole("heading")).toHaveText("old")
+  await expect(page.getByRole("heading")).toHaveText("old")
 })
+
+fixture(
+  "installs completely when the server rewrites the HTML and the manifest",
+  async ({ page, site }) => {
+    await install(page, site.url)
+    site.deploy("mutated")
+    const worker = await update(page)
+    // The rewritten documents are not precached, so their build-time integrity cannot abort the
+    // install and leave the old worker stuck forever: the new worker reaches "installed" and waits.
+    await waiting(page)
+    expect(await worker.evaluate((worker) => worker.state)).toBe("installed")
+    await page.reload()
+    await expect(page.getByRole("heading")).toHaveText("new")
+    expect(await page.content()).toContain('data-halo-color="red"')
+    const manifest = await page.evaluate(async () => await (await fetch("/site.webmanifest")).json())
+    expect(manifest.name).toBe("OpenCodeHalo - L9")
+    expect(manifest.icons[0].src).toBe("/icons/prod/red/favicon.ico")
+  },
+)
 
 fixture("upgrades the legacy shared precache only after old tabs close", async ({ page, context, site, builds }) => {
   site.legacy()
@@ -360,9 +426,10 @@ fixture("upgrades the legacy shared precache only after old tabs close", async (
   await expect
     .poll(() => observer.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
     .toBe(false)
-  await context.setOffline(true)
+  // Navigations reach the server; the offline lazy load proves the new precache serves the new build.
   await observer.goto(`${site.url}/workspace/legacy-upgraded`)
   await expect(observer.getByRole("heading")).toHaveText("new")
+  await context.setOffline(true)
   await observer.getByRole("button", { name: "Load lazy" }).click()
   await expect(observer.getByRole("status")).toHaveText("new nested lazy loaded")
 })
@@ -393,11 +460,18 @@ test("the production build precaches every deployable file except on-demand Offi
     .map((entry) => "/" + relative(fileURLToPath(directory), join(entry.parentPath, entry.name)).split(sep).join("/"))
     .filter((path) => !path.endsWith(".map") && !["/_headers", "/_redirects", "/sw.js"].includes(path))
 
-  const files = deployable.filter((path) => !onDemandAsset(path))
+  // Mirrors the serverMutatedDocuments globs in vite.pwa.ts; the exact-set assertion below fails
+  // if the two ever drift.
+  const serverMutated = (file: string) =>
+    serverMutatedDocuments.some((glob) => file.startsWith(glob.replace(/\/?\*+$/, "")))
+  const files = deployable.filter((path) => !onDemandAsset(path) && !serverMutated(path.slice(1)))
 
   expect(files.length).toBeGreaterThan(1)
   // The Office engines ship but load on demand, so a build without them would make this exclusion vacuous.
   expect(deployable.some((path) => path.endsWith(".wasm") && onDemandAsset(path))).toBe(true)
+  // The build ships the documents the server rewrites, so their exclusion is not vacuous either.
+  expect(deployable.some((path) => path === "/index.html" || path === "/site.webmanifest")).toBe(true)
+  expect(deployable.some((path) => path.startsWith("/icons/"))).toBe(true)
 
   const server = createServer(async (request, response) => {
     const path = new URL(request.url ?? "/", "http://localhost").pathname
@@ -432,24 +506,17 @@ test("the production build precaches every deployable file except on-demand Offi
       await navigator.serviceWorker.register("/sw.js")
       await navigator.serviceWorker.ready
     })
+    // The page opened before registration is uncontrolled until it reloads into the active worker.
+    await page.reload()
 
-    const cached = await page.evaluate(async () =>
-      (
-        await Promise.all(
-          (await caches.keys()).map(async (name) =>
-            (await (await caches.open(name)).keys()).map((request) => new URL(request.url).pathname),
-          ),
-        )
-      )
-        .flat()
-        .sort(),
-    )
+    const cached = await precached(page)
 
     expect(cached).toEqual(files.sort())
+    // Offline, a precached static asset still serves; navigations go to the server and fail offline.
     await context.setOffline(true)
-    const response = await page.goto(`${url}/workspace/offline-probe`)
-    expect(response?.fromServiceWorker()).toBe(true)
-    expect(await response?.text()).toBe(await readFile(new URL("index.html", directory), "utf8"))
+    const asset = files.find((path) => path.startsWith("/_assets/") && path.endsWith(".js"))
+    expect(asset).toBeDefined()
+    expect(await page.evaluate(async (asset) => (await fetch(asset)).ok, asset!)).toBe(true)
   } finally {
     server.closeAllConnections()
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))

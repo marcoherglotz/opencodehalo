@@ -13,29 +13,34 @@ export function onDemandAsset(path: string) {
   return officeAsset.test(path)
 }
 
+// The CLI server rewrites these documents per instance: it injects the halo color and name into
+// index.html, renames the app and colorizes the icon URLs in site.webmanifest, and serves the
+// brand icons from the color directory the asset pipeline emitted. Their served bytes can never
+// match the build-time integrity below, and one integrity mismatch aborts the whole precache
+// install: the worker update bricks, and an installed worker keeps serving its stale brand
+// forever. They always come from the network instead. Navigations therefore reach the server too
+// (no navigateFallback): the app is server-bound, an offline shell is worthless, and the server
+// answers every route, including the ones an old precached shell used to hijack.
+export const serverMutatedDocuments = [
+  "index.html",
+  "site.webmanifest",
+  "icons/**",
+  "favicon*",
+  "apple-touch-icon*",
+  "web-app-manifest-*",
+]
+
 export function serviceWorker(directory: string) {
   return VitePWA({
     strategies: "generateSW",
     registerType: "prompt",
     injectRegister: false,
     manifest: false,
-    integration: {
-      // The fallback and denylist follow Vite's resolved `base`, such as `/opencode/` for `vite build --base=/opencode/`.
-      configureOptions(config, options) {
-        const prefix = config.base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-
-        options.workbox = {
-          ...options.workbox,
-          navigateFallback: `${config.base}index.html`,
-          // Pairing links must reach the server so it can set the session cookie.
-          navigateFallbackDenylist: [
-            new RegExp(`^${prefix}(?:api|auth)(?:/|$)`),
-            new RegExp(`^${prefix}(?:_assets|assets)(?:/|$)`),
-          ],
-        }
-      },
-    },
     workbox: {
+      // vite-plugin-pwa defaults navigateFallback to index.html; keep it unset. The shell is no
+      // longer precached, and a fallback naming a non-precached file makes the generated worker
+      // throw non-precached-url while its script evaluates, so it could never install.
+      navigateFallback: undefined,
       // Workbox runs after Sentry's upload and cleanup, so do not publish an unuploaded map.
       sourcemap: false,
       globDirectory: directory,
@@ -45,7 +50,7 @@ export function serviceWorker(directory: string) {
       inlineWorkboxRuntime: true,
       // Include lazy chunks and non-JS dependencies, not just the startup bundle.
       globPatterns: ["**/*"],
-      globIgnores: ["**/*.map", "_headers", "_redirects"],
+      globIgnores: ["**/*.map", "_headers", "_redirects", ...serverMutatedDocuments],
       maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
       manifestTransforms: [
         async (entries) => ({
@@ -54,8 +59,9 @@ export function serviceWorker(directory: string) {
               .filter((entry) => !onDemandAsset(entry.url))
               .map(async (entry) => ({
               ...entry,
-              // A revision labels a cache entry; integrity rejects mixed deployments
-              // and HTML fallback responses instead of installing a broken build.
+              // A revision labels a cache entry; integrity rejects mixed deployments of the
+              // static build. The server-mutated documents are excluded above, because their
+              // served bytes differ from these bytes on every response.
               integrity: `sha256-${createHash("sha256")
                 .update(await readFile(resolve(directory, entry.url)))
                 .digest("base64")}`,
