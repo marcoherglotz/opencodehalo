@@ -44,9 +44,12 @@ export function serviceWorker(directory: string) {
       // Workbox runs after Sentry's upload and cleanup, so do not publish an unuploaded map.
       sourcemap: false,
       globDirectory: directory,
-      clientsClaim: false,
-      // Keep each open tab on its complete build until all old clients close.
-      skipWaiting: false,
+      // Brand freshness and self-healing beat the atomic-deploy protection here: that protection
+      // never worked on this fork anyway (server-mutated docs broke integrity installs), assets
+      // are content-hashed, and a single-operator LAN fleet tolerates one reload after a deploy.
+      // A tab mid-session may 404 a lazy chunk until it reloads - the accepted trade-off.
+      clientsClaim: true,
+      skipWaiting: true,
       inlineWorkboxRuntime: true,
       // Include lazy chunks and non-JS dependencies, not just the startup bundle.
       globPatterns: ["**/*"],

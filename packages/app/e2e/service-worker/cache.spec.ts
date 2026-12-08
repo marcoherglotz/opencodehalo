@@ -223,12 +223,6 @@ async function update(page: Page) {
   })
 }
 
-async function waiting(page: Page) {
-  await expect
-    .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting?.state))
-    .toBe("installed")
-}
-
 async function precached(page: Page) {
   return page.evaluate(async () =>
     (
@@ -296,7 +290,7 @@ fixture(
 )
 
 fixture(
-  "keeps drafts and removed old lazy chunks until every controlled tab closes",
+  "activates immediately and serves the new build to reloaded tabs",
   async ({ page, context, site, builds }) => {
     await install(page, site.url)
     const second = await context.newPage()
@@ -305,46 +299,25 @@ fixture(
     await second.getByLabel("Draft").fill("Keep this unsent prompt")
 
     site.deploy()
-    const created = context.waitForEvent("serviceworker")
     const worker = await update(page)
-    const replacement = await created
-    await waiting(page)
-    expect(await worker.evaluate((worker) => worker.state)).toBe("installed")
+    // Immediate takeover: the new worker activates while both tabs are still open.
+    await expect.poll(() => worker.evaluate((worker) => worker.state)).toBe("activated")
+    // Claiming does not reload the open tabs, so their DOM and drafts survive ...
     await expect(second.getByLabel("Draft")).toHaveValue("Keep this unsent prompt")
-    await page.close()
-    await waiting(second)
     await expect(second.getByRole("heading")).toHaveText("old")
-    await expect(second.getByLabel("Draft")).toHaveValue("Keep this unsent prompt")
-
+    // ... but the old build's chunks are gone with the old precache: a mid-session lazy load 404s
+    // until the tab reloads, the accepted trade-off of immediate takeover.
     const removed = Object.keys(builds.old).find((path) => path.includes("/nested-") && path.endsWith(".js"))
     expect(removed).toBeDefined()
     expect((await second.request.get(`${site.url}${removed}`)).status()).toBe(404)
     await second.getByRole("button", { name: "Load lazy" }).click()
-    await expect(second.getByRole("status")).toHaveText("old nested lazy loaded")
-    await expect(second.getByLabel("Draft")).toHaveValue("Keep this unsent prompt")
-    await second.close()
-
-    await expect
-      .poll(() =>
-        replacement.evaluate(() => {
-          // This runs in the service worker, whose global scope holds its registration.
-          const registration =
-            "registration" in self && self.registration instanceof ServiceWorkerRegistration
-              ? self.registration
-              : undefined
-
-          return { waiting: !!registration?.waiting, active: registration?.active?.state }
-        }),
-      )
-      .toEqual({ waiting: false, active: "activated" })
-    // Navigations reach the server, so the reopened tab gets its HTML there; the offline lazy load
-    // below proves the new worker's precache is what serves the new build's chunks.
-    const observer = await context.newPage()
-    await observer.goto(`${site.url}/workspace/reopened`)
-    await expect(observer.getByRole("heading")).toHaveText("new")
+    await expect(second.getByRole("status")).toBeEmpty()
+    await second.reload()
+    await expect(second.getByRole("heading")).toHaveText("new")
+    // Offline, the new worker's precache serves the new build's chunks to the reloaded tab.
     await context.setOffline(true)
-    await observer.getByRole("button", { name: "Load lazy" }).click()
-    await expect(observer.getByRole("status")).toHaveText("new nested lazy loaded")
+    await second.getByRole("button", { name: "Load lazy" }).click()
+    await expect(second.getByRole("status")).toHaveText("new nested lazy loaded")
   },
 )
 
@@ -379,7 +352,9 @@ fixture("keeps the old worker active while a precache download is blocked", asyn
   await second.goto(`${site.url}/workspace/during-install`)
   await expect(second.getByRole("heading")).toHaveText("new")
   site.release()
-  await waiting(page)
+  // Immediate takeover once the download completes: the worker activates without waiting for
+  // old tabs, and claiming does not reload them, so the running tab keeps its old DOM.
+  await expect.poll(() => worker.evaluate((worker) => worker.state)).toBe("activated")
   await expect(page.getByRole("heading")).toHaveText("old")
 })
 
@@ -390,9 +365,8 @@ fixture(
     site.deploy("mutated")
     const worker = await update(page)
     // The rewritten documents are not precached, so their build-time integrity cannot abort the
-    // install and leave the old worker stuck forever: the new worker reaches "installed" and waits.
-    await waiting(page)
-    expect(await worker.evaluate((worker) => worker.state)).toBe("installed")
+    // install and leave the old worker stuck forever: the new worker installs and activates.
+    await expect.poll(() => worker.evaluate((worker) => worker.state)).toBe("activated")
     await page.reload()
     await expect(page.getByRole("heading")).toHaveText("new")
     expect(await page.content()).toContain('data-halo-color="red"')
@@ -402,7 +376,7 @@ fixture(
   },
 )
 
-fixture("upgrades the legacy shared precache only after old tabs close", async ({ page, context, site, builds }) => {
+fixture("upgrades the legacy shared precache immediately and claims open clients", async ({ page, context, site, builds }) => {
   site.legacy()
   const observer = await context.newPage()
   await observer.goto(`${site.url}/observer.html`)
@@ -417,21 +391,29 @@ fixture("upgrades the legacy shared precache only after old tabs close", async (
     ).put(entry!, new Response("<html>stale fallback</html>", { headers: { "content-type": "text/html" } }))
   }, entry)
   site.deploy()
-  await update(page)
-  await waiting(page)
+  const worker = await update(page)
+  // Immediate takeover: the new worker activates while the legacy worker's tabs are still open,
+  // and claiming does not reload them, so the draft survives until the tab reloads itself.
+  await expect.poll(() => worker.evaluate((worker) => worker.state)).toBe("activated")
   await expect(page.getByLabel("Draft")).toHaveValue("Legacy unsent prompt")
-  await page.getByRole("button", { name: "Load lazy" }).click()
-  await expect(page.getByRole("status")).toHaveText("old nested lazy loaded")
-  await page.close()
-  await expect
-    .poll(() => observer.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
-    .toBe(false)
-  // Navigations reach the server; the offline lazy load proves the new precache serves the new build.
-  await observer.goto(`${site.url}/workspace/legacy-upgraded`)
-  await expect(observer.getByRole("heading")).toHaveText("new")
-  await context.setOffline(true)
-  await observer.getByRole("button", { name: "Load lazy" }).click()
-  await expect(observer.getByRole("status")).toHaveText("new nested lazy loaded")
+  // Claiming reaches every open client in scope, including the page that opened before any worker.
+  expect(await observer.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  // The legacy precache's outdated entries are dropped on activation: the old build's entry
+  // chunk is gone from the shared precache the legacy worker filled under the same name.
+  const outdated = Object.keys(builds.old).find((path) => path.includes("/index-") && path.endsWith(".js"))
+  expect(outdated).toBeDefined()
+  expect(
+    await page.evaluate(async (outdated) => {
+      const name = (await caches.keys()).find((name) => name.includes("precache"))
+      return !(await (await caches.open(name!)).match(outdated!))
+    }, outdated),
+  ).toBe(true)
+  // The stale runtime-cache entry never reaches the page: the precache serves the real bytes.
+  expect(await page.evaluate(async (entry) => await (await fetch(entry!)).text(), entry)).not.toContain(
+    "stale fallback",
+  )
+  await page.reload()
+  await expect(page.getByRole("heading")).toHaveText("new")
 })
 
 fixture("does not substitute cached HTML for API or missing asset navigations", async ({ page, site }) => {
