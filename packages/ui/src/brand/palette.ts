@@ -34,6 +34,22 @@ export function isHaloColorId(id: string): id is HaloColorId {
   return Object.hasOwn(HALO_COLORS, id)
 }
 
+/**
+ * The readable ink for text painted on a halo hex: WCAG relative luminance over the sRGB-
+ * linearized channels (L = 0.2126R + 0.7152G + 0.0722B), black when L > 0.45 else white.
+ * Derived from the frozen hex table instead of a per-entry field, so a palette change
+ * re-derives every contrast automatically. Badge contrast is judged on the mid stop, the
+ * dominant gradient color.
+ */
+export function haloInk(hex: string): "#ffffff" | "#000000" {
+  const value = Number.parseInt(hex.slice(1), 16)
+  const linear = (shift: number) => {
+    const channel = ((value >> shift) & 255) / 255
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0) > 0.45 ? "#000000" : "#ffffff"
+}
+
 // SAFETY: Object.keys of a Record keyed by HaloColorId yields exactly those keys
 export const haloColorIds = Object.keys(HALO_COLORS) as HaloColorId[]
 

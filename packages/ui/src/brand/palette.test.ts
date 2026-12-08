@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { HALO_COLORS, isHaloColorId } from "./palette"
+import { HALO_COLORS, haloInk, isHaloColorId } from "./palette"
 
 // The frozen contract (docs/halo-colors-plan.md §1): eight ids, three stops each, accent = mid.
 const contract = {
@@ -46,8 +46,29 @@ describe("HALO_COLORS", () => {
   })
 })
 
-describe("isHaloColorId", () => {
-  test("accepts every id", () => {
+// The badge ink is derived from the frozen mids, not stored per entry: bright mids (white, yellow)
+// take black ink, every dark fire mid takes white.
+describe("haloInk", () => {
+  const expected: Record<string, "#ffffff" | "#000000"> = {
+    red: "#ffffff",
+    blue: "#ffffff",
+    green: "#ffffff",
+    white: "#000000",
+    yellow: "#000000",
+    cyan: "#ffffff",
+    magenta: "#ffffff",
+    violet: "#ffffff",
+  }
+
+  test("judges every palette mid stop", () => {
+    for (const [id, ink] of Object.entries(expected)) {
+      // SAFETY: the table is pinned to the palette's keys.
+      expect(haloInk(HALO_COLORS[id as keyof typeof HALO_COLORS].mid), `${id} mid`).toBe(ink)
+    }
+  })
+})
+
+describe("isHaloColorId", () => {  test("accepts every id", () => {
     for (const id of Object.keys(HALO_COLORS)) {
       expect(isHaloColorId(id)).toBe(true)
     }

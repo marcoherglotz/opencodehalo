@@ -76,9 +76,18 @@
   --project-avatar-border: var(--v2-avatar-border-purple);
 }
 
+/*
+ * The default letter badge is the brand surface: the fire gradient with the wordmark's geometry,
+ * the palette's contrast ink, and the dark stop as the inset edge. Image and generated avatars
+ * keep their own backing - their [data-has-image] / [data-generated] rules come later and reset
+ * background and shadow.
+ */
 [data-slot="project-avatar-surface"][data-variant="gray"] {
   --project-avatar-bg: var(--v2-avatar-bg-gray);
-  --project-avatar-border: var(--v2-avatar-border-gray);
+  --project-avatar-border: var(--halo-fire-bottom);
+  background: linear-gradient(180deg, var(--halo-fire-top) 0%, var(--halo-fire-mid) 45%, var(--halo-fire-bottom) 100%);
+  color: var(--halo-ink);
+  text-shadow: none;
 }
 
 [data-slot="project-avatar-surface"][data-variant="outline"] {
