@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
+import { expect, test, type APIRequestContext, type APIResponse, type Page } from "@playwright/test"
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import path from "node:path"
@@ -103,6 +103,10 @@ async function rawHtml(request: APIRequestContext) {
   return (await request.get(`${base}/`, { headers: authHeaders() })).text()
 }
 
+function servedTitle(html: string) {
+  return /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1]
+}
+
 // The hrefs a browser actually follows: <link rel=icon>, <link rel=apple-touch-icon>,
 // <link rel=manifest>. Pre-feature they are the flat /icons/<channel>/ set; after the feature the
 // favicon and apple-touch hrefs point into the color dir while the manifest URL stays stable.
@@ -137,23 +141,24 @@ function iconChannel(html: string) {
 // Pre-feature the manifest and the icon set were served with `max-age=31536000, immutable`, so a
 // browser that cached them there kept the stale copy for a year without revalidating - which is
 // what killed the PWA install offer after the color deploy. Color-dir assets and the manifest must
-// therefore always revalidate.
-async function expectRevalidate(response: { headerValue(name: string): Promise<string | null> }) {
-  const cacheControl = await response.headerValue("cache-control")
-  expect(cacheControl ?? "", "manifest and halo icons must revalidate").toContain("no-cache")
+// therefore always revalidate. (APIResponse exposes headers() as a plain map; there is no
+// headerValue() on it in the pinned Playwright 1.60.0.)
+function expectRevalidate(response: APIResponse) {
+  const cacheControl = response.headers()["cache-control"] ?? ""
+  expect(cacheControl, "manifest and halo icons must revalidate").toContain("no-cache")
 }
 
 async function assetSha256(request: APIRequestContext, url: string) {
   const response = await request.get(url, { headers: authHeaders() })
   expect(response.status(), `${servedName(url)} is served`).toBe(200)
-  await expectRevalidate(response)
+  expectRevalidate(response)
   return sha256(Buffer.from(await response.body()))
 }
 
 async function manifestIconUrls(request: APIRequestContext, manifestHref: string) {
   const response = await request.get(absoluteUrl(manifestHref), { headers: authHeaders() })
   expect(response.status()).toBe(200)
-  await expectRevalidate(response)
+  expectRevalidate(response)
   const manifest = await response.json()
   return (manifest.icons as { src: string }[]).map((icon) => absoluteUrl(icon.src))
 }
@@ -465,8 +470,7 @@ test("halo.name: served HTML carries data-halo-name and the rewritten title (a)"
   const color = await configColor(request)
   // Contract: data-halo-name sits on <html> right after data-halo-color.
   expect(html).toContain(`data-halo-color="${color}" data-halo-name="${instanceName}"`)
-  const title = /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1]
-  expect(title, "static <title> in the served HTML").toBe(`OpenCodeHalo - ${instanceName}`)
+  expect(servedTitle(html), "static <title> in the served HTML").toBe(`OpenCodeHalo - ${instanceName}`)
 })
 
 test("halo.name: manifest name and short_name carry the instance label (b)", async ({ request }) => {
@@ -491,7 +495,9 @@ test("halo.name: runtime document.title carries the instance label (c)", async (
 
 test("halo.name: PATCH round trip keeps halo.color and restores the entry name (d)", async ({ request }) => {
   nameGate()
-  const colorBefore = await configColor(request)
+  // A color is always configured by the time this test runs (the matrix and settings ran first);
+  // the fallback only types the unset case away, mirroring the capture test.
+  const colorBefore = (await configColor(request)) ?? "red"
 
   await setConfigName(request, "QA1")
   await expect.poll(() => configName(request), { timeout: 5_000 }).toBe("QA1")
@@ -499,12 +505,37 @@ test("halo.name: PATCH round trip keeps halo.color and restores the entry name (
   // Explicit product contract: writing halo.name must not drop halo.color.
   expect(await configColor(request), "PATCH halo.name must not drop halo.color").toBe(colorBefore)
 
-  // Back to the entry name; "" is the contract's off value, and an unset entry restores as off.
-  await setConfigName(request, originalName ?? "")
-  await expect.poll(() => configName(request) ?? "", { timeout: 5_000 }).toBe(originalName ?? "")
-  const restored = await rawHtml(request)
-  if (originalName) expect(restored).toContain(`data-halo-name="${originalName}"`)
-  else expect(restored).not.toContain("data-halo-name")
+  // Explicit off: the PATCH merge stores "" (only null removes a key) and sanitizeName maps ""
+  // to no label, so the served HTML drops data-halo-name and the title is the plain product name.
+  await setConfigName(request, "")
+  await expect.poll(() => configName(request) ?? "", { timeout: 5_000 }).toBe("")
+  const off = await rawHtml(request)
+  expect(off).not.toContain("data-halo-name")
+  expect(servedTitle(off), "plain title while the label is off").toBe("OpenCodeHalo")
+
+  // Restore the entry state. An explicit entry name restores by writing it back. An unset entry
+  // means "derived from the hostname": PATCH cannot remove a single halo key ("" is the off
+  // value, not a delete), so the section is dropped with halo:null and rebuilt with the entry
+  // color - leaving halo.name absent, i.e. derived again.
+  if (originalName) {
+    await setConfigName(request, originalName)
+    await expect.poll(() => configName(request), { timeout: 5_000 }).toBe(originalName)
+    expect(await rawHtml(request)).toContain(`data-halo-name="${originalName}"`)
+  } else {
+    const clear = await request.patch(`${base}/api/experimental/config`, {
+      headers: { ...authHeaders(), "content-type": "application/json" },
+      data: { halo: null },
+    })
+    expect(clear.status(), "PATCH halo=null").toBe(204)
+    await setConfigColor(request, colorBefore)
+    await expectConfigColor(request, colorBefore)
+    await expect.poll(() => configName(request), { timeout: 5_000 }).toBeUndefined()
+    const restored = await rawHtml(request)
+    expect(restored).toContain(`data-halo-name="${instanceName}"`)
+    expect(servedTitle(restored), "derived title after restoring the unset entry").toBe(
+      `OpenCodeHalo - ${instanceName}`,
+    )
+  }
 })
 
 test("restore the config color found on entry (9)", async ({ request }) => {
