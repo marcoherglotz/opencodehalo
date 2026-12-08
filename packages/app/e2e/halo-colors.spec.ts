@@ -127,15 +127,26 @@ function iconChannel(html: string) {
   return process.env.HALO_ICON_CHANNEL ?? derived ?? "prod"
 }
 
+// Pre-feature the manifest and the icon set were served with `max-age=31536000, immutable`, so a
+// browser that cached them there kept the stale copy for a year without revalidating - which is
+// what killed the PWA install offer after the color deploy. Color-dir assets and the manifest must
+// therefore always revalidate.
+async function expectRevalidate(response: { headerValue(name: string): Promise<string | null> }) {
+  const cacheControl = await response.headerValue("cache-control")
+  expect(cacheControl ?? "", "manifest and halo icons must revalidate").toContain("no-cache")
+}
+
 async function assetSha256(request: APIRequestContext, url: string) {
   const response = await request.get(url, { headers: authHeaders() })
   expect(response.status(), `${servedName(url)} is served`).toBe(200)
+  await expectRevalidate(response)
   return sha256(Buffer.from(await response.body()))
 }
 
 async function manifestIconUrls(request: APIRequestContext, manifestHref: string) {
   const response = await request.get(absoluteUrl(manifestHref), { headers: authHeaders() })
   expect(response.status()).toBe(200)
+  await expectRevalidate(response)
   const manifest = await response.json()
   return (manifest.icons as { src: string }[]).map((icon) => absoluteUrl(icon.src))
 }
