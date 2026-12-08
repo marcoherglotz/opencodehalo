@@ -133,7 +133,10 @@ string overrides it, `""` disables the label. The server injects `data-halo-name
 rewrites the static `<title>` and the manifest; `haloBrand()` (`packages/app/src/halo-brand.ts`)
 feeds the reactive titles. `PATCH /api/experimental/config` merges the `halo` object, so writing
 one key never drops the other. The Settings swatch row stays disabled until the server value has
-loaded — a click before that would land on the default color, not the instance's.
+loaded — a click before that would land on the default color, not the instance's. The gray project
+letter badge (session tabs, sidebar) paints with the same fire gradient; its letter reads white or
+black via `--halo-ink`, which `haloInk()` derives from the mid stop's WCAG luminance (light colors
+like yellow and white get black ink).
 
 ### 1.9 Session pause at step boundaries
 
