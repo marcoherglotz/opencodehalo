@@ -28,6 +28,7 @@ import { errorMessage } from "@/shell/layout/helpers"
 import {
   createOptimisticSettingState,
   selectSettingMeta,
+  selectSettingReady,
   selectSettingValue,
   transitionOptimisticSetting,
   type OptimisticSettingEffect,
@@ -95,6 +96,7 @@ export function createOptimisticSetting<T, M, S>(options: {
   return {
     value: () => selectSettingValue(state()),
     meta: () => selectSettingMeta(state()),
+    ready: () => selectSettingReady(state()),
     select: (value: T) => dispatch({ type: "write.requested", value }),
   }
 }
@@ -197,6 +199,7 @@ export function createServerHaloColorController(server: Accessor<ServerConnectio
 
   return {
     current: setting.value,
+    ready: setting.ready,
     select: setting.select,
   }
 }

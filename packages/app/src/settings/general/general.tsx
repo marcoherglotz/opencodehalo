@@ -128,12 +128,14 @@ export const HaloColorSetting: Component<{ controller: HaloColorController }> = 
               type="button"
               role="radio"
               aria-checked={props.controller.current() === id}
+              disabled={!props.controller.ready()}
               data-action="settings-halo-color"
               aria-label={language.t(`settings.general.row.haloColor.color.${id}`)}
               title={language.t(`settings.general.row.haloColor.color.${id}`)}
               onClick={() => props.controller.select(id)}
               classList={{
-                "size-6 shrink-0 cursor-pointer rounded-full": true,
+                "size-6 shrink-0 rounded-full": true,
+                "cursor-pointer": props.controller.ready(),
                 "border-2 border-v2-border-border-strong": props.controller.current() === id,
                 "border border-v2-border-border-base": props.controller.current() !== id,
               }}

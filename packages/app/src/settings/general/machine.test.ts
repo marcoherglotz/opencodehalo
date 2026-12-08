@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   createOptimisticSettingState,
   selectSettingMeta,
+  selectSettingReady,
   selectSettingValue,
   transitionOptimisticSetting,
   type OptimisticSettingEffect,
@@ -122,9 +123,9 @@ describe("optimistic setting machine", () => {
     const stale = transitionOptimisticSetting(switched.state, { type: "write.failed", attempt: 2, message: "" })
     expect(stale.state).toBe(switched.state)
     expect(stale.effects).toEqual([])
-    expect(transitionOptimisticSetting(switched.state, { type: "load.succeeded", attempt: 1, value: "x", meta: [] }).state).toBe(
-      switched.state,
-    )
+    expect(
+      transitionOptimisticSetting(switched.state, { type: "load.succeeded", attempt: 1, value: "x", meta: [] }).state,
+    ).toBe(switched.state)
 
     const read = replay([{ type: "load.succeeded", attempt: 3, value: "fish", meta: [] }], switched.state)
     expect(selectSettingValue(read.state)).toBe("fish")
@@ -184,5 +185,18 @@ describe("optimistic setting machine", () => {
     const ignored = transitionOptimisticSetting(disabled.state, { type: "write.requested", value: "bash" })
     expect(ignored.state).toBe(disabled.state)
     expect(ignored.effects).toEqual([])
+  })
+
+  test("the control is ready only once the first value read settles", () => {
+    expect(selectSettingReady(createOptimisticSettingState("", []))).toBe(false)
+    expect(selectSettingReady(replay([{ type: "source.synced", source: "server-a" }]).state)).toBe(false)
+    expect(selectSettingReady(replay(loaded).state)).toBe(true)
+    expect(selectSettingReady(replay([...loaded, { type: "write.requested", value: "bash" }]).state)).toBe(true)
+
+    const failed = replay([
+      { type: "source.synced", source: "server-a" },
+      { type: "load.failed", attempt: 1 },
+    ])
+    expect(selectSettingReady(failed.state)).toBe(true)
   })
 })

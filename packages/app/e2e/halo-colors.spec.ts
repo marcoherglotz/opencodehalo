@@ -439,6 +439,11 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   await expect(row).toHaveCount(1)
   await expect(row.locator('[data-slot="settings-row-control"] [role="radio"]')).toHaveCount(8)
 
+  // Readiness, not visibility: until the first config load lands the group shows the default (red),
+  // and a click on the radio that looks checked is swallowed (no change -> no PATCH). The radio
+  // matching the stored color being checked is the state the click below requires.
+  await expect(row.getByRole("radio", { name: new RegExp(`^${before ?? "red"}$`, "i") })).toBeChecked()
+
   const patch = page.waitForResponse(
     (response) => response.request().method() === "PATCH" && response.url().includes("/api/experimental/config"),
   )

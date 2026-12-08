@@ -47,7 +47,13 @@ export type OptimisticSettingEvent<T, M, S> =
 
 export type OptimisticSettingEffect<T, S> =
   | { readonly type: "load"; readonly attempt: number; readonly source: S }
-  | { readonly type: "write"; readonly attempt: number; readonly source: S; readonly value: T; readonly timeoutMs: number }
+  | {
+      readonly type: "write"
+      readonly attempt: number
+      readonly source: S
+      readonly value: T
+      readonly timeoutMs: number
+    }
   | { readonly type: "notify.error"; readonly failure: SettingWriteFailure }
 
 export type OptimisticSettingTransition<T, M, S> = {
@@ -89,6 +95,17 @@ export function selectSettingMeta<T, M, S>(state: OptimisticSettingState<T, M, S
   return state.meta
 }
 
+/**
+ * True once the source is attached and its first value read has settled (success or failure), so the
+ * shown value is the source's. Before that a click on the radio that looks checked is a no-op: the
+ * machine sees no change against the initial value and swallows the choice until the load lands.
+ */
+export function selectSettingReady<T, M, S>(state: OptimisticSettingState<T, M, S>) {
+  if (state.status === "disabled") return false
+
+  return state.load === undefined || state.load.metaOnly
+}
+
 // Another source (new credentials) reads again and drops writes meant for the previous one. Until it answers, the last
 // value stays, as it did with the resource this replaced.
 function synced<T, M, S>(
@@ -112,10 +129,7 @@ function synced<T, M, S>(
   }
 }
 
-function requested<T, M, S>(
-  state: OptimisticSettingState<T, M, S>,
-  value: T,
-): OptimisticSettingTransition<T, M, S> {
+function requested<T, M, S>(state: OptimisticSettingState<T, M, S>, value: T): OptimisticSettingTransition<T, M, S> {
   if (state.status === "disabled" || Object.is(value, selectSettingValue(state))) return { state, effects: [] }
 
   if (state.status === "writing") {
