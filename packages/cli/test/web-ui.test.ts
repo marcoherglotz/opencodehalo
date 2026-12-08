@@ -6,7 +6,7 @@ import { HttpServer, HttpServerError, HttpServerRequest, HttpServerResponse } fr
 import { createServer } from "node:http"
 import { createConnection } from "node:net"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { hostname, tmpdir } from "node:os"
 import path from "node:path"
 import { brotliCompressSync } from "node:zlib"
 import { WebUi } from "../src/services/web-ui"
@@ -365,8 +365,31 @@ describe("web UI", () => {
       ).pipe(Effect.provide(NodeFileSystem.layer)),
     )
 
-    // Without a name the shell and the manifest stay byte-identical to the pre-feature output.
+    // Without an explicit name the machine names itself from the hostname; an explicit empty
+    // string switches the label off and leaves the pre-feature output byte-identical.
     await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "blue" } }))
+    await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          const transform = yield* WebUi.handler({
+            assets: { "index.html": shell, "site.webmanifest": manifest },
+            configDirectory: config,
+          })
+          const http = yield* NodeHttpServer.make(createServer, { host: "127.0.0.1", port: 0 })
+          yield* http.serve(transform(Effect.succeed(HttpServerResponse.empty({ status: 404 }))))
+          const origin = HttpServer.formatAddress(http.address)
+
+          const derived = hostname().split(".")[0].toUpperCase()
+          const html = yield* Effect.promise(() => fetch(`${origin}/`).then((r) => r.text()))
+          expect(html).toContain(`data-halo-name="${derived}"`)
+          expect(html).toContain(`<title data-sm>OpenCodeHalo - ${derived}</title>`)
+          const branded = yield* Effect.promise(() => fetch(`${origin}/site.webmanifest`).then((r) => r.json()))
+          expect(branded.name).toBe(`OpenCodeHalo - ${derived}`)
+        }),
+      ).pipe(Effect.provide(NodeFileSystem.layer)),
+    )
+
+    await writeFile(path.join(config, "opencode.json"), JSON.stringify({ halo: { color: "blue", name: "" } }))
     await Effect.runPromise(
       Effect.scoped(
         Effect.gen(function* () {
