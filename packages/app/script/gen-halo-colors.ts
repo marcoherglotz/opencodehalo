@@ -42,6 +42,16 @@ const delivered = [
 
 const wordmarks = ["opencode-halo-wordmark-grey.svg", "opencode-halo-wordmark-white.svg"]
 
+// Red is the shipped brand: its delivered files are byte copies of the originals (the same sources
+// vite.icons embeds today), so the classic favicon stays byte-identical across regenerations. Only
+// master-512.png is new for red and gets rendered like every other color.
+const redOriginals: Record<string, string> = {
+  "favicon.ico": "icon.ico",
+  "apple-touch-icon.png": "ios/AppIcon-60x60@3x.png",
+  "web-app-manifest-192x192.png": "android/mipmap-xxxhdpi/ic_launcher.png",
+  "web-app-manifest-512x512.png": "icon.png",
+}
+
 const fireStops = new Map([
   [HALO_COLORS.red.top, "top"],
   [HALO_COLORS.red.mid, "mid"],
@@ -107,7 +117,13 @@ try {
       const target = path.join(repo, "packages/desktop/icons", channel, color.id)
       mkdirSync(target, { recursive: true })
 
-      for (const name of delivered) copyFileSync(path.join(work, color.id, name), path.join(target, name))
+      for (const name of delivered) {
+        const source =
+          color.id === "red" && name in redOriginals
+            ? path.join(repo, "packages/desktop/icons", channel, redOriginals[name])
+            : path.join(work, color.id, name)
+        copyFileSync(source, path.join(target, name))
+      }
     }
   }
 

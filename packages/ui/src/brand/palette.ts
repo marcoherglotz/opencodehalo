@@ -33,3 +33,9 @@ export const HALO_COLORS: Record<HaloColorId, HaloColor> = {
 export function isHaloColorId(id: string): id is HaloColorId {
   return Object.hasOwn(HALO_COLORS, id)
 }
+
+// SAFETY: Object.keys of a Record keyed by HaloColorId yields exactly those keys
+export const haloColorIds = Object.keys(HALO_COLORS) as HaloColorId[]
+
+/** The classic fire gradient: the default every instance falls back to. */
+export const defaultHaloColor: HaloColorId = "red"

@@ -21,7 +21,7 @@ import { SettingsList } from "@/settings/list"
 import { SettingsRow } from "@/settings/row"
 import { createShellOptions } from "./behavior"
 import { createOptimisticSetting, type HaloColorController, type ShellSettingsController } from "./controllers"
-import { haloColorIds, haloColors } from "@opencode/ui/brand/palette"
+import { HALO_COLORS, haloColorIds } from "@opencode/ui/brand/palette"
 import { NavigationSettingsSection } from "@/shell/navigation/settings-page"
 import { InterfaceModeSetting } from "./interface-mode"
 import "@/settings/settings.css"
@@ -138,7 +138,7 @@ export const HaloColorSetting: Component<{ controller: HaloColorController }> = 
                 "border border-v2-border-border-base": props.controller.current() !== id,
               }}
               style={{
-                background: `linear-gradient(180deg, ${haloColors[id].top} 0%, ${haloColors[id].mid} 45%, ${haloColors[id].bottom} 100%)`,
+                background: `linear-gradient(180deg, ${HALO_COLORS[id].top} 0%, ${HALO_COLORS[id].mid} 45%, ${HALO_COLORS[id].bottom} 100%)`,
               }}
             />
           )}
