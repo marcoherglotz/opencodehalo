@@ -194,8 +194,14 @@ async function wordmarkStopColors(page: Page) {
   return stops.map((stop) => stop.toLowerCase())
 }
 
+// getComputedStyle normalizes hex colors, so #ffffff comes back as #fff; expand before comparing.
+function expandHex(value: string) {
+  const m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(value)
+  return m ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}` : value
+}
+
 async function fireVars(page: Page) {
-  return page.evaluate(() => {
+  const vars = await page.evaluate(() => {
     const style = getComputedStyle(document.documentElement)
     return [
       style.getPropertyValue("--halo-fire-top").trim().toLowerCase(),
@@ -203,6 +209,7 @@ async function fireVars(page: Page) {
       style.getPropertyValue("--halo-fire-bottom").trim().toLowerCase(),
     ]
   })
+  return vars.map(expandHex)
 }
 
 // The Tetris egg only mounts during pointer gameplay (out of scope), so its gradient defs are
@@ -373,19 +380,20 @@ test("settings: Server-tab row switches the color and survives a reload (7)", as
   await settings.getByRole("tab", { name: "Server", exact: true }).click()
   await expect(page).toHaveURL(/tab=servers/)
 
-  // Contract (plan §3.4): a "Halo color" SettingsRow whose control holds 8 swatch buttons.
-  // The `has` locator must be rooted at the page: a locator rooted at `settings` is resolved
-  // inside each candidate row, where the screen element can never appear.
+  // Contract (plan §3.4): a "Halo color" SettingsRow whose control is a radiogroup of 8 swatch
+  // radios (button elements carrying role="radio"). The `has` locator must be rooted at the page:
+  // a locator rooted at `settings` is resolved inside each candidate row, where the screen
+  // element can never appear.
   const row = settings.locator('[data-component="settings-row"]').filter({
     has: page.locator('[data-slot="settings-row-title"]', { hasText: "Halo color" }),
   })
   await expect(row).toHaveCount(1)
-  await expect(row.locator('[data-slot="settings-row-control"] button')).toHaveCount(8)
+  await expect(row.locator('[data-slot="settings-row-control"] [role="radio"]')).toHaveCount(8)
 
   const patch = page.waitForResponse(
     (response) => response.request().method() === "PATCH" && response.url().includes("/api/experimental/config"),
   )
-  await row.getByRole("button", { name: new RegExp(`^${target}$`, "i") }).click()
+  await row.getByRole("radio", { name: new RegExp(`^${target}$`, "i") }).click()
   const response = await patch
   expect(response.status()).toBe(204)
   expect(response.request().postDataJSON()).toMatchObject({ halo: { color: target } })
