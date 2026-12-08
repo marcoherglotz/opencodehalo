@@ -123,7 +123,7 @@ function repoAssetFile(channel: string, color: keyof typeof PALETTE, name: strin
 // The channel the running binary embeds (the q9 service serves dev). Env wins, then the served
 // href, then the brief's default.
 function iconChannel(html: string) {
-  const derived = /\/icons\/([^/]+)\/favicon\.ico/.exec(html)?.[1]
+  const derived = /\/icons\/([^/]+)\/(?:[a-z]+\/)?favicon\.ico/.exec(html)?.[1]
   return process.env.HALO_ICON_CHANNEL ?? derived ?? "prod"
 }
 
@@ -181,9 +181,9 @@ async function openNewSession(page: Page) {
 
 // getComputedStyle resolves stop-color whether the stop hard-codes a hex or reads var(--halo-fire-*).
 async function wordmarkStopColors(page: Page) {
-  const stops = await page.locator("#wordmark-halo-fire stop").evaluateAll((els) =>
-    els.map((stop) => getComputedStyle(stop).stopColor),
-  )
+  const stops = await page
+    .locator("#wordmark-halo-fire stop")
+    .evaluateAll((els) => els.map((stop) => getComputedStyle(stop).stopColor))
   return stops.map((stop) => stop.toLowerCase())
 }
 
@@ -296,10 +296,7 @@ test("tetris egg: #tetris-fire defs follow the palette (6)", async ({ page }) =>
   expect(chunk).toContain("var(--halo-fire-bottom)")
 })
 
-test("red regression: favicon bytes and fire hexes equal the pre-feature values (8)", async ({
-  request,
-  page,
-}) => {
+test("red regression: favicon bytes and fire hexes equal the pre-feature values (8)", async ({ request, page }) => {
   await ensureRed(request)
   const html = await rawHtml(request)
   const hrefs = iconHrefs(html)
@@ -317,11 +314,7 @@ test("red regression: favicon bytes and fire hexes equal the pre-feature values 
   }
 
   await openNewSession(page)
-  expect(await wordmarkStopColors(page)).toEqual([
-    hexToRgb("#ff5400"),
-    hexToRgb("#d90429"),
-    hexToRgb("#660708"),
-  ])
+  expect(await wordmarkStopColors(page)).toEqual([hexToRgb("#ff5400"), hexToRgb("#d90429"), hexToRgb("#660708")])
 })
 
 // The seven non-red colors need a config write, which the pre-feature binary rejects; the matrix
@@ -359,7 +352,7 @@ for (const color of COLOR_IDS.filter((id) => id !== "red")) {
   })
 }
 
-test("settings: Appearance row switches the color and survives a reload (7)", async ({ request, page }) => {
+test("settings: Server-tab row switches the color and survives a reload (7)", async ({ request, page }) => {
   test.skip(!deployed, "the Halo color row needs the feature binary (HALO_FEATURE_DEPLOYED=1)")
 
   const before = await configColor(request)
@@ -368,8 +361,10 @@ test("settings: Appearance row switches the color and survives a reload (7)", as
   await page.goto(authedUrl("/settings"), { waitUntil: "load" })
   const settings = page.getByTestId("settings-screen")
   await expect(settings).toBeVisible()
-  await settings.getByRole("tab", { name: "Appearance", exact: true }).click()
-  await expect(page).toHaveURL(/tab=appearance/)
+  // The row lives on the Server tab next to the shell setting: like the shell, the halo color is
+  // server-scoped, not a client-side appearance preference.
+  await settings.getByRole("tab", { name: "Server", exact: true }).click()
+  await expect(page).toHaveURL(/tab=servers/)
 
   // Contract (plan §3.4): a "Halo color" SettingsRow whose control holds 8 swatch buttons.
   const row = settings.locator('[data-component="settings-row"]').filter({
@@ -388,7 +383,7 @@ test("settings: Appearance row switches the color and survives a reload (7)", as
   expect(await configColor(request)).toBe(target)
 
   // Survives a reload: the server re-injects the color into the fresh HTML and the config kept it.
-  await page.goto(authedUrl("/settings?tab=appearance"), { waitUntil: "load" })
+  await page.goto(authedUrl("/settings?tab=servers"), { waitUntil: "load" })
   await expect(page.locator("html")).toHaveAttribute("data-halo-color", target)
   expect(await configColor(request)).toBe(target)
 })
