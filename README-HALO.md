@@ -115,6 +115,17 @@ halo "h" mark, favicon sets, desktop dev-channel icons, OG image. Assets in
 `packages/app/public/brand/`; the animated hero wordmark and pin-board grid are tuned to
 the brand raster. Desktop icons exist only for the dev channel; beta/prod keep upstream.
 
+Selectable halo brand color (per-instance, server-side): config key `halo.color` (eight ids,
+default `red`) is written through `PATCH /api/experimental/config` and shown as a swatch row on
+Settings → Server next to the shell setting. The web server injects `data-halo-color` into
+`<html>` before first paint and rewrites the favicon/apple-touch/manifest icon URLs into
+`icons/<channel>/<color>/`; the wordmark, Tetris and pin-board gradients read the
+`--halo-fire-*` CSS vars from the generated `packages/ui/src/brand/halo-colors.css`. The palette
+hex table in `packages/ui/src/brand/palette.ts` is the frozen contract; rerun
+`bun packages/app/script/gen-halo-colors.ts` (rsvg-convert + Pillow) after changing it — red
+stays a byte copy of the original assets. Acceptance suite: `packages/app/e2e/halo-colors.spec.ts`
+against a live instance.
+
 ### 1.9 Session pause at step boundaries
 
 Fork-owned execution semantics (`9445e93b00`, `c515f90437`, `04fe91517b`, `cf8c7e8290`): a
