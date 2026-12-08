@@ -126,6 +126,15 @@ hex table in `packages/ui/src/brand/palette.ts` is the frozen contract; rerun
 stays a byte copy of the original assets. Acceptance suite: `packages/app/e2e/halo-colors.spec.ts`
 against a live instance.
 
+Per-instance label (config key `halo.name`): the window title and the PWA `name`/`short_name`
+read `OpenCodeHalo - <NAME>`, so several instances install as distinguishable PWAs. Absent
+config derives the label from the machine hostname (first DNS label, uppercased); an explicit
+string overrides it, `""` disables the label. The server injects `data-halo-name` pre-paint and
+rewrites the static `<title>` and the manifest; `haloBrand()` (`packages/app/src/halo-brand.ts`)
+feeds the reactive titles. `PATCH /api/experimental/config` merges the `halo` object, so writing
+one key never drops the other. The Settings swatch row stays disabled until the server value has
+loaded — a click before that would land on the default color, not the instance's.
+
 ### 1.9 Session pause at step boundaries
 
 Fork-owned execution semantics (`9445e93b00`, `c515f90437`, `04fe91517b`, `cf8c7e8290`): a
