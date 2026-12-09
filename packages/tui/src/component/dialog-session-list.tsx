@@ -1,6 +1,6 @@
 import { createMemo, createResource, createSignal, onMount, Show, type JSX } from "solid-js"
 import path from "path"
-import type { SessionInfo } from "@opencode/client"
+import type { SessionContentMatch, SessionInfo } from "@opencode/client"
 import { Project } from "@opencode/schema/project"
 import { TextAttributes, type RGBA } from "@opentui/core"
 import { DIALOG_LIST_INSET, useDialog } from "../ui/dialog"
@@ -95,6 +95,21 @@ export function DialogSessionList() {
     },
   )
 
+  // Chat-content search runs alongside the title search. An unavailable index (503) or any
+  // other failure degrades silently to title-only results.
+  const [contentResults, { mutate: setContentResults }] = createResource(
+    () => ({ query: search().trim(), enabled: config.session.search_chat_content }),
+    async ({ query, enabled }) => {
+      if (!query || !enabled) return { query, matches: [] as SessionContentMatch[] }
+      try {
+        const matches = await client.api.session.searchContent({ query, limit: 50 })
+        return { query, matches }
+      } catch {
+        return { query, matches: [] as SessionContentMatch[] }
+      }
+    },
+  )
+
   const currentSessionID = createMemo(() => (route.data.type === "session" ? route.data.sessionID : undefined))
   const localSessions = createMemo(() => {
     const raw = filter().trim()
@@ -164,6 +179,10 @@ export function DialogSessionList() {
     const today = new Date().toDateString()
     const exactID = parseSessionID(filter().trim())
     const visible = (session: SessionInfo) => !session.parentID || session.id === exactID
+    const content = contentResults()
+    // Only trust content matches for the query the title list is currently showing.
+    const matches = content?.query === search().trim() ? content.matches : []
+    const matchByID = new Map(matches.map((match) => [match.sessionID, match]))
     const sessionMap = new Map(
       sessions()
         .filter(visible)
@@ -172,6 +191,11 @@ export function DialogSessionList() {
     const pinned = sessionTabs.enabled() ? [] : local.session.pinned().filter((sessionID) => sessionMap.has(sessionID))
     const pinnedSet = new Set(pinned)
     const slotByID = new Map(local.session.slots().map((sessionID, index) => [sessionID, index + 1]))
+
+    const dateCategory = (updated: number) => {
+      const date = new Date(updated).toDateString()
+      return date === today ? "Today" : date
+    }
 
     const option = (session: SessionInfo, category: string) => {
       const directory = session.location.directory
@@ -192,6 +216,7 @@ export function DialogSessionList() {
         value: session.id,
         category,
         footer,
+        details: matchByID.get(session.id)?.snippet.split("\n"),
         bg: deleting ? theme.background.action.destructive.focused : undefined,
         fg: deleting ? theme.text.action.destructive.focused : undefined,
         gutter: sessionStatusGutter(
@@ -205,12 +230,38 @@ export function DialogSessionList() {
       }
     }
 
-    const remaining = sessions()
-      .filter((session) => visible(session) && !pinnedSet.has(session.id))
-      .map((session) => {
-        const date = new Date(session.time.updated).toDateString()
-        return option(session, date === today ? "Today" : date)
+    // Content matches whose session did not join the title results become extra options,
+    // merged by update time so the list stays newest-first.
+    const listed = new Set(sessionMap.keys())
+    const seen = new Set<string>()
+    const contentOnly = matches
+      .filter((match) => {
+        if (listed.has(match.sessionID) || seen.has(match.sessionID)) return false
+        seen.add(match.sessionID)
+        return true
       })
+      .map((match) => ({ updated: contentUpdated(match.updated), match }))
+      .toSorted((a, b) => b.updated - a.updated)
+
+    const remaining = [
+      ...sessions()
+        .filter((session) => visible(session) && !pinnedSet.has(session.id))
+        .map((session) => ({
+          updated: session.time.updated,
+          option: option(session, dateCategory(session.time.updated)),
+        })),
+      ...contentOnly.map(({ updated, match }) => ({
+        updated,
+        option: {
+          title: match.title,
+          value: match.sessionID,
+          category: dateCategory(updated),
+          details: match.snippet.split("\n"),
+        },
+      })),
+    ]
+      .toSorted((a, b) => b.updated - a.updated)
+      .map((entry) => entry.option)
 
     return [...pinned.map((sessionID) => option(sessionMap.get(sessionID)!, "Pinned")), ...remaining]
   })
@@ -299,6 +350,11 @@ export function DialogSessionList() {
                     ? { ...result, sessions: result.sessions.filter((session) => session.id !== option.value) }
                     : result,
                 )
+                setContentResults((result) =>
+                  result
+                    ? { ...result, matches: result.matches.filter((match) => match.sessionID !== option.value) }
+                    : result,
+                )
               })
               .catch((error) => {
                 setToDelete(undefined)
@@ -332,6 +388,11 @@ function quickSwitchRange(first: string, last: string) {
   const prefix = first.slice(0, -1)
   if (first.endsWith("1") && last === `${prefix}9`) return `${prefix}1-9`
   return `${first} through ${last}`
+}
+
+// The server formats content-match times as "YYYY-MM-DD HH:MM" in UTC.
+function contentUpdated(value: string) {
+  return Date.parse(`${value.replace(" ", "T")}:00Z`)
 }
 
 export function sessionStatusGutter(
