@@ -149,7 +149,8 @@
 }
 
 /* The app controls draw their frame as an outline; at rest it carries a light tint of the
-   halo colour, so focus still stands out with the full accent. */
+   halo colour, so focus still stands out with the full accent. The select gets a real border
+   on top: its outline proved unreliable across browsers, a border always renders. */
 [data-component="lora-studio-panel"]
   [data-component="select-v2"]:not(:focus-visible, [data-expanded], [data-disabled], [data-invalid]),
 [data-component="lora-studio-panel"]
@@ -157,6 +158,10 @@
 [data-component="lora-studio-panel"]
   [data-component="textarea-v2"]:not(:focus-within, [data-disabled], [data-invalid]) {
   outline-color: var(--ls-accent-soft);
+}
+
+[data-component="lora-studio-panel"] [data-component="select-v2"] {
+  border: 1px solid var(--ls-accent-soft);
 }
 
 /* The checkboxes follow the same colour: a tinted frame at rest, and a checked box filled with
