@@ -85,22 +85,23 @@ export const Plugin = define({
     const targets = (): Effect.Effect<
       { view: SdLoraConfig.View; primary: SdLoraClient.Target; fallback?: SdLoraClient.Target },
       string
-    > => Effect.gen(function* () {
-      const view = SdLoraConfig.read(configPath)
-      const token = process.env[view.local.tokenEnv]
-      if (!token)
-        return yield* Effect.fail(
-          `${view.local.tokenEnv} is not set for this process, so ${view.local.baseURL} cannot be reached.`,
-        )
+    > =>
+      Effect.gen(function* () {
+        const view = SdLoraConfig.read(configPath)
+        const token = process.env[view.local.tokenEnv]
+        if (!token)
+          return yield* Effect.fail(
+            `${view.local.tokenEnv} is not set for this process, so ${view.local.baseURL} cannot be reached.`,
+          )
 
-      return {
-        view,
-        primary: { baseURL: view.local.baseURL, token } satisfies SdLoraClient.Target,
-        fallback: view.local.fallbackURL
-          ? ({ baseURL: view.local.fallbackURL, token } satisfies SdLoraClient.Target)
-          : undefined,
-      }
-    })
+        return {
+          view,
+          primary: { baseURL: view.local.baseURL, token } satisfies SdLoraClient.Target,
+          fallback: view.local.fallbackURL
+            ? ({ baseURL: view.local.fallbackURL, token } satisfies SdLoraClient.Target)
+            : undefined,
+        }
+      })
 
     /** Tries the preferred address, then the fallback: a dead USB4 link must not take the panel down. */
     const host = <A>(fn: (target: SdLoraClient.Target) => Promise<A>): Effect.Effect<A, string> =>
@@ -114,20 +115,21 @@ export const Plugin = define({
         )
       })
 
-    const readSettings = (): Effect.Effect<SdLora.Settings> => Effect.gen(function* () {
-      const view = SdLoraConfig.read(configPath)
-      const shared: { server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings } = yield* host((target) =>
-        SdLoraClient.settings(target),
-      ).pipe(Effect.catch(() => Effect.succeed({})))
+    const readSettings = (): Effect.Effect<SdLora.Settings> =>
+      Effect.gen(function* () {
+        const view = SdLoraConfig.read(configPath)
+        const shared: { server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings } = yield* host((target) =>
+          SdLoraClient.settings(target),
+        ).pipe(Effect.catch(() => Effect.succeed({})))
 
-      return {
-        server: { ...SdLoraConfig.DEFAULT_SERVER, ...shared.server, ...view.overrides.server },
-        ui: { ...SdLoraConfig.DEFAULT_UI, ...shared.ui, ...view.overrides.ui },
-        local: view.local,
-        configPath,
-        ...(view.error ? { configError: view.error } : {}),
-      } satisfies SdLora.Settings
-    })
+        return {
+          server: { ...SdLoraConfig.DEFAULT_SERVER, ...shared.server, ...view.overrides.server },
+          ui: { ...SdLoraConfig.DEFAULT_UI, ...shared.ui, ...view.overrides.ui },
+          local: view.local,
+          configPath,
+          ...(view.error ? { configError: view.error } : {}),
+        } satisfies SdLora.Settings
+      })
 
     // `rpc` is registered below and its handlers reach the watchers, which reach this. A direct
     // reference would make the plugin's own type circular, so the emitter is filled in afterwards.
@@ -139,154 +141,156 @@ export const Plugin = define({
     }
 
     /** Brings the finished picture home and, when the user asked, lets the session see it. */
-    const collect = (entry: Entry): Effect.Effect<void, string> => Effect.gen(function* () {
-      const local = entry.job
-      const bytes = yield* host((target) => SdLoraClient.image(target, entry.remote))
-      const file = path.join(
-        entry.directory,
-        `${stamp(local.createdAt)}-${local.preset}-${local.width}x${local.height}.${local.format}`,
-      )
-
-      yield* environment.files.write(file, bytes).pipe(Effect.mapError(message))
-      patch(entry, { path: file, bytes: bytes.length })
-      if (!local.showInChat) return
-
-      const applied = local.loraApplied
-      const keepPrompt =
-        SdLoraConfig.read(configPath).overrides.ui?.keepInChat ?? SdLoraConfig.DEFAULT_UI.keepInChat
-      const text = [
-        `sd-lora · ${local.preset} · ${local.width}×${local.height} · ${local.format}`,
-        `Saved: ${file}`,
-        ...(applied ? [`LoRA tensors applied: ${applied.applied}/${applied.expected}`] : []),
-        ...(keepPrompt ? [`Prompt: ${entry.prompt}`] : []),
-      ].join("\n")
-
-      yield* sessions
-        .synthetic({
-          id: SessionMessage.ID.create(),
-          sessionID: entry.job.sessionID as SessionSchema.ID,
-          description: "sd-lora image",
-          text,
-          metadata: {
-            source: "sd-lora",
-            jobID: local.id,
-            state: "completed",
-            path: file,
-            image: Buffer.from(bytes).toString("base64"),
-            imageMime: `image/${local.format === "jpg" ? "jpeg" : local.format}`,
-          },
-        })
-        .pipe(Effect.ignore)
-    })
-
-    const watch = (id: string): Effect.Effect<void> => Effect.gen(function* () {
-      const entry = entries.get(id)
-      if (!entry) return
-      let lost = 0
-
-      while (true) {
-        yield* Effect.sleep(POLL)
-        const polled = yield* host((target) => SdLoraClient.status(target, entry.remote)).pipe(
-          Effect.map((remote) => ({ remote })),
-          Effect.catch((error) => Effect.succeed({ failed: message(error) })),
+    const collect = (entry: Entry): Effect.Effect<void, string> =>
+      Effect.gen(function* () {
+        const local = entry.job
+        const bytes = yield* host((target) => SdLoraClient.image(target, entry.remote))
+        const file = path.join(
+          entry.directory,
+          `${stamp(local.createdAt)}-${local.preset}-${local.width}x${local.height}.${local.format}`,
         )
 
-        if ("failed" in polled) {
-          if (++lost > HOST_LOST) {
-            patch(entry, { state: "error", error: polled.failed, finishedAt: Date.now() })
+        yield* environment.files.write(file, bytes).pipe(Effect.mapError(message))
+        patch(entry, { path: file, bytes: bytes.length })
+        if (!local.showInChat) return
+
+        const applied = local.loraApplied
+        const keepPrompt = SdLoraConfig.read(configPath).overrides.ui?.keepInChat ?? SdLoraConfig.DEFAULT_UI.keepInChat
+        const text = [
+          `sd-lora · ${local.preset} · ${local.width}×${local.height} · ${local.format}`,
+          `Saved: ${file}`,
+          ...(applied ? [`LoRA tensors applied: ${applied.applied}/${applied.expected}`] : []),
+          ...(keepPrompt ? [`Prompt: ${entry.prompt}`] : []),
+        ].join("\n")
+
+        yield* sessions
+          .synthetic({
+            id: SessionMessage.ID.create(),
+            sessionID: entry.job.sessionID as SessionSchema.ID,
+            description: "sd-lora image",
+            text,
+            metadata: {
+              source: "sd-lora",
+              jobID: local.id,
+              state: "completed",
+              path: file,
+              image: Buffer.from(bytes).toString("base64"),
+              imageMime: `image/${local.format === "jpg" ? "jpeg" : local.format}`,
+            },
+          })
+          .pipe(Effect.ignore)
+      })
+
+    const watch = (id: string): Effect.Effect<void> =>
+      Effect.gen(function* () {
+        const entry = entries.get(id)
+        if (!entry) return
+        let lost = 0
+
+        while (true) {
+          yield* Effect.sleep(POLL)
+          const polled = yield* host((target) => SdLoraClient.status(target, entry.remote)).pipe(
+            Effect.map((remote) => ({ remote })),
+            Effect.catch((error) => Effect.succeed({ failed: message(error) })),
+          )
+
+          if ("failed" in polled) {
+            if (++lost > HOST_LOST) {
+              patch(entry, { state: "error", error: polled.failed, finishedAt: Date.now() })
+              yield* publish(entry)
+              return
+            }
+            continue
+          }
+
+          lost = 0
+          const remote = polled.remote
+          patch(entry, {
+            state: remote.state,
+            step: remote.step ?? null,
+            total: remote.total ?? null,
+            itPerS: remote.itPerS ?? null,
+            etaS: remote.etaS ?? null,
+            elapsedS: remote.elapsedS ?? null,
+            ...(remote.loraApplied ? { loraApplied: remote.loraApplied } : {}),
+            ...(remote.error ? { error: remote.error } : {}),
+          })
+          yield* publish(entry)
+
+          if (remote.state === "done") {
+            patch(entry, { finishedAt: Date.now() })
+            yield* collect(entry).pipe(
+              Effect.catch((error) => Effect.logWarning("sd-lora could not save the image", { error: message(error) })),
+            )
             yield* publish(entry)
             return
           }
-          continue
+          if (remote.state === "error" || remote.state === "cancelled") {
+            patch(entry, { finishedAt: Date.now() })
+            return
+          }
+          if (Date.now() - entry.startedAt > MAX_RUN) {
+            patch(entry, {
+              state: "error",
+              error: `the host reported no result within ${MAX_RUN / 60_000} minutes`,
+              finishedAt: Date.now(),
+            })
+            yield* publish(entry)
+            return
+          }
         }
+      })
 
-        lost = 0
-        const remote = polled.remote
-        patch(entry, {
-          state: remote.state,
-          step: remote.step ?? null,
-          total: remote.total ?? null,
-          itPerS: remote.itPerS ?? null,
-          etaS: remote.etaS ?? null,
-          elapsedS: remote.elapsedS ?? null,
-          ...(remote.loraApplied ? { loraApplied: remote.loraApplied } : {}),
-          ...(remote.error ? { error: remote.error } : {}),
-        })
-        yield* publish(entry)
-
-        if (remote.state === "done") {
-          patch(entry, { finishedAt: Date.now() })
-          yield* collect(entry).pipe(
-            Effect.catch((error) => Effect.logWarning("sd-lora could not save the image", { error: message(error) })),
-          )
-          yield* publish(entry)
-          return
-        }
-        if (remote.state === "error" || remote.state === "cancelled") {
-          patch(entry, { finishedAt: Date.now() })
-          return
-        }
-        if (Date.now() - entry.startedAt > MAX_RUN) {
-          patch(entry, {
-            state: "error",
-            error: `the host reported no result within ${MAX_RUN / 60_000} minutes`,
-            finishedAt: Date.now(),
-          })
-          yield* publish(entry)
-          return
-        }
-      }
-    })
-
-    const start = (input: SdLora.GenerateInput): Effect.Effect<SdLora.Job, string> => Effect.gen(function* () {
-      const settings = yield* readSettings()
-      const created = Date.now()
-      const job: SdLora.Job = {
-        id: `sdlora_${created.toString(36)}`,
-        state: "queued",
-        sessionID: input.sessionID,
-        preset: input.preset,
-        width: input.width ?? settings.server.width,
-        height: input.height ?? settings.server.height,
-        format: input.format ?? settings.server.format,
-        createdAt: created,
-        startedAt: null,
-        finishedAt: null,
-        elapsedS: null,
-        step: null,
-        total: null,
-        itPerS: null,
-        etaS: null,
-        showInChat: input.showInChat,
-      }
-      const remote = yield* host((target) =>
-        SdLoraClient.generate(target, {
+    const start = (input: SdLora.GenerateInput): Effect.Effect<SdLora.Job, string> =>
+      Effect.gen(function* () {
+        const settings = yield* readSettings()
+        const created = Date.now()
+        const job: SdLora.Job = {
+          id: `sdlora_${created.toString(36)}`,
+          state: "queued",
+          sessionID: input.sessionID,
           preset: input.preset,
-          prompt: input.prompt,
-          ...(input.loras?.length ? { loras: input.loras } : {}),
-          ...(input.width !== undefined ? { width: input.width } : {}),
-          ...(input.height !== undefined ? { height: input.height } : {}),
-          ...(input.steps !== undefined ? { steps: input.steps } : {}),
-          ...(input.cfg !== undefined ? { cfg: input.cfg } : {}),
-          ...(input.seed !== undefined && input.seed >= 0 ? { seed: input.seed } : {}),
-          ...(input.format ? { format: input.format } : {}),
-          ...(input.negative ? { negative: input.negative } : {}),
-        }),
-      )
-      const directory =
-        input.directory ??
-        (yield* sessions.get(input.sessionID as SessionSchema.ID).pipe(
-          Effect.map((info) => String(info.location.directory)),
-          Effect.catch(() => Effect.succeed(global.tmp)),
-        ))
+          width: input.width ?? settings.server.width,
+          height: input.height ?? settings.server.height,
+          format: input.format ?? settings.server.format,
+          createdAt: created,
+          startedAt: null,
+          finishedAt: null,
+          elapsedS: null,
+          step: null,
+          total: null,
+          itPerS: null,
+          etaS: null,
+          showInChat: input.showInChat,
+        }
+        const remote = yield* host((target) =>
+          SdLoraClient.generate(target, {
+            preset: input.preset,
+            prompt: input.prompt,
+            ...(input.loras?.length ? { loras: input.loras } : {}),
+            ...(input.width !== undefined ? { width: input.width } : {}),
+            ...(input.height !== undefined ? { height: input.height } : {}),
+            ...(input.steps !== undefined ? { steps: input.steps } : {}),
+            ...(input.cfg !== undefined ? { cfg: input.cfg } : {}),
+            ...(input.seed !== undefined && input.seed >= 0 ? { seed: input.seed } : {}),
+            ...(input.format ? { format: input.format } : {}),
+            ...(input.negative ? { negative: input.negative } : {}),
+          }),
+        )
+        const directory =
+          input.directory ??
+          (yield* sessions.get(input.sessionID as SessionSchema.ID).pipe(
+            Effect.map((info) => String(info.location.directory)),
+            Effect.catch(() => Effect.succeed(global.tmp)),
+          ))
 
-      entries.set(job.id, { job, remote: remote.jobId, directory, prompt: input.prompt, startedAt: created })
-      order.push(job.id)
-      while (order.length > 50) order.shift()
-      yield* watch(job.id).pipe(Effect.forkIn(scope, { startImmediately: true }))
+        entries.set(job.id, { job, remote: remote.jobId, directory, prompt: input.prompt, startedAt: created })
+        order.push(job.id)
+        while (order.length > 50) order.shift()
+        yield* watch(job.id).pipe(Effect.forkIn(scope, { startImmediately: true }))
 
-      return job
-    })
+        return job
+      })
 
     const failed = (input: SdLora.GenerateInput, error: unknown): SdLora.Job => ({
       id: `sdlora_error_${Date.now().toString(36)}`,
@@ -340,8 +344,10 @@ export const Plugin = define({
 
         presets: () =>
           host((target) => SdLoraClient.presets(target)).pipe(
-            Effect.map((value) => ({ ok: true, presets: value.presets } satisfies SdLora.Presets)),
-            Effect.catch((error) => Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies SdLora.Presets)),
+            Effect.map((value) => ({ ok: true, presets: value.presets }) satisfies SdLora.Presets),
+            Effect.catch((error) =>
+              Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies SdLora.Presets),
+            ),
           ),
 
         settings: () => readSettings().pipe(Effect.orDie),

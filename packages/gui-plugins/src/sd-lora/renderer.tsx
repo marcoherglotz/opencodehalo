@@ -1,0 +1,121 @@
+import { lazy, Suspense } from "solid-js"
+import {
+  Command,
+  Panel,
+  SettingsPage,
+  Style,
+  type Command as CommandEntry,
+  type PanelTab,
+  type Plugin,
+} from "@opencode/plugin/gui"
+import styles from "./studio.css?inline"
+import type definition from "./index"
+
+/**
+ * sd-lora's window side: a side-panel tab that drives the generator host, the command that opens
+ * it, and the settings page that configures both. The panel is listed only once it is open, so a
+ * session that never asked for it shows nothing.
+ */
+const setup: Plugin.Setup<typeof definition> = (ctx) => {
+  const StudioPanel = lazy(() => import("./panel"))
+  const StudioSettings = lazy(() => import("./settings"))
+  const key = (id: string) => `${ctx.id}:${id}`
+
+  ctx.add(Style, styles)
+
+  // Prompt text kept between panel opens of this window, per session; `clearOnClose` drops it.
+  const held = new Map<string, string>()
+
+  // One tab object per session, reused so a session switch does not render the label again.
+  const tabs = new Map<string, PanelTab>()
+
+  const tab = (session: { key: string }): PanelTab => {
+    const existing = tabs.get(session.key)
+
+    if (existing) return existing
+
+    const created: PanelTab = {
+      id: "studio",
+      get title() {
+        return ctx.t("tab.title")
+      },
+    }
+
+    tabs.set(session.key, created)
+
+    return created
+  }
+
+  ctx.add(Command, (): CommandEntry | undefined => {
+    const session = ctx.sessions.current()
+
+    if (!session) return
+
+    return {
+      id: "generate",
+      get title() {
+        return ctx.t("command.generate")
+      },
+      get group() {
+        return ctx.t("command.category")
+      },
+      section: "session",
+      bind: "mod+shift+i",
+      run: () => ctx.layout.open(key("studio"), session, { tab: "open" }),
+    }
+  })
+
+  ctx.add(Panel, {
+    id: "studio",
+    region: "side",
+    // The form is a column of narrow controls; a conversation-wide pane would only stretch them.
+    width: 360,
+    mobile: {
+      get title() {
+        return ctx.t("tab.title")
+      },
+      order: 40,
+      kind: "menu",
+      icon: "photo",
+      cached: true,
+    },
+    list: (input) => (input.open.includes("studio") ? [tab(input.session)] : []),
+    render: (props) => (
+      <Suspense>
+        <StudioPanel session={props.session} held={held} />
+      </Suspense>
+    ),
+  })
+
+  ctx.add(SettingsPage, {
+    id: "sd-lora",
+    icon: "photo",
+    get title() {
+      return ctx.t("settings.title")
+    },
+    entries: [
+      {
+        id: "settings-sd-lora-connection",
+        title: ctx.t("settings.connection"),
+        keywords: "sd-lora generator host address url port token q9 sd.cpp lora",
+      },
+      {
+        id: "settings-sd-lora-defaults",
+        title: ctx.t("settings.defaults"),
+        keywords: "steps cfg seed size format preset default",
+      },
+      {
+        id: "settings-sd-lora-privacy",
+        title: ctx.t("settings.privacy"),
+        keywords: "prompt mask dots clear close chat keep hide privacy",
+      },
+    ],
+    render: () => (
+      <Suspense>
+        <StudioSettings />
+      </Suspense>
+    ),
+  })
+}
+
+export default setup

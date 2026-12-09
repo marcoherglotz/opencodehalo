@@ -194,6 +194,35 @@ and every client must degrade silently to title-only search.
 are upstream-churn areas; after a rebase verify the merge logic (content hits appear,
 snippet renders, 503 falls back silently) in both app surfaces and the TUI.
 
+### 1.12 `sd-lora` — LoRA image generation on a remote sd.cpp host
+
+Three pieces, and the model never enters this repository's path: a generator service on the GPU
+machine (q9, `~/sd-lora/`, outside this repo), a core plugin on the client, and a GUI panel.
+
+- Contract: `packages/schema/src/sd-lora.ts` — the RPC surface plus the `progress` event, shared by
+  both sides.
+- Core plugin `packages/core/src/plugin/sd-lora.ts` (+ `sd-lora/client.ts`, `sd-lora/config.ts`):
+  registers the RPC (`health`, `presets`, `settings`, `saveSettings`, `generate`, `status`, `jobs`,
+  `cancel`), polls the job, fetches the finished picture into the session's output folder and posts
+  a synthetic notice so the chat can show it inline. It also adds the `sd_lora` tool, the agent's
+  own route to the same host.
+- GUI plugin `packages/gui-plugins/src/sd-lora/`: side panel (model and LoRA pickers, masked prompt
+  line, live progress) plus a settings page, registered in `renderer.ts` as `sd-lora`. The panel is
+  bound to the current session; prompt text is held in the setup closure only.
+- Config split: the catalog is `presets.json` on the generator host, shared defaults are
+  `settings.json` there, and each machine keeps only a transport bootstrap in
+  `<config>/sd-lora.json`. The bearer token is read from the environment (`SD_LORA_TOKEN`) and is
+  never written to disk by this feature.
+- Privacy contract: a panel prompt never reaches the model and is never logged — not in a session
+  message, job record or file; it lives in memory for the length of the run. The generator service
+  strips `iTXt`/`tEXt`/`zTXt` from every PNG it returns, because sd-cli otherwise embeds the prompt
+  in the picture.
+- Absent config or token is a normal state: the panel reports the host as offline and the tool fails
+  with a readable message; nothing else in the app changes.
+
+⚠ Rebase care: `session-timeline-row.tsx` shares its `generatedImage` memo with `generate_image`
+(§1.7); the gate accepts both `metadata.source` values and must keep doing so.
+
 ## 2. Upstream updates worth adopting (significant only)
 
 From v2.4.2 → v2.4.5, these are the changes that matter for this deployment; everything
@@ -239,6 +268,7 @@ churn. Hotspots, worst first:
 | `packages/app/src/composer/editor/editor.tsx`, `session/timeline/virtualizer.tsx` | upstream churns composer and timeline | pause/stop button semantics, jump-to-previous button |
 | `packages/{app,ui}/**/i18n/*` (all locales) | promo keys keep being added upstream | advertising removal (§1.5) |
 | `packages/core/src/tool/plugin/image-generate.ts` + `session/execution/restart.ts` | upstream moved image/video to Code Mode | inline-image notice + restart recovery |
+| `packages/session-ui/src/timeline/session-timeline-row.tsx` | upstream churns the timeline row | `generatedImage` gate must keep accepting `generate_image` **and** `sd-lora` notices (§1.12) |
 | `packages/core/src/models-dev.ts`, `plugin/models-dev.ts` | upstream grew bundled snapshot + `recommended_api` | our catalog removal |
 | `packages/client/src/*/generated/*` (types, clients) | heavy upstream churn | never merge — regenerate |
 | `packages/app/src/runtime/i18n/en.ts` | 22 upstream commits | branding strings, voice labels |
@@ -246,6 +276,7 @@ churn. Hotspots, worst first:
 | `bun.lock` | always | regenerate, don't merge |
 
 Fork-only files (`speak.ts`, `generate-embedding.ts`, `ocr-document.ts`, `voice-input/`,
+`plugin/sd-lora.ts` + `plugin/sd-lora/`, `schema/src/sd-lora.ts`, `gui-plugins/src/sd-lora/`,
 brand assets) are untouched upstream — they survive a rebase mechanically; the integration
 points above are where care is required.
 

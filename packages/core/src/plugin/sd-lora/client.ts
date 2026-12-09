@@ -53,7 +53,10 @@ async function json<T>(target: Target, method: string, route: string, ms: number
   const response = await request(target, method, route, ms, body)
   const text = await response.text()
   if (!response.ok)
-    throw new Refused(response.status, text ? `${response.status} ${route}: ${text.slice(0, 300)}` : `${response.status} ${route}`)
+    throw new Refused(
+      response.status,
+      text ? `${response.status} ${route}: ${text.slice(0, 300)}` : `${response.status} ${route}`,
+    )
   return (text ? JSON.parse(text) : {}) as T
 }
 
@@ -68,7 +71,12 @@ export function presets(target: Target) {
 /** Shared defaults, held on the host. A host that does not serve them answers 404. */
 export async function settings(target: Target): Promise<{ server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings }> {
   try {
-    return await json<{ server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings }>(target, "GET", "/settings", TIMEOUT.read)
+    return await json<{ server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings }>(
+      target,
+      "GET",
+      "/settings",
+      TIMEOUT.read,
+    )
   } catch (error) {
     if (error instanceof Refused && error.status === 404) return {}
     throw error

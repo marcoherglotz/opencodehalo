@@ -1,5 +1,5 @@
 import { createSignal, onCleanup } from "solid-js"
-import type { MountedSession, Plugin } from "@opencode/plugin/gui"
+import type { MountedSession, SetupContext } from "@opencode/plugin/gui"
 import { SdLora } from "@opencode/schema/sd-lora"
 import type { UiPrefs } from "./index"
 import type definition from "./index"
@@ -10,21 +10,24 @@ import type definition from "./index"
  * `/generate`.
  */
 
-/** Survives a panel close within the window; `clearOnClose` decides whether it survives at all. */
-let heldPrompt = ""
+/**
+ * Prompt text held between panel opens, owned by the setup closure: `clearOnClose` decides whether
+ * a close keeps it. It is memory only — never a store, never a file.
+ */
+export type HeldPrompts = Map<string, string>
 
 export interface LoraChoice {
   enabled: boolean
   weight: number
 }
 
-export function createStudio(ctx: Plugin.SetupContext<typeof definition>, session: () => MountedSession) {
+export function createStudio(ctx: SetupContext<typeof definition>, session: () => MountedSession, held: HeldPrompts) {
   const rpc = () => session().server.client.rpc(SdLora.Definition)
   const location = () => ({ location: { directory: session().directory } })
   const stored = ctx.stores.ui
 
   const [health, setHealth] = createSignal<SdLora.Health>()
-  const [presets, setPresets] = createSignal<SdLora.Preset[]>([])
+  const [presets, setPresets] = createSignal<readonly SdLora.Preset[]>([])
   const [settings, setSettings] = createSignal<SdLora.Settings>()
   const [job, setJob] = createSignal<SdLora.Job>()
   const [busy, setBusy] = createSignal(false)
@@ -39,7 +42,7 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
   const [seed, setSeed] = createSignal(stored.value.seed)
   const [mask, setMask] = createSignal(stored.value.mask)
   const [showInChat, setShowInChat] = createSignal(stored.value.showInChat)
-  const [prompt, setPrompt] = createSignal(heldPrompt)
+  const [prompt, setPrompt] = createSignal(held.get(session().key) ?? "")
   const [loras, setLoras] = createSignal<Record<string, LoraChoice>>({})
 
   const remember = (patch: Partial<UiPrefs>) =>
@@ -52,6 +55,7 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
   /** Choosing a preset takes its LoRAs and the numbers it was verified with. */
   const choose = (name: string) => {
     const next = presets().find((item) => item.name === name)
+
     if (!next) return
     setPreset(name)
     setWidth(next.width)
@@ -68,24 +72,31 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
     setSeed(next.server.seed)
     setShowInChat(next.ui.showInChatByDefault)
     setMask(next.ui.maskByDefault)
+
     if (!presets().some((item) => item.name === preset())) choose(next.server.preset)
   }
 
   const refresh = async () => {
     setLoading(true)
+
     try {
       const client = rpc()
+
       const [host, catalog, config] = await Promise.all([
         client.health({}, location()),
         client.presets({}, location()),
         client.settings({}, location()),
       ])
+
       setHealth(host)
       setSettings(config)
+
       if (catalog.ok) {
         setPresets(catalog.presets)
+
         if (!catalog.presets.some((item) => item.name === preset())) choose(catalog.presets[0]?.name ?? "")
       }
+
       applyDefaults(config)
     } finally {
       setLoading(false)
@@ -94,12 +105,15 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
 
   const generate = async () => {
     const text = prompt().trim()
+
     if (!text || busy()) return
     setBusy(true)
+
     try {
       const selected = Object.entries(loras())
         .filter(([, choice]) => choice.enabled)
         .map(([file, choice]) => ({ file, weight: choice.weight, trigger: null }))
+
       const next = await rpc().generate(
         {
           sessionID: session().id,
@@ -117,6 +131,7 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
         },
         location(),
       )
+
       setJob(next)
       remember({
         preset: preset(),
@@ -136,6 +151,7 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
 
   const cancel = () => {
     const current = job()
+
     if (!current) return
 
     void rpc()
@@ -145,24 +161,32 @@ export function createStudio(ctx: Plugin.SetupContext<typeof definition>, sessio
 
   const stop = rpc().events.on("progress", (event) => {
     const next = event.data.job
+
     if (next.sessionID !== session().id) return
     // A run started elsewhere is only adopted while it is still queued.
+
     if (!job() || job()?.id !== next.id) {
       if (next.state === "queued") setJob(next)
+
       return
     }
+
     setJob(next)
   })
+
   onCleanup(stop)
 
   onCleanup(() => {
-    heldPrompt = settings()?.ui.clearOnClose === false ? prompt() : ""
+    if (settings()?.ui.clearOnClose === false) held.set(session().key, prompt())
+    else held.delete(session().key)
   })
 
+  /** A setter that stores too, so one control write updates both its signal and the plugin store. */
   const keep =
-    <T,>(set: (value: T) => void, field: keyof UiPrefs) =>
-    (value: T) => {
+    <K extends keyof UiPrefs>(set: (value: UiPrefs[K]) => void, field: K) =>
+    (value: UiPrefs[K]) => {
       set(value)
+      // SAFETY: `field` is the same key the setter was built with, so this one pair always fits.
       remember({ [field]: value } as Partial<UiPrefs>)
     }
 

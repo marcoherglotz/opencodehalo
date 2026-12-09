@@ -1,0 +1,128 @@
+/* The studio panel is a column of rows; the host's own controls keep their size, the panel only spaces them. */
+[data-component="sd-lora-panel"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 16px;
+  font-size: 13px;
+  line-height: var(--line-height-compact);
+  letter-spacing: -0.04px;
+  color: var(--v2-text-text-base);
+}
+
+[data-slot="row"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The host line: a dot for its state, one line of text, and the reload action at the end. */
+[data-slot="host"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="host-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="host-dot"] {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--v2-text-text-faint);
+}
+
+[data-slot="host"][data-tone="up"] > [data-slot="host-dot"] {
+  background: var(--v2-state-fg-success);
+}
+
+[data-slot="host"][data-tone="busy"] > [data-slot="host-dot"] {
+  background: var(--v2-state-fg-warning);
+}
+
+[data-slot="host"][data-tone="down"] > [data-slot="host-dot"] {
+  background: var(--v2-state-fg-danger);
+}
+
+[data-slot="hint"] {
+  color: var(--v2-text-text-faint);
+  font-size: 12px;
+}
+
+/* The LoRA list is a column of rows: the box, the file name, and its weight at the end. */
+[data-slot="loras"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 0.5px solid var(--v2-border-border-base);
+  border-radius: 8px;
+}
+
+[data-slot="group-label"] {
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-slot="lora"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-slot="lora-file"] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="numbers"] {
+  flex-wrap: wrap;
+}
+
+[data-slot="number"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--v2-text-text-muted);
+}
+
+/* The progress line carries its state's color; an error is the one case that must stand out. */
+[data-slot="progress"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="progress-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="tensors"] {
+  color: var(--v2-text-text-faint);
+}
+
+[data-slot="progress"][data-state="done"] {
+  color: var(--v2-state-fg-success);
+}
+
+[data-slot="progress"][data-state="error"] {
+  color: var(--v2-state-fg-danger);
+}
