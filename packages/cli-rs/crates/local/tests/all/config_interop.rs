@@ -239,6 +239,7 @@ fn decode_and_resolve_match_typescript() {
         session.new_location = Some(r.new_location);
         session.permissions = Some(r.permissions);
         session.tps = Some(r.tps);
+        session.search_chat_content = Some(r.search_chat_content);
         let tabs = r.info.tabs.clone().unwrap_or_default();
         let mut tabs_value = serde_json::to_value(&tabs).unwrap();
         for (key, item) in [

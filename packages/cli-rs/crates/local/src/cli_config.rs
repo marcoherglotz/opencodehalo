@@ -227,6 +227,7 @@ section!(Session {
     new_location: NewLocation,
     permissions: Permissions,
     footer_cost: bool,
+    search_chat_content: bool,
 });
 section!(Tabs { mode: TabsMode, enabled: bool, scope: TabsScope, layout: TabsLayout, indicators: TabsIndicators });
 section!(Mini {
@@ -643,6 +644,7 @@ pub struct Resolved {
     pub new_location: NewLocation,
     pub permissions: Permissions,
     pub tps: bool,
+    pub search_chat_content: bool,
     pub tabs: ResolvedTabs,
     /// Inside herdr (`HERDR_ENV=1`) or a Herdr.app pane (`HC_TERMINAL_ID`) when resolved, so
     /// [`Resolved::with_info`] resolves a reload the same way.
@@ -697,6 +699,7 @@ impl Resolved {
             new_location: session.new_location.unwrap_or(NewLocation::Launch),
             permissions: session.permissions.unwrap_or(Permissions::Prompt),
             tps: session.tps.unwrap_or(true),
+            search_chat_content: session.search_chat_content.unwrap_or(true),
             tabs: ResolvedTabs {
                 mode,
                 enabled: mode == TabsMode::On || (mode == TabsMode::Auto && !herdr),
