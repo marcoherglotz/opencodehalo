@@ -111,3 +111,12 @@
   font-size: 11px;
   line-height: 14px;
 }
+
+/* The query inside a search result: bolder and brighter than its row, on a soft accent chip. */
+[data-component="home-session-search-row"] [data-slot="search-list-match"] {
+  color: var(--v2-text-text-contrast);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--v2-text-text-accent) 18%, transparent);
+  border-radius: 3px;
+  padding: 0 2px;
+}

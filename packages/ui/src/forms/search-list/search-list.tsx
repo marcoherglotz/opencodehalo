@@ -430,8 +430,10 @@ export function SearchList<T>(props: {
 }
 
 /** Text with its first match for the list's query marked. One mark per row keeps short queries from speckling the list. */
-export function SearchHighlight(props: { text: string }) {
-  const needle = useContext(QueryContext)
+export function SearchHighlight(props: { text: string; query?: string }) {
+  const context = useContext(QueryContext)
+  // A caller outside a SearchList (such as the session overview) passes its query directly.
+  const needle = createMemo(() => (props.query !== undefined ? props.query.toLowerCase() : context()))
   const haystack = createMemo(() => props.text.toLowerCase())
 
   const match = createMemo(() => {

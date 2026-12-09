@@ -661,7 +661,7 @@ function HomeSessionSearchResultRow(
       <HomeSessionIndicators server={props.server} isOpenTab={props.isOpenTab} record={props.record} />
       <div data-slot="home-session-labels" class="flex min-w-0 flex-1 flex-col justify-center gap-px">
         <div class="flex min-w-0 items-center gap-1.5">
-          <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} search />
+          <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} search query={props.searchValue.trim()} />
           <Show when={showProjectName()}>
             <HomeSessionProjectName name={props.record.projectName} search />
           </Show>
@@ -679,7 +679,7 @@ function HomeSessionSearchResultRow(
         <Show when={props.searchSnippet?.(props.record)}>
           {(snippet) => (
             <span class="home-session-snippet line-clamp-3 whitespace-pre-line" dir="auto">
-              <SearchHighlight text={snippet()} />
+              <SearchHighlight text={snippet()} query={props.searchValue.trim()} />
             </span>
           )}
         </Show>
@@ -990,7 +990,7 @@ function HomeSessionRow(
   )
 }
 
-function HomeSessionTitle(props: { title: string; showProjectName: boolean; search?: boolean }) {
+function HomeSessionTitle(props: { title: string; showProjectName: boolean; search?: boolean; query?: string }) {
   return (
     <span
       data-component="home-session-title"
@@ -1002,7 +1002,9 @@ function HomeSessionTitle(props: { title: string; showProjectName: boolean; sear
         "flex-[1_1_auto]": !props.showProjectName,
       }}
     >
-      {props.title}
+      <Show when={props.query} fallback={props.title}>
+        {(query) => <SearchHighlight text={props.title} query={query()} />}
+      </Show>
     </span>
   )
 }
