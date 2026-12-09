@@ -1559,6 +1559,8 @@ export const dict = {
     "Switch between agents in the composer. When hidden, defaults to Build agent.",
   "settings.general.row.sharedSidePanel.title": "Keep side panel open across sessions",
   "settings.general.row.sharedSidePanel.description": "Opening or closing it in one session applies to all",
+  "settings.general.row.searchChatContent.title": "Search chat content",
+  "settings.general.row.searchChatContent.description": "Also match sessions by the text of their messages",
   "settings.general.row.followUpBehavior.title": "Follow-up behavior",
   "settings.general.row.followUpBehavior.description":
     "Choose whether to queue follow-ups or steer the current turn. Use {{keybind}} to switch.",

@@ -81,6 +81,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A chat-content snippet is a muted block under the title, clamped to three lines. */
+.command-palette-snippet {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* The snippet stacks under the title instead of beside it. */
+.command-palette-row-text:has(.command-palette-snippet) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-block: 4px;
+}
+
 .command-palette-file-path {
   display: flex;
   min-width: 0;
@@ -231,6 +249,22 @@
   .command-palette-description {
     flex: 1;
     color: var(--v2-text-text-faint);
+  }
+
+  /* A snippet row grows with its clamped lines instead of the fixed compact height. */
+  &.command-palette [data-slot="search-list-row"]:has(.command-palette-snippet) {
+    height: auto;
+    min-height: 32px;
+    padding-block: 5px;
+  }
+
+  .command-palette-row-text:has(.command-palette-snippet) > .command-palette-title {
+    max-width: 100%;
+    flex-shrink: 1;
+  }
+
+  .command-palette-row-text:has(.command-palette-snippet) > .command-palette-description {
+    flex: none;
   }
 }
 

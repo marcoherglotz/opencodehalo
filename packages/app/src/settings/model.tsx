@@ -162,6 +162,8 @@ const generalSchema = Persistence.struct({
   modelRoles: Persistence.optional(Schema.Boolean),
   // Browser-style session tab grouping across vertical and horizontal tabs.
   tabGroups: Persistence.optional(Schema.Boolean),
+  // Also match session searches against chat message content, not only titles. On by default.
+  searchChatContent: Persistence.optional(Schema.Boolean),
   // One side panel open state for every session tab, instead of one per tab.
   sharedSidePanel: Persistence.optional(Schema.Boolean),
   // "projects" is retired; `resolveSidebarOrganize` moves it to its replacement.
@@ -591,6 +593,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         tabGroups: createMemo(() => !newNavigation() && tabGroups()),
         setTabGroups(value: boolean) {
           setStore("general", "tabGroups", value)
+        },
+        searchChatContent: withFallback(() => store.general?.searchChatContent, true),
+        setSearchChatContent(value: boolean) {
+          setStore("general", "searchChatContent", value)
         },
         sharedSidePanel: withFallback(() => store.general?.sharedSidePanel, false),
         setSharedSidePanel(value: boolean) {

@@ -45,6 +45,14 @@ export const clientSettings: Entry<SettingsRootTab>[] = [
   },
   {
     tab: "general",
+    label: "settings.general.row.searchChatContent.title",
+    description: "settings.general.row.searchChatContent.description",
+    target: "settings-search-chat-content",
+    section: "settings.general.section.general",
+    keywords: "search chat content messages text sessions find",
+  },
+  {
+    tab: "general",
     label: "settings.workspaces.default.title",
     target: "settings-workspace-destination",
     description: "settings.workspaces.default.description",

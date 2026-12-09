@@ -378,6 +378,18 @@ export const SettingsGeneral: Component = () => {
           </div>
         </SettingsRow>
 
+        <SettingsRow
+          title={language.t("settings.general.row.searchChatContent.title")}
+          description={language.t("settings.general.row.searchChatContent.description")}
+        >
+          <div data-action="settings-search-chat-content">
+            <Switch
+              checked={settings.general.searchChatContent()}
+              onChange={(checked) => settings.general.setSearchChatContent(checked)}
+            />
+          </div>
+        </SettingsRow>
+
         <Show when={!settings.general.questionComposer()}>
           <QuestionSubmitKeySetting />
         </Show>

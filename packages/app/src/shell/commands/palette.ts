@@ -48,6 +48,8 @@ export type CommandPaletteEntry = {
   project?: LocalProject
   archived?: number
   updated?: number
+  /** Chat text around the newest content-search match, lines separated by `\n`. */
+  snippet?: string
   setting?: SettingsSearchResult
 }
 
@@ -425,12 +427,28 @@ export function createServerSessionEntries(props: {
  * Searches sessions across every online visible server. Each server gets its own search source so a slow or failing
  * server never holds back or hides another's results.
  */
-export function createAllServerSessionEntries(props?: { includeArchived?: boolean; recentLimit?: number }) {
+export function createAllServerSessionEntries(props?: {
+  includeArchived?: boolean
+  recentLimit?: number
+  /**
+   * Decorates one server's title-search results before they are formatted — the chat-content search hooks in here to
+   * attach snippets and content-only rows. Runs per server, with that server's context and the query that produced
+   * `entries`.
+   */
+  enhance?: (params: {
+    server: ServerConnection.Key
+    ctx: ServerCtx
+    entries: CommandPaletteEntry[]
+    query: string
+    signal: AbortSignal
+  }) => Promise<CommandPaletteEntry[]>
+}) {
   const global = useGlobal()
   const language = useLanguage()
   const registry = useServers()
   const recentLimit = props?.recentLimit ?? ENTRY_LIMIT
   const includeArchived = !!props?.includeArchived
+  const enhance = props?.enhance
 
   const servers = registry.visible.filter((conn) => !isServerFailed(global.servers.health[ServerConnection.key(conn)]))
 
@@ -478,7 +496,13 @@ export function createAllServerSessionEntries(props?: { includeArchived?: boolea
     return [
       {
         items: (query: string) => format(load.items(query)),
-        search: (query: string, signal: AbortSignal) => load.search(query, signal).then(format),
+        search: (query: string, signal: AbortSignal) =>
+          enhance
+            ? load
+                .search(query, signal)
+                .then((entries) => enhance({ server: ServerConnection.key(conn), ctx, entries, query, signal }))
+                .then(format)
+            : load.search(query, signal).then(format),
       },
     ]
   })

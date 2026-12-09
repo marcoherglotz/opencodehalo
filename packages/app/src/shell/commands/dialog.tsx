@@ -273,6 +273,14 @@ function PaletteSessionRow(props: {
               </span>
             )}
           </Show>
+          {/* Chat text around the newest content-search hit, under the title, at most three lines. */}
+          <Show when={props.item.snippet}>
+            {(snippet) => (
+              <span class="command-palette-snippet line-clamp-3 whitespace-pre-line" dir="auto">
+                <SearchHighlight text={snippet()} />
+              </span>
+            )}
+          </Show>
         </div>
       </div>
       {/* The project avatar stays put; a working session shows its activity ring where its age would be, and a session
