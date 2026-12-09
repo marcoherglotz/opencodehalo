@@ -106,6 +106,29 @@
   background: var(--v2-background-layer-1);
 }
 
+/* Resolution and view pick the same way the frame shapes do: chips in a row. */
+[data-slot="edges"] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+[data-slot="views"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-slot="view-chips"] {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+[data-slot="view-chips"] [data-slot="ratio"] {
+  flex: 1;
+}
+
 /* The pixel size the shape and the long edge add up to, at the end of its row. */
 [data-slot="size-readout"] {
   margin-left: auto;

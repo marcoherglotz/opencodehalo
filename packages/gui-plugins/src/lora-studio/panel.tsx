@@ -155,11 +155,7 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
           <IconButton
             size="small"
             variant="ghost"
-            icon={
-              studio.mask()
-                ? <Icon name="eye" size="small" />
-                : <Icon name="outline-eye-slash" size="small" />
-            }
+            icon={studio.mask() ? <Icon name="eye" size="small" /> : <Icon name="outline-eye-slash" size="small" />}
             onClick={() => studio.setMask(!studio.mask())}
             aria-label={ctx.t("toggle.mask")}
           />
@@ -190,25 +186,42 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
             )}
           </For>
         </div>
-        <Select
-          class="w-full"
-          aria-label={ctx.t("label.resolution")}
-          options={studio.longEdges()}
-          current={studio.longEdge()}
-          value={(edge) => String(edge)}
-          label={(edge) => `${edge} px`}
-          onSelect={(edge) => {
-            if (edge !== null && edge !== undefined) studio.setLongEdge(edge)
-          }}
-        />
-        <div data-slot="row">
-          <Button
-            size="small"
-            variant={studio.portrait() ? "contrast" : "ghost"}
-            onClick={() => studio.setPortrait(!studio.portrait())}
-          >
-            {studio.portrait() ? ctx.t("action.portrait") : ctx.t("action.landscape")}
-          </Button>
+        <div data-slot="edges" role="group" aria-label={ctx.t("label.resolution")}>
+          <For each={studio.longEdges()}>
+            {(edge) => (
+              <button
+                type="button"
+                data-slot="ratio"
+                data-active={studio.longEdge() === edge ? "" : undefined}
+                aria-pressed={studio.longEdge() === edge}
+                onClick={() => studio.setLongEdge(edge)}
+              >
+                {edge}
+              </button>
+            )}
+          </For>
+        </div>
+        <div data-slot="views">
+          <div data-slot="view-chips" role="group" aria-label={ctx.t("label.view")}>
+            <button
+              type="button"
+              data-slot="ratio"
+              data-active={!studio.portrait() ? "" : undefined}
+              aria-pressed={!studio.portrait()}
+              onClick={() => studio.setPortrait(false)}
+            >
+              {ctx.t("action.landscape")}
+            </button>
+            <button
+              type="button"
+              data-slot="ratio"
+              data-active={studio.portrait() ? "" : undefined}
+              aria-pressed={studio.portrait()}
+              onClick={() => studio.setPortrait(true)}
+            >
+              {ctx.t("action.portrait")}
+            </button>
+          </div>
           <span data-slot="size-readout">
             {studio.frameSize().width} × {studio.frameSize().height} px
           </span>

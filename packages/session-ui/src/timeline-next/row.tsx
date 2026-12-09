@@ -1037,6 +1037,25 @@ export function createNextTimelineRowRenderer(input: {
       if (Predicate.isString(id) && id) return id
     })
 
+    // A finished image job carries its picture in the notice metadata so the chat can show it inline.
+    const generatedImage = createMemo(() => {
+      const value = message()
+
+      if (value?.type !== "synthetic") return
+
+      // generate_image posts this notice itself; lora-studio's comes from its own plugin, and both
+      // describe a finished picture the same way.
+      if (value.metadata?.source !== "generate_image" && value.metadata?.source !== "lora-studio") return
+
+      if (value.metadata?.state !== "completed") return
+      const image = value.metadata.image
+      const mime = value.metadata.imageMime
+
+      if (!Predicate.isString(image) || !Predicate.isString(mime) || !image) return
+
+      return `data:${mime};base64,${image}`
+    })
+
     const clickable = createMemo(() => !!shellID() || !!(childID() && (data.navigateToSession || href())))
 
     const open = () => {
@@ -1099,65 +1118,81 @@ export function createNextTimelineRowRenderer(input: {
               fallback={
                 <Show when={content()}>
                   {(content) => (
-                    <Show
-                      when={content().items?.length}
-                      fallback={
-                        <Dynamic
-                          component={href() ? "a" : "div"}
-                          data-slot="session-timeline-notice"
-                          data-outcome={content().outcome}
-                          class={`block w-full truncate text-13-regular leading-text-compact text-v2-text-text-faint ${inset()}`}
-                          classList={{ "cursor-pointer hover:text-v2-text-text-base": clickable() }}
-                          href={href()}
-                          role={clickable() && !href() ? (shellID() ? "button" : "link") : undefined}
-                          tabIndex={clickable() && !href() ? 0 : undefined}
-                          onClick={navigate}
-                          onKeyDown={navigateKey}
-                        >
-                          <Show when={content().icon}>
-                            {(icon) => (
-                              <Icon
-                                name={icon()}
-                                size="normal"
-                                class={`inline-block align-top me-1.5 ${outcomeNoticeColor(content().outcome)}`}
-                              />
-                            )}
-                          </Show>
-                          <bdi dir="auto" class={`font-[530] ${outcomeNoticeColor(content().outcome)}`}>
-                            {content().label}
-                          </bdi>
-                          <Show when={content().data}>
-                            {(data) => (
-                              <span>
-                                {" · "}
-                                <bdi dir="auto">{data()}</bdi>
-                              </span>
-                            )}
-                          </Show>
-                        </Dynamic>
-                      }
-                    >
-                      <div data-slot="session-timeline-notice" class={`w-full ${inset()}`}>
-                        <div class="flex min-h-4 min-w-0 items-center gap-2 overflow-hidden">
-                          <bdi
-                            dir="auto"
-                            class="shrink-0 text-[13px] font-[530] leading-text-compact tracking-[-0.04px] text-v2-text-text-faint"
+                    <>
+                      <Show
+                        when={content().items?.length}
+                        fallback={
+                          <Dynamic
+                            component={href() ? "a" : "div"}
+                            data-slot="session-timeline-notice"
+                            data-outcome={content().outcome}
+                            class={`block w-full truncate text-13-regular leading-text-compact text-v2-text-text-faint ${inset()}`}
+                            classList={{ "cursor-pointer hover:text-v2-text-text-base": clickable() }}
+                            href={href()}
+                            role={clickable() && !href() ? (shellID() ? "button" : "link") : undefined}
+                            tabIndex={clickable() && !href() ? 0 : undefined}
+                            onClick={navigate}
+                            onKeyDown={navigateKey}
                           >
-                            {content().label}
-                          </bdi>
-                          <For each={content().items}>
-                            {(item) => (
-                              <bdi
-                                dir="auto"
-                                class="min-w-0 truncate text-[13px] font-[440] leading-text-compact tracking-[-0.04px] text-v2-text-text-faint"
-                              >
-                                {item}
-                              </bdi>
-                            )}
-                          </For>
+                            <Show when={content().icon}>
+                              {(icon) => (
+                                <Icon
+                                  name={icon()}
+                                  size="normal"
+                                  class={`inline-block align-top me-1.5 ${outcomeNoticeColor(content().outcome)}`}
+                                />
+                              )}
+                            </Show>
+                            <bdi dir="auto" class={`font-[530] ${outcomeNoticeColor(content().outcome)}`}>
+                              {content().label}
+                            </bdi>
+                            <Show when={content().data}>
+                              {(data) => (
+                                <span>
+                                  {" · "}
+                                  <bdi dir="auto">{data()}</bdi>
+                                </span>
+                              )}
+                            </Show>
+                          </Dynamic>
+                        }
+                      >
+                        <div data-slot="session-timeline-notice" class={`w-full ${inset()}`}>
+                          <div class="flex min-h-4 min-w-0 items-center gap-2 overflow-hidden">
+                            <bdi
+                              dir="auto"
+                              class="shrink-0 text-[13px] font-[530] leading-text-compact tracking-[-0.04px] text-v2-text-text-faint"
+                            >
+                              {content().label}
+                            </bdi>
+                            <For each={content().items}>
+                              {(item) => (
+                                <bdi
+                                  dir="auto"
+                                  class="min-w-0 truncate text-[13px] font-[440] leading-text-compact tracking-[-0.04px] text-v2-text-text-faint"
+                                >
+                                  {item}
+                                </bdi>
+                              )}
+                            </For>
+                          </div>
                         </div>
-                      </div>
-                    </Show>
+                      </Show>
+                      <Show when={generatedImage()}>
+                        {(src) => (
+                          <div class={`w-full ${inset()} pb-2`}>
+                            <a href={src()} target="_blank" rel="noopener" class="block w-fit max-w-full">
+                              <img
+                                src={src()}
+                                alt={content().label}
+                                loading="lazy"
+                                class="max-h-96 max-w-full rounded-lg object-contain"
+                              />
+                            </a>
+                          </div>
+                        )}
+                      </Show>
+                    </>
                   )}
                 </Show>
               }

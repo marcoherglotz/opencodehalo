@@ -13,6 +13,7 @@ export default {
   "label.details": "Details",
   "label.ratio": "Aspect ratio",
   "label.resolution": "Resolution",
+  "label.view": "View",
   "label.size": "Size",
   "label.format": "Format",
   "label.steps": "Steps",
