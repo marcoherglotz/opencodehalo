@@ -208,9 +208,15 @@ the client, and a GUI panel.
   `cancel`), polls the job, fetches the finished picture into the session's output folder and posts
   a synthetic notice so the chat can show it inline. It also adds the `lora_studio` tool, the agent's
   own route to the same host.
-- GUI plugin `packages/gui-plugins/src/lora-studio/`: side panel (model and LoRA pickers, masked prompt
-  line, live progress) plus a settings page, registered in `renderer.ts` as `lora-studio`. The panel is
-  bound to the current session; prompt text is held in the setup closure only.
+- GUI plugin `packages/gui-plugins/src/lora-studio/`: side panel (400 px) in labelled sections — model picker,
+  LoRA checkboxes with weights, one-line masked prompt (CSS text-security, never `type="password"`), frame
+  chips with landscape/portrait toggle and a long-edge resolution picker that compute the pixel frame on the
+  8-pixel grid, aligned detail fields, and a full-width Generate button — plus a settings page, registered in
+  `renderer.ts` as `lora-studio`. The open command is bound to `ctrl+alt+s` (S for Studio, the app's own
+  plugin-panel convention; `mod+l` is the browser's address bar and the AMD overlay on r9 eats `mod+shift+*`)
+  and is editable in the keybind settings. The panel is
+  bound to the current session; prompt text is held in the setup closure only. Trigger words never appear
+  in the UI: the generator host prepends them when it builds the sd-cli command line.
 - Config split: the catalog is `presets.json` on the generator host, shared defaults are
   `settings.json` there, and each machine keeps only a transport bootstrap in
   `<config>/lora-studio.json`. The bearer token is read from the environment (`LORA_STUDIO_TOKEN`) and is
