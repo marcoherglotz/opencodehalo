@@ -157,6 +157,17 @@
   outline-color: var(--ls-accent-soft);
 }
 
+/* The active ring: the app paints focus in a fixed blue, so the focused control takes the full
+   halo accent instead — brighter than the resting tint, so focus still stands out. */
+[data-component="lora-studio-panel"]
+  :is([data-component="select-v2"], [data-component="text-input-v2"], [data-component="textarea-v2"]):where(
+    :focus-within,
+    :focus-visible,
+    [data-expanded]
+  ) {
+  outline-color: var(--ls-accent);
+}
+
 [data-component="lora-studio-panel"] [data-component="select-v2"] {
   border: 1px solid var(--ls-accent-soft);
   /* The trigger sizes itself to the model name, so its frame jumps when the choice
