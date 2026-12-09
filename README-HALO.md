@@ -164,6 +164,36 @@ new prompts auto-resume a held session.
 
 ---
 
+### 1.11 Chat-content search in session search (app + TUI)
+
+Session search matches message text, not only titles, with a settings toggle that
+defaults to on. The core is `SessionSearch.lastMatches` (+ `makeLineSnippet`) in
+`packages/core/src/session/search.ts`: newest hit per session, a `\n`-separated snippet of
+the match line ± one line, long lines cut around the match. Served by
+`GET /api/session/search` (`session.searchContent`, `packages/server/src/handlers/session.ts`,
+node wired in `server/src/routes.ts`); it answers 503 while the FTS index is unavailable,
+and every client must degrade silently to title-only search.
+
+- App: toggle `general.searchChatContent` (settings → General, default on). Both search
+  surfaces merge content hits: the Ctrl+K palette (`shell/commands/session-search.tsx`)
+  and the session-overview search (`home/sessions/search.ts` + `view.tsx`), which shows the
+  snippet under the title and lists sessions whose title does not match. The query is
+  highlighted (bold, brighter, accent chip) in title and snippet — `SearchHighlight` takes
+  an optional `query` prop for use outside a `SearchList` (`ui/forms/search-list`).
+- TUI: `session.search_chat_content` in the cli.json session section (default true),
+  merged into `dialog-session-list.tsx` with the snippet as row detail; mirrored in the
+  Rust config parity layer (`cli-rs/crates/local/src/cli_config.rs`, `search_chat_content`).
+- The feature rides the `sqlite_fts` flag; the `dev-local` channel does not default flags
+  on, so every fleet machine sets `experimental.sqlite_fts: true` in its opencode.json.
+- Commits: `9f71b01b5c` core+endpoint, `1aaccc1863`/`5465de47b3` palette,
+  `dc11bf5e67`/`07c0479129` TUI, `96f27f852b` cli-rs leaf, `f6106cc889` overview search,
+  `f4037c57c3` query highlight. Tests: `core/test/session-search.test.ts`,
+  `server/test/session-content-search.test.ts`, `tui/test/cli/tui/dialog-session-list-content-search.test.tsx`.
+
+⚠ Rebase care: `home/sessions/search.ts`/`view.tsx` and `shell/commands/session-search.tsx`
+are upstream-churn areas; after a rebase verify the merge logic (content hits appear,
+snippet renders, 503 falls back silently) in both app surfaces and the TUI.
+
 ## 2. Upstream updates worth adopting (significant only)
 
 From v2.4.2 → v2.4.5, these are the changes that matter for this deployment; everything
