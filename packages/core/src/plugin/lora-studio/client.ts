@@ -1,6 +1,6 @@
-export * as SdLoraClient from "./client.js"
+export * as LoraStudioClient from "./client.js"
 
-import type { SdLora } from "@opencode/schema/sd-lora"
+import type { LoraStudio } from "@opencode/schema/lora-studio"
 
 /**
  * The generator host's HTTP API. Plain fetch: every call is one request with a short timeout, and
@@ -15,17 +15,17 @@ export interface Target {
 }
 
 export class Unreachable extends Error {
-  readonly _tag = "SdLoraUnreachable"
+  readonly _tag = "LoraStudioUnreachable"
   constructor(
     readonly baseURL: string,
     readonly detail: string,
   ) {
-    super(`sd-lora host ${baseURL} unreachable: ${detail}`)
+    super(`lora-studio host ${baseURL} unreachable: ${detail}`)
   }
 }
 
 export class Refused extends Error {
-  readonly _tag = "SdLoraRefused"
+  readonly _tag = "LoraStudioRefused"
   constructor(
     readonly status: number,
     readonly detail: string,
@@ -61,17 +61,19 @@ async function json<T>(target: Target, method: string, route: string, ms: number
 }
 
 export function health(target: Target) {
-  return json<SdLora.Health>(target, "GET", "/health", TIMEOUT.health)
+  return json<LoraStudio.Health>(target, "GET", "/health", TIMEOUT.health)
 }
 
 export function presets(target: Target) {
-  return json<{ presets: SdLora.Preset[] }>(target, "GET", "/presets", TIMEOUT.read)
+  return json<{ presets: LoraStudio.Preset[] }>(target, "GET", "/presets", TIMEOUT.read)
 }
 
 /** Shared defaults, held on the host. A host that does not serve them answers 404. */
-export async function settings(target: Target): Promise<{ server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings }> {
+export async function settings(
+  target: Target,
+): Promise<{ server?: LoraStudio.ServerDefaults; ui?: LoraStudio.UiSettings }> {
   try {
-    return await json<{ server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings }>(
+    return await json<{ server?: LoraStudio.ServerDefaults; ui?: LoraStudio.UiSettings }>(
       target,
       "GET",
       "/settings",
@@ -86,7 +88,7 @@ export async function settings(target: Target): Promise<{ server?: SdLora.Server
 /** Writes the shared defaults back. A host without the endpoint keeps the client's local overrides. */
 export async function putSettings(
   target: Target,
-  patch: { server?: Partial<SdLora.ServerDefaults>; ui?: Partial<SdLora.UiSettings> },
+  patch: { server?: Partial<LoraStudio.ServerDefaults>; ui?: Partial<LoraStudio.UiSettings> },
 ): Promise<boolean> {
   try {
     await json(target, "PUT", "/settings", TIMEOUT.write, patch)
@@ -99,7 +101,7 @@ export async function putSettings(
 
 export interface RemoteJob {
   id: string
-  state: SdLora.JobState
+  state: LoraStudio.JobState
   preset: string
   width: number
   height: number
@@ -110,14 +112,14 @@ export interface RemoteJob {
   etaS?: number | null
   elapsedS?: number | null
   bytes?: number
-  loraApplied?: SdLora.LoraApplied
+  loraApplied?: LoraStudio.LoraApplied
   error?: string
 }
 
 export interface GenerateRequest {
   preset: string
   prompt: string
-  loras?: readonly SdLora.Lora[]
+  loras?: readonly LoraStudio.Lora[]
   width?: number
   height?: number
   steps?: number

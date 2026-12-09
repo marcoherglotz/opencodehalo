@@ -1,18 +1,18 @@
 import { createSignal, Show } from "solid-js"
 import { usePlugin } from "@opencode/plugin/gui"
-import { SdLora } from "@opencode/schema/sd-lora"
+import { LoraStudio } from "@opencode/schema/lora-studio"
 import { TextInput } from "@opencode/ui/text-input"
 import type definition from "./index"
 
 /**
- * The sd-lora settings page. Shared defaults are written to the generator host so every machine
+ * The lora-studio settings page. Shared defaults are written to the generator host so every machine
  * reading it agrees; this machine's transport stays in its own bootstrap file.
  */
 export default function StudioSettings() {
   const ctx = usePlugin<typeof definition>()
   const ui = ctx.ui
 
-  const [settings, setSettings] = createSignal<SdLora.Settings>()
+  const [settings, setSettings] = createSignal<LoraStudio.Settings>()
   const [saving, setSaving] = createSignal(false)
 
   // The settings live on a server, so the page needs one: the routed session's, else the first one.
@@ -29,14 +29,14 @@ export default function StudioSettings() {
   }
 
   const load = async () => {
-    const rpc = client()?.rpc(SdLora.Definition)
+    const rpc = client()?.rpc(LoraStudio.Definition)
 
     if (!rpc) return
     setSettings(await rpc.settings({}))
   }
 
-  const patch = async (next: SdLora.SettingsPatch) => {
-    const rpc = client()?.rpc(SdLora.Definition)
+  const patch = async (next: LoraStudio.SettingsPatch) => {
+    const rpc = client()?.rpc(LoraStudio.Definition)
 
     if (!rpc) return
     setSaving(true)

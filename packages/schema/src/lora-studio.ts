@@ -1,11 +1,11 @@
-export * as SdLora from "./sd-lora.js"
+export * as LoraStudio from "./lora-studio.js"
 
 import { Schema } from "effect"
 import { Rpc } from "./rpc.js"
 import { optional } from "./schema.js"
 
 /**
- * The contract of the sd-lora feature: LoRA image generation on the sd.cpp host, driven from the
+ * The contract of the lora-studio feature: LoRA image generation on the sd.cpp host, driven from the
  * side panel without a model in the path. The prompt is an input of `generate` only: no method
  * returns it, and no event carries it.
  */
@@ -16,7 +16,7 @@ export const Lora = Schema.Struct({
   file: Schema.String,
   weight: Schema.Number,
   trigger: Schema.NullOr(Schema.String),
-}).annotate({ identifier: "SdLora.Lora" })
+}).annotate({ identifier: "LoraStudio.Lora" })
 
 /** A base model plus the LoRAs trained for it, as the generator host's catalog lists them. */
 export interface Preset extends Schema.Schema.Type<typeof Preset> {}
@@ -34,14 +34,14 @@ export const Preset = Schema.Struct({
   verifiedTensors: Schema.Number,
   sizes: Schema.Array(Schema.Number),
   loras: Schema.Array(Lora),
-}).annotate({ identifier: "SdLora.Preset" })
+}).annotate({ identifier: "LoraStudio.Preset" })
 
 export interface Presets extends Schema.Schema.Type<typeof Presets> {}
 export const Presets = Schema.Struct({
   ok: Schema.Boolean,
   presets: Schema.Array(Preset),
   error: optional(Schema.String),
-}).annotate({ identifier: "SdLora.Presets" })
+}).annotate({ identifier: "LoraStudio.Presets" })
 
 export interface Health extends Schema.Schema.Type<typeof Health> {}
 export const Health = Schema.Struct({
@@ -54,7 +54,7 @@ export const Health = Schema.Struct({
   busy: Schema.Boolean,
   queued: Schema.Number,
   error: optional(Schema.String),
-}).annotate({ identifier: "SdLora.Health" })
+}).annotate({ identifier: "LoraStudio.Health" })
 
 /** Shared defaults, held by the generator host so every client reads the same ones. */
 export interface ServerDefaults extends Schema.Schema.Type<typeof ServerDefaults> {}
@@ -68,7 +68,7 @@ export const ServerDefaults = Schema.Struct({
   /** -1 means a fresh random seed per run. */
   seed: Schema.Number,
   sizes: Schema.Array(Schema.Number),
-}).annotate({ identifier: "SdLora.ServerDefaults" })
+}).annotate({ identifier: "LoraStudio.ServerDefaults" })
 
 export interface PartialServerDefaults extends Schema.Schema.Type<typeof PartialServerDefaults> {}
 export const PartialServerDefaults = Schema.Struct({
@@ -80,7 +80,7 @@ export const PartialServerDefaults = Schema.Struct({
   cfg: optional(Schema.String),
   seed: optional(Schema.Number),
   sizes: optional(Schema.Array(Schema.Number)),
-}).annotate({ identifier: "SdLora.PartialServerDefaults" })
+}).annotate({ identifier: "LoraStudio.PartialServerDefaults" })
 
 export interface UiSettings extends Schema.Schema.Type<typeof UiSettings> {}
 export const UiSettings = Schema.Struct({
@@ -91,7 +91,7 @@ export const UiSettings = Schema.Struct({
   showInChatByDefault: Schema.Boolean,
   /** Include the prompt text in the chat notice; off shows the picture and its file name only. */
   keepInChat: Schema.Boolean,
-}).annotate({ identifier: "SdLora.UiSettings" })
+}).annotate({ identifier: "LoraStudio.UiSettings" })
 
 export interface PartialUiSettings extends Schema.Schema.Type<typeof PartialUiSettings> {}
 export const PartialUiSettings = Schema.Struct({
@@ -99,7 +99,7 @@ export const PartialUiSettings = Schema.Struct({
   clearOnClose: optional(Schema.Boolean),
   showInChatByDefault: optional(Schema.Boolean),
   keepInChat: optional(Schema.Boolean),
-}).annotate({ identifier: "SdLora.PartialUiSettings" })
+}).annotate({ identifier: "LoraStudio.PartialUiSettings" })
 
 /** This machine's own bootstrap: how it reaches the generator host. Never leaves the machine. */
 export interface LocalSettings extends Schema.Schema.Type<typeof LocalSettings> {}
@@ -113,7 +113,7 @@ export const LocalSettings = Schema.Struct({
   tokenSet: Schema.Boolean,
   outputDir: Schema.String,
   keepOnServer: Schema.Boolean,
-}).annotate({ identifier: "SdLora.LocalSettings" })
+}).annotate({ identifier: "LoraStudio.LocalSettings" })
 
 export interface PartialLocalSettings extends Schema.Schema.Type<typeof PartialLocalSettings> {}
 export const PartialLocalSettings = Schema.Struct({
@@ -124,7 +124,7 @@ export const PartialLocalSettings = Schema.Struct({
   tokenEnv: optional(Schema.String),
   outputDir: optional(Schema.String),
   keepOnServer: optional(Schema.Boolean),
-}).annotate({ identifier: "SdLora.PartialLocalSettings" })
+}).annotate({ identifier: "LoraStudio.PartialLocalSettings" })
 
 export interface Settings extends Schema.Schema.Type<typeof Settings> {}
 export const Settings = Schema.Struct({
@@ -135,14 +135,14 @@ export const Settings = Schema.Struct({
   configPath: Schema.String,
   /** Why that file was refused, when it was; an invalid file is never silently overwritten. */
   configError: optional(Schema.String),
-}).annotate({ identifier: "SdLora.Settings" })
+}).annotate({ identifier: "LoraStudio.Settings" })
 
 export interface SettingsPatch extends Schema.Schema.Type<typeof SettingsPatch> {}
 export const SettingsPatch = Schema.Struct({
   server: optional(PartialServerDefaults),
   ui: optional(PartialUiSettings),
   local: optional(PartialLocalSettings),
-}).annotate({ identifier: "SdLora.SettingsPatch" })
+}).annotate({ identifier: "LoraStudio.SettingsPatch" })
 
 export const JobState = Schema.Literals(["queued", "running", "done", "error", "cancelled"])
 export type JobState = typeof JobState.Type
@@ -152,7 +152,7 @@ export const LoraApplied = Schema.Struct({
   applied: Schema.Number,
   expected: Schema.Number,
   notes: Schema.Array(Schema.String),
-}).annotate({ identifier: "SdLora.LoraApplied" })
+}).annotate({ identifier: "LoraStudio.LoraApplied" })
 
 /** One generation, as the panel shows it and as the chat notice describes it. */
 export interface Job extends Schema.Schema.Type<typeof Job> {}
@@ -178,7 +178,7 @@ export const Job = Schema.Struct({
   loraApplied: optional(LoraApplied),
   error: optional(Schema.String),
   showInChat: Schema.Boolean,
-}).annotate({ identifier: "SdLora.Job" })
+}).annotate({ identifier: "LoraStudio.Job" })
 
 export interface GenerateInput extends Schema.Schema.Type<typeof GenerateInput> {}
 export const GenerateInput = Schema.Struct({
@@ -197,12 +197,12 @@ export const GenerateInput = Schema.Struct({
   showInChat: Schema.Boolean,
   /** Where the picture is saved; the panel passes the session's directory, the tool resolves its own. */
   directory: optional(Schema.String),
-}).annotate({ identifier: "SdLora.GenerateInput" })
+}).annotate({ identifier: "LoraStudio.GenerateInput" })
 
 const empty = Schema.toStandardSchemaV1(Schema.Struct({}))
 
 export const Definition = Rpc.define({
-  id: "sd-lora",
+  id: "lora-studio",
   methods: {
     health: { input: empty, output: Schema.toStandardSchemaV1(Health) },
     presets: { input: empty, output: Schema.toStandardSchemaV1(Presets) },

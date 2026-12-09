@@ -1,8 +1,8 @@
 export default {
-  "panel.title": "sd-lora",
-  "tab.title": "sd-lora",
-  "command.generate": "Generate image (sd-lora)",
-  "command.category": "sd-lora",
+  "panel.title": "LoRA Studio",
+  "tab.title": "LoRA Studio",
+  "command.generate": "Generate image (LoRA Studio)",
+  "command.category": "LoRA Studio",
 
   "status.checking": "Checking the generator host…",
   "status.busy": "busy — your run will queue",
@@ -38,7 +38,7 @@ export default {
   "state.cancelled": "Cancelled",
   "state.lora": "tensors {{applied}}/{{expected}}",
 
-  "settings.title": "sd-lora",
+  "settings.title": "LoRA Studio",
   "settings.description": "LoRA image generation on the sd.cpp host, outside the model.",
   "settings.connection": "Generator host",
   "settings.connection.description": "The service that owns the models and the LoRAs.",
@@ -63,5 +63,5 @@ export default {
   "settings.keepInChat.description": "Off: the chat shows the picture and its file name only.",
   "settings.save": "Save",
   "settings.saved": "Saved",
-  "settings.configError": "sd-lora.json was refused: {{error}}",
+  "settings.configError": "lora-studio.json was refused: {{error}}",
 }

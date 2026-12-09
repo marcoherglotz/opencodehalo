@@ -8,13 +8,13 @@ rebase onto current upstream. Companion detail lives in `FORK.md`.
 
 Status when last updated (2026-12-07):
 
-| | value |
-| --- | --- |
-| Fork branch | `dev-local`, 70 own commits |
-| Upstream base | `anomalyco/opencode` `dev` @ `e1b5c45b96` (declares v2.4.1) |
-| Upstream current | `v2.4.5` (636 upstream commits since our base, tip `b76f34a50a`) |
+|                   | value                                                                   |
+| ----------------- | ----------------------------------------------------------------------- |
+| Fork branch       | `dev-local`, 70 own commits                                             |
+| Upstream base     | `anomalyco/opencode` `dev` @ `e1b5c45b96` (declares v2.4.1)             |
+| Upstream current  | `v2.4.5` (636 upstream commits since our base, tip `b76f34a50a`)        |
 | Overlapping files | 205 (of 743 fork-touched / 2663 upstream-touched) — measured 2026-12-05 |
-| Installed build | `opencode v2.4.1-halo` at `~/.local/lib/opencodehalo` |
+| Installed build   | `opencode v2.4.1-halo` at `~/.local/lib/opencodehalo`                   |
 
 ---
 
@@ -194,24 +194,26 @@ and every client must degrade silently to title-only search.
 are upstream-churn areas; after a rebase verify the merge logic (content hits appear,
 snippet renders, 503 falls back silently) in both app surfaces and the TUI.
 
-### 1.12 `sd-lora` — LoRA image generation on a remote sd.cpp host
+### 1.12 `lora-studio` — LoRA image generation on a remote sd.cpp host
 
-Three pieces, and the model never enters this repository's path: a generator service on the GPU
-machine (q9, `~/sd-lora/`, outside this repo), a core plugin on the client, and a GUI panel.
+Shown in the UI as **LoRA Studio**. Three pieces, and the model never enters this repository's
+path: a generator service on the GPU machine (q9, `~/sd-lora/` with `sd_lora.py` and
+`sd-lora.service` — host-side names deliberately unchanged, outside this repo), a core plugin on
+the client, and a GUI panel.
 
-- Contract: `packages/schema/src/sd-lora.ts` — the RPC surface plus the `progress` event, shared by
-  both sides.
-- Core plugin `packages/core/src/plugin/sd-lora.ts` (+ `sd-lora/client.ts`, `sd-lora/config.ts`):
+- Contract: `packages/schema/src/lora-studio.ts` — the RPC surface plus the `progress` event, shared by
+  both sides. Its schema identifiers carry the `LoraStudio.` prefix.
+- Core plugin `packages/core/src/plugin/lora-studio.ts` (+ `lora-studio/client.ts`, `lora-studio/config.ts`):
   registers the RPC (`health`, `presets`, `settings`, `saveSettings`, `generate`, `status`, `jobs`,
   `cancel`), polls the job, fetches the finished picture into the session's output folder and posts
-  a synthetic notice so the chat can show it inline. It also adds the `sd_lora` tool, the agent's
+  a synthetic notice so the chat can show it inline. It also adds the `lora_studio` tool, the agent's
   own route to the same host.
-- GUI plugin `packages/gui-plugins/src/sd-lora/`: side panel (model and LoRA pickers, masked prompt
-  line, live progress) plus a settings page, registered in `renderer.ts` as `sd-lora`. The panel is
+- GUI plugin `packages/gui-plugins/src/lora-studio/`: side panel (model and LoRA pickers, masked prompt
+  line, live progress) plus a settings page, registered in `renderer.ts` as `lora-studio`. The panel is
   bound to the current session; prompt text is held in the setup closure only.
 - Config split: the catalog is `presets.json` on the generator host, shared defaults are
   `settings.json` there, and each machine keeps only a transport bootstrap in
-  `<config>/sd-lora.json`. The bearer token is read from the environment (`SD_LORA_TOKEN`) and is
+  `<config>/lora-studio.json`. The bearer token is read from the environment (`LORA_STUDIO_TOKEN`) and is
   never written to disk by this feature.
 - Privacy contract: a panel prompt never reaches the model and is never logged — not in a session
   message, job record or file; it lives in memory for the length of the run. The generator service
@@ -260,23 +262,23 @@ Upstream shipped a large `refactor(ai)` series (LLMClient merged into the AI ser
 media clients merged, providers as plain functions, `Route` deleted) plus generated-client
 churn. Hotspots, worst first:
 
-| Zone | Why it hurts | Fork side at risk |
-| --- | --- | --- |
-| `packages/core/src/generate.ts` | ~10 upstream refactor commits | `Generate.embeddings`, `Generate.text` +images/maxTokens/temperature |
-| `packages/core/src/model-resolver.ts` | AI refactor touches it | `resolveEmbedding` |
-| `packages/core/src/session/execution.ts`, `session/runner/` | upstream owns the run loop | pause hold at step boundaries, paused/resumed events, restart recovery |
-| `packages/app/src/composer/editor/editor.tsx`, `session/timeline/virtualizer.tsx` | upstream churns composer and timeline | pause/stop button semantics, jump-to-previous button |
-| `packages/{app,ui}/**/i18n/*` (all locales) | promo keys keep being added upstream | advertising removal (§1.5) |
-| `packages/core/src/tool/plugin/image-generate.ts` + `session/execution/restart.ts` | upstream moved image/video to Code Mode | inline-image notice + restart recovery |
-| `packages/session-ui/src/timeline/session-timeline-row.tsx` | upstream churns the timeline row | `generatedImage` gate must keep accepting `generate_image` **and** `sd-lora` notices (§1.12) |
-| `packages/core/src/models-dev.ts`, `plugin/models-dev.ts` | upstream grew bundled snapshot + `recommended_api` | our catalog removal |
-| `packages/client/src/*/generated/*` (types, clients) | heavy upstream churn | never merge — regenerate |
-| `packages/app/src/runtime/i18n/en.ts` | 22 upstream commits | branding strings, voice labels |
-| `packages/server/src/routes.ts` | 6 upstream commits | username propagation |
-| `bun.lock` | always | regenerate, don't merge |
+| Zone                                                                               | Why it hurts                                       | Fork side at risk                                                                                |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `packages/core/src/generate.ts`                                                    | ~10 upstream refactor commits                      | `Generate.embeddings`, `Generate.text` +images/maxTokens/temperature                             |
+| `packages/core/src/model-resolver.ts`                                              | AI refactor touches it                             | `resolveEmbedding`                                                                               |
+| `packages/core/src/session/execution.ts`, `session/runner/`                        | upstream owns the run loop                         | pause hold at step boundaries, paused/resumed events, restart recovery                           |
+| `packages/app/src/composer/editor/editor.tsx`, `session/timeline/virtualizer.tsx`  | upstream churns composer and timeline              | pause/stop button semantics, jump-to-previous button                                             |
+| `packages/{app,ui}/**/i18n/*` (all locales)                                        | promo keys keep being added upstream               | advertising removal (§1.5)                                                                       |
+| `packages/core/src/tool/plugin/image-generate.ts` + `session/execution/restart.ts` | upstream moved image/video to Code Mode            | inline-image notice + restart recovery                                                           |
+| `packages/session-ui/src/timeline/session-timeline-row.tsx`                        | upstream churns the timeline row                   | `generatedImage` gate must keep accepting `generate_image` **and** `lora-studio` notices (§1.12) |
+| `packages/core/src/models-dev.ts`, `plugin/models-dev.ts`                          | upstream grew bundled snapshot + `recommended_api` | our catalog removal                                                                              |
+| `packages/client/src/*/generated/*` (types, clients)                               | heavy upstream churn                               | never merge — regenerate                                                                         |
+| `packages/app/src/runtime/i18n/en.ts`                                              | 22 upstream commits                                | branding strings, voice labels                                                                   |
+| `packages/server/src/routes.ts`                                                    | 6 upstream commits                                 | username propagation                                                                             |
+| `bun.lock`                                                                         | always                                             | regenerate, don't merge                                                                          |
 
 Fork-only files (`speak.ts`, `generate-embedding.ts`, `ocr-document.ts`, `voice-input/`,
-`plugin/sd-lora.ts` + `plugin/sd-lora/`, `schema/src/sd-lora.ts`, `gui-plugins/src/sd-lora/`,
+`plugin/lora-studio.ts` + `plugin/lora-studio/`, `schema/src/lora-studio.ts`, `gui-plugins/src/lora-studio/`,
 brand assets) are untouched upstream — they survive a rebase mechanically; the integration
 points above are where care is required.
 

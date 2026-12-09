@@ -865,7 +865,7 @@ export const builtins = compose({
   sources: { ...sources, windowEntry: eager(sourcesRenderer) },
   goal: { ...goal, windowEntry: eager(goalRenderer) },
   "mcp-app": { ...mcpApp, windowEntry: eager(mcpAppRenderer) },
-  "sd-lora": { ...sdLora, windowEntry: eager(sdLoraRenderer) },
+  "lora-studio": { ...sdLora, windowEntry: eager(sdLoraRenderer) },
 })
 ```
 

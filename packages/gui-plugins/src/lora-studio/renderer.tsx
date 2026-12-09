@@ -8,11 +8,11 @@ import {
   type PanelTab,
   type Plugin,
 } from "@opencode/plugin/gui"
-import styles from "./studio.css?inline"
+import styles from "./lora-studio.css?inline"
 import type definition from "./index"
 
 /**
- * sd-lora's window side: a side-panel tab that drives the generator host, the command that opens
+ * lora-studio's window side: a side-panel tab that drives the generator host, the command that opens
  * it, and the settings page that configures both. The panel is listed only once it is open, so a
  * session that never asked for it shows nothing.
  */
@@ -88,24 +88,24 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   })
 
   ctx.add(SettingsPage, {
-    id: "sd-lora",
+    id: "lora-studio",
     icon: "photo",
     get title() {
       return ctx.t("settings.title")
     },
     entries: [
       {
-        id: "settings-sd-lora-connection",
+        id: "settings-lora-studio-connection",
         title: ctx.t("settings.connection"),
-        keywords: "sd-lora generator host address url port token q9 sd.cpp lora",
+        keywords: "lora studio lora-studio generator host address url port token q9 sd.cpp",
       },
       {
-        id: "settings-sd-lora-defaults",
+        id: "settings-lora-studio-defaults",
         title: ctx.t("settings.defaults"),
         keywords: "steps cfg seed size format preset default",
       },
       {
-        id: "settings-sd-lora-privacy",
+        id: "settings-lora-studio-privacy",
         title: ctx.t("settings.privacy"),
         keywords: "prompt mask dots clear close chat keep hide privacy",
       },

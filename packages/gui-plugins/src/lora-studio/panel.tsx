@@ -92,7 +92,7 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
   }
 
   return (
-    <div data-component="sd-lora-panel">
+    <div data-component="lora-studio-panel">
       <div data-slot="host" data-tone={host().tone}>
         <span data-slot="host-dot" aria-hidden="true" />
         <span data-slot="host-text" title={host().text}>

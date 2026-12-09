@@ -969,9 +969,9 @@ export function createSessionTimelineRowRenderer(input: {
 
       if (value?.type !== "synthetic") return
 
-      // generate_image posts this notice itself; sd-lora's comes from its own plugin, and both
+      // generate_image posts this notice itself; lora-studio's comes from its own plugin, and both
       // describe a finished picture the same way.
-      if (value.metadata?.source !== "generate_image" && value.metadata?.source !== "sd-lora") return
+      if (value.metadata?.source !== "generate_image" && value.metadata?.source !== "lora-studio") return
 
       if (value.metadata?.state !== "completed") return
       const image = value.metadata.image

@@ -1,19 +1,19 @@
-export * as SdLoraConfig from "./config.js"
+export * as LoraStudioConfig from "./config.js"
 
 import { Schema } from "effect"
 import { optional } from "@opencode/schema/schema"
-import { SdLora } from "@opencode/schema/sd-lora"
+import { LoraStudio } from "@opencode/schema/lora-studio"
 import { readFileSync } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 
 /**
- * This machine's bootstrap file, `<config>/sd-lora.json`: how this client reaches the generator
+ * This machine's bootstrap file, `<config>/lora-studio.json`: how this client reaches the generator
  * host, plus this machine's own overrides. The catalog and the shared defaults live on the
  * generator host; the token lives only in the environment.
  */
 
-export const DEFAULT_SERVER: SdLora.ServerDefaults = {
+export const DEFAULT_SERVER: LoraStudio.ServerDefaults = {
   preset: "krea2-turbo",
   width: 1024,
   height: 1024,
@@ -24,7 +24,7 @@ export const DEFAULT_SERVER: SdLora.ServerDefaults = {
   sizes: [512, 768, 1024, 1344],
 }
 
-export const DEFAULT_UI: SdLora.UiSettings = {
+export const DEFAULT_UI: LoraStudio.UiSettings = {
   maskByDefault: true,
   clearOnClose: true,
   showInChatByDefault: false,
@@ -45,8 +45,8 @@ const Output = Schema.Struct({
 })
 
 const Overrides = Schema.Struct({
-  server: optional(SdLora.PartialServerDefaults),
-  ui: optional(SdLora.PartialUiSettings),
+  server: optional(LoraStudio.PartialServerDefaults),
+  ui: optional(LoraStudio.PartialUiSettings),
 })
 
 const File = Schema.Struct({
@@ -59,12 +59,15 @@ type File = Schema.Schema.Type<typeof File>
 
 const decode = Schema.decodeUnknownOption(File)
 
-export interface Local extends SdLora.LocalSettings {}
+export interface Local extends LoraStudio.LocalSettings {}
 
 /** The parsed file plus why it was refused, so a broken file is reported instead of overwritten. */
 export interface View {
   readonly local: Local
-  readonly overrides: { readonly server?: Partial<SdLora.ServerDefaults>; readonly ui?: Partial<SdLora.UiSettings> }
+  readonly overrides: {
+    readonly server?: Partial<LoraStudio.ServerDefaults>
+    readonly ui?: Partial<LoraStudio.UiSettings>
+  }
   readonly error?: string
 }
 
@@ -72,10 +75,10 @@ export function read(file: string): View {
   const fallback: View = {
     local: {
       transport: "http",
-      baseURL: "http://10.99.0.2:8790",
+      baseURL: "http://127.0.0.1:8790",
       fallbackURL: null,
       sshHost: "q9",
-      tokenEnv: "SD_LORA_TOKEN",
+      tokenEnv: "LORA_STUDIO_TOKEN",
       tokenSet: false,
       outputDir: "generated-images",
       keepOnServer: false,
@@ -93,9 +96,9 @@ export function read(file: string): View {
   const parsed = decodeJson(text)
   if (!parsed.ok) return { ...fallback, error: `${file}: ${parsed.error}` }
   const decoded = decode(parsed.value)
-  if (decoded._tag !== "Some") return { ...fallback, error: `${file}: does not match the sd-lora.json schema` }
+  if (decoded._tag !== "Some") return { ...fallback, error: `${file}: does not match the lora-studio.json schema` }
   const value = decoded.value
-  const tokenEnv = value.host.tokenEnv ?? "SD_LORA_TOKEN"
+  const tokenEnv = value.host.tokenEnv ?? "LORA_STUDIO_TOKEN"
 
   return {
     local: {
@@ -126,7 +129,7 @@ function decodeJson(text: string): { ok: true; value: unknown } | { ok: false; e
  */
 export async function write(
   file: string,
-  patch: SdLora.SettingsPatch,
+  patch: LoraStudio.SettingsPatch,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const current = read(file)
   const raw: Record<string, unknown> = {

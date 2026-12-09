@@ -1,6 +1,6 @@
 import { createSignal, onCleanup } from "solid-js"
 import type { MountedSession, SetupContext } from "@opencode/plugin/gui"
-import { SdLora } from "@opencode/schema/sd-lora"
+import { LoraStudio } from "@opencode/schema/lora-studio"
 import type { UiPrefs } from "./index"
 import type definition from "./index"
 
@@ -22,14 +22,14 @@ export interface LoraChoice {
 }
 
 export function createStudio(ctx: SetupContext<typeof definition>, session: () => MountedSession, held: HeldPrompts) {
-  const rpc = () => session().server.client.rpc(SdLora.Definition)
+  const rpc = () => session().server.client.rpc(LoraStudio.Definition)
   const location = () => ({ location: { directory: session().directory } })
   const stored = ctx.stores.ui
 
-  const [health, setHealth] = createSignal<SdLora.Health>()
-  const [presets, setPresets] = createSignal<readonly SdLora.Preset[]>([])
-  const [settings, setSettings] = createSignal<SdLora.Settings>()
-  const [job, setJob] = createSignal<SdLora.Job>()
+  const [health, setHealth] = createSignal<LoraStudio.Health>()
+  const [presets, setPresets] = createSignal<readonly LoraStudio.Preset[]>([])
+  const [settings, setSettings] = createSignal<LoraStudio.Settings>()
+  const [job, setJob] = createSignal<LoraStudio.Job>()
   const [busy, setBusy] = createSignal(false)
   const [loading, setLoading] = createSignal(false)
 
@@ -67,7 +67,7 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   }
 
   /** The host's shared defaults win over what this panel last remembered. */
-  const applyDefaults = (next: SdLora.Settings) => {
+  const applyDefaults = (next: LoraStudio.Settings) => {
     setFormat(next.server.format)
     setSeed(next.server.seed)
     setShowInChat(next.ui.showInChatByDefault)

@@ -1,8 +1,8 @@
-export * as SdLoraPlugin from "./sd-lora.js"
+export * as LoraStudioPlugin from "./lora-studio.js"
 
 import { define } from "@opencode/plugin/effect/plugin"
 import type { Context } from "@opencode/plugin/effect/plugin"
-import { SdLora } from "@opencode/schema/sd-lora"
+import { LoraStudio } from "@opencode/schema/lora-studio"
 import { Global } from "@opencode/util/global"
 import { Duration, Effect, Schema, Scope } from "effect"
 import path from "node:path"
@@ -11,11 +11,11 @@ import { Session as SessionSchema } from "@opencode/schema/session"
 import { Session } from "../session.js"
 import { SessionMessage } from "../session/message.js"
 import { toolFailure } from "../tool/runtime.js"
-import { SdLoraClient } from "./sd-lora/client.js"
-import { SdLoraConfig } from "./sd-lora/config.js"
+import { LoraStudioClient } from "./lora-studio/client.js"
+import { LoraStudioConfig } from "./lora-studio/config.js"
 
 /**
- * sd-lora: LoRA image generation on the sd.cpp host, driven from the side panel.
+ * lora-studio: LoRA image generation on the sd.cpp host, driven from the side panel.
  *
  * The panel calls `generate` over RPC; this plugin forwards it to the host, follows the job, saves
  * the picture into the session's folder and, when the user asked for it, posts the chat notice.
@@ -23,7 +23,7 @@ import { SdLoraConfig } from "./sd-lora/config.js"
  * else — not into a session message, not into a log, not into a settings file.
  */
 
-const name = "sd_lora"
+const name = "lora_studio"
 
 export const description = [
   "Generates an image on the local sd.cpp host with a base model plus its LoRAs, outside the model path.",
@@ -55,7 +55,7 @@ const HOST_LOST = 30
 const MAX_RUN = 40 * 60_000
 
 interface Entry {
-  job: SdLora.Job
+  job: LoraStudio.Job
   /** The host's own job id; this plugin's id is separate so a restart cannot lose the mapping. */
   remote: string
   directory: string
@@ -70,24 +70,24 @@ const stamp = (ms: number) => new Date(ms).toISOString().replaceAll(":", "").sli
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 export const Plugin = define({
-  id: "opencode.sd-lora",
-  effect: Effect.fn("SdLoraPlugin.Plugin")(function* (ctx: Context) {
+  id: "opencode.lora-studio",
+  effect: Effect.fn("LoraStudioPlugin.Plugin")(function* (ctx: Context) {
     const global = yield* Global.Service
     const sessions = yield* Session.Service
     const environment = yield* Environment.Service
     const scope = yield* Scope.Scope
-    const configPath = path.join(global.config, "sd-lora.json")
+    const configPath = path.join(global.config, "lora-studio.json")
 
     const entries = new Map<string, Entry>()
     const order: string[] = []
 
     /** This machine's bootstrap file plus the token from its environment; the token never leaves the process. */
     const targets = (): Effect.Effect<
-      { view: SdLoraConfig.View; primary: SdLoraClient.Target; fallback?: SdLoraClient.Target },
+      { view: LoraStudioConfig.View; primary: LoraStudioClient.Target; fallback?: LoraStudioClient.Target },
       string
     > =>
       Effect.gen(function* () {
-        const view = SdLoraConfig.read(configPath)
+        const view = LoraStudioConfig.read(configPath)
         const token = process.env[view.local.tokenEnv]
         if (!token)
           return yield* Effect.fail(
@@ -96,18 +96,18 @@ export const Plugin = define({
 
         return {
           view,
-          primary: { baseURL: view.local.baseURL, token } satisfies SdLoraClient.Target,
+          primary: { baseURL: view.local.baseURL, token } satisfies LoraStudioClient.Target,
           fallback: view.local.fallbackURL
-            ? ({ baseURL: view.local.fallbackURL, token } satisfies SdLoraClient.Target)
+            ? ({ baseURL: view.local.fallbackURL, token } satisfies LoraStudioClient.Target)
             : undefined,
         }
       })
 
     /** Tries the preferred address, then the fallback: a dead USB4 link must not take the panel down. */
-    const host = <A>(fn: (target: SdLoraClient.Target) => Promise<A>): Effect.Effect<A, string> =>
+    const host = <A>(fn: (target: LoraStudioClient.Target) => Promise<A>): Effect.Effect<A, string> =>
       Effect.gen(function* () {
         const { primary, fallback } = yield* targets()
-        const attempt = (target: SdLoraClient.Target) =>
+        const attempt = (target: LoraStudioClient.Target) =>
           Effect.tryPromise(() => fn(target)).pipe(Effect.mapError(message))
 
         return yield* attempt(primary).pipe(
@@ -115,28 +115,28 @@ export const Plugin = define({
         )
       })
 
-    const readSettings = (): Effect.Effect<SdLora.Settings> =>
+    const readSettings = (): Effect.Effect<LoraStudio.Settings> =>
       Effect.gen(function* () {
-        const view = SdLoraConfig.read(configPath)
-        const shared: { server?: SdLora.ServerDefaults; ui?: SdLora.UiSettings } = yield* host((target) =>
-          SdLoraClient.settings(target),
+        const view = LoraStudioConfig.read(configPath)
+        const shared: { server?: LoraStudio.ServerDefaults; ui?: LoraStudio.UiSettings } = yield* host((target) =>
+          LoraStudioClient.settings(target),
         ).pipe(Effect.catch(() => Effect.succeed({})))
 
         return {
-          server: { ...SdLoraConfig.DEFAULT_SERVER, ...shared.server, ...view.overrides.server },
-          ui: { ...SdLoraConfig.DEFAULT_UI, ...shared.ui, ...view.overrides.ui },
+          server: { ...LoraStudioConfig.DEFAULT_SERVER, ...shared.server, ...view.overrides.server },
+          ui: { ...LoraStudioConfig.DEFAULT_UI, ...shared.ui, ...view.overrides.ui },
           local: view.local,
           configPath,
           ...(view.error ? { configError: view.error } : {}),
-        } satisfies SdLora.Settings
+        } satisfies LoraStudio.Settings
       })
 
     // `rpc` is registered below and its handlers reach the watchers, which reach this. A direct
     // reference would make the plugin's own type circular, so the emitter is filled in afterwards.
-    let emit: ((job: SdLora.Job) => Effect.Effect<void>) | undefined
+    let emit: ((job: LoraStudio.Job) => Effect.Effect<void>) | undefined
     const publish = (entry: Entry): Effect.Effect<void> => (emit ? emit(entry.job) : Effect.void)
 
-    const patch = (entry: Entry, next: Partial<SdLora.Job>) => {
+    const patch = (entry: Entry, next: Partial<LoraStudio.Job>) => {
       entry.job = { ...entry.job, ...next }
     }
 
@@ -144,7 +144,7 @@ export const Plugin = define({
     const collect = (entry: Entry): Effect.Effect<void, string> =>
       Effect.gen(function* () {
         const local = entry.job
-        const bytes = yield* host((target) => SdLoraClient.image(target, entry.remote))
+        const bytes = yield* host((target) => LoraStudioClient.image(target, entry.remote))
         const file = path.join(
           entry.directory,
           `${stamp(local.createdAt)}-${local.preset}-${local.width}x${local.height}.${local.format}`,
@@ -155,9 +155,10 @@ export const Plugin = define({
         if (!local.showInChat) return
 
         const applied = local.loraApplied
-        const keepPrompt = SdLoraConfig.read(configPath).overrides.ui?.keepInChat ?? SdLoraConfig.DEFAULT_UI.keepInChat
+        const keepPrompt =
+          LoraStudioConfig.read(configPath).overrides.ui?.keepInChat ?? LoraStudioConfig.DEFAULT_UI.keepInChat
         const text = [
-          `sd-lora · ${local.preset} · ${local.width}×${local.height} · ${local.format}`,
+          `lora-studio · ${local.preset} · ${local.width}×${local.height} · ${local.format}`,
           `Saved: ${file}`,
           ...(applied ? [`LoRA tensors applied: ${applied.applied}/${applied.expected}`] : []),
           ...(keepPrompt ? [`Prompt: ${entry.prompt}`] : []),
@@ -167,10 +168,10 @@ export const Plugin = define({
           .synthetic({
             id: SessionMessage.ID.create(),
             sessionID: entry.job.sessionID as SessionSchema.ID,
-            description: "sd-lora image",
+            description: "lora-studio image",
             text,
             metadata: {
-              source: "sd-lora",
+              source: "lora-studio",
               jobID: local.id,
               state: "completed",
               path: file,
@@ -189,7 +190,7 @@ export const Plugin = define({
 
         while (true) {
           yield* Effect.sleep(POLL)
-          const polled = yield* host((target) => SdLoraClient.status(target, entry.remote)).pipe(
+          const polled = yield* host((target) => LoraStudioClient.status(target, entry.remote)).pipe(
             Effect.map((remote) => ({ remote })),
             Effect.catch((error) => Effect.succeed({ failed: message(error) })),
           )
@@ -220,7 +221,9 @@ export const Plugin = define({
           if (remote.state === "done") {
             patch(entry, { finishedAt: Date.now() })
             yield* collect(entry).pipe(
-              Effect.catch((error) => Effect.logWarning("sd-lora could not save the image", { error: message(error) })),
+              Effect.catch((error) =>
+                Effect.logWarning("lora-studio could not save the image", { error: message(error) }),
+              ),
             )
             yield* publish(entry)
             return
@@ -241,11 +244,11 @@ export const Plugin = define({
         }
       })
 
-    const start = (input: SdLora.GenerateInput): Effect.Effect<SdLora.Job, string> =>
+    const start = (input: LoraStudio.GenerateInput): Effect.Effect<LoraStudio.Job, string> =>
       Effect.gen(function* () {
         const settings = yield* readSettings()
         const created = Date.now()
-        const job: SdLora.Job = {
+        const job: LoraStudio.Job = {
           id: `sdlora_${created.toString(36)}`,
           state: "queued",
           sessionID: input.sessionID,
@@ -264,7 +267,7 @@ export const Plugin = define({
           showInChat: input.showInChat,
         }
         const remote = yield* host((target) =>
-          SdLoraClient.generate(target, {
+          LoraStudioClient.generate(target, {
             preset: input.preset,
             prompt: input.prompt,
             ...(input.loras?.length ? { loras: input.loras } : {}),
@@ -292,7 +295,7 @@ export const Plugin = define({
         return job
       })
 
-    const failed = (input: SdLora.GenerateInput, error: unknown): SdLora.Job => ({
+    const failed = (input: LoraStudio.GenerateInput, error: unknown): LoraStudio.Job => ({
       id: `sdlora_error_${Date.now().toString(36)}`,
       state: "error",
       sessionID: input.sessionID,
@@ -313,10 +316,10 @@ export const Plugin = define({
     })
 
     const rpc = yield* ctx.rpc
-      .register(SdLora.Definition, {
+      .register(LoraStudio.Definition, {
         health: () =>
           Effect.gen(function* () {
-            const view = SdLoraConfig.read(configPath)
+            const view = LoraStudioConfig.read(configPath)
             if (!process.env[view.local.tokenEnv])
               return {
                 ok: false,
@@ -325,9 +328,9 @@ export const Plugin = define({
                 busy: false,
                 queued: 0,
                 error: `${view.local.tokenEnv} is not set for this process`,
-              } satisfies SdLora.Health
+              } satisfies LoraStudio.Health
 
-            return yield* host((target) => SdLoraClient.health(target)).pipe(
+            return yield* host((target) => LoraStudioClient.health(target)).pipe(
               Effect.map((value) => ({ ...value, baseURL: view.local.baseURL, reachable: true })),
               Effect.catch((error) =>
                 Effect.succeed({
@@ -337,29 +340,29 @@ export const Plugin = define({
                   busy: false,
                   queued: 0,
                   error: message(error),
-                } satisfies SdLora.Health),
+                } satisfies LoraStudio.Health),
               ),
             )
           }),
 
         presets: () =>
-          host((target) => SdLoraClient.presets(target)).pipe(
-            Effect.map((value) => ({ ok: true, presets: value.presets }) satisfies SdLora.Presets),
+          host((target) => LoraStudioClient.presets(target)).pipe(
+            Effect.map((value) => ({ ok: true, presets: value.presets }) satisfies LoraStudio.Presets),
             Effect.catch((error) =>
-              Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies SdLora.Presets),
+              Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies LoraStudio.Presets),
             ),
           ),
 
         settings: () => readSettings().pipe(Effect.orDie),
 
-        saveSettings: (patchInput: SdLora.SettingsPatch) =>
+        saveSettings: (patchInput: LoraStudio.SettingsPatch) =>
           Effect.gen(function* () {
             const shared = {
               ...(patchInput.server ? { server: patchInput.server } : {}),
               ...(patchInput.ui ? { ui: patchInput.ui } : {}),
             }
             const onHost = Object.keys(shared).length
-              ? yield* host((target) => SdLoraClient.putSettings(target, shared)).pipe(
+              ? yield* host((target) => LoraStudioClient.putSettings(target, shared)).pipe(
                   Effect.catch(() => Effect.succeed(false)),
                 )
               : true
@@ -367,12 +370,12 @@ export const Plugin = define({
             const file = onHost
               ? { ...(patchInput.local ? { local: patchInput.local } : {}) }
               : { ...shared, ...(patchInput.local ? { local: patchInput.local } : {}) }
-            yield* Effect.promise(() => SdLoraConfig.write(configPath, file))
+            yield* Effect.promise(() => LoraStudioConfig.write(configPath, file))
 
             return yield* readSettings()
           }).pipe(Effect.orDie),
 
-        generate: (input: SdLora.GenerateInput) =>
+        generate: (input: LoraStudio.GenerateInput) =>
           start(input).pipe(Effect.catch((error) => Effect.succeed(failed(input, error)))),
 
         status: (input: { id: string }) => Effect.succeed(entries.get(input.id)?.job ?? null),
@@ -388,7 +391,7 @@ export const Plugin = define({
           Effect.gen(function* () {
             const entry = entries.get(input.id)
             if (!entry) return { cancelled: false }
-            const cancelled = yield* host((target) => SdLoraClient.cancel(target, entry.remote)).pipe(
+            const cancelled = yield* host((target) => LoraStudioClient.cancel(target, entry.remote)).pipe(
               Effect.map((value) => value.cancelled),
               Effect.catch(() => Effect.succeed(false)),
             )
@@ -425,9 +428,9 @@ export const Plugin = define({
                 }
               })
 
-              if (settled === "lost") return { output: `sd-lora lost track of ${job.id}; check the host.` }
+              if (settled === "lost") return { output: `lora-studio lost track of ${job.id}; check the host.` }
               if (settled.state !== "done")
-                return { output: `sd-lora ${settled.state}: ${settled.error ?? "no detail"}` }
+                return { output: `lora-studio ${settled.state}: ${settled.error ?? "no detail"}` }
               const applied = settled.loraApplied
 
               return {
@@ -436,7 +439,7 @@ export const Plugin = define({
                 }.`,
                 metadata: { path: settled.path, preset: settled.preset, loraApplied: settled.loraApplied },
               }
-            }).pipe(Effect.mapError(toolFailure("Unable to generate with sd-lora"))),
+            }).pipe(Effect.mapError(toolFailure("Unable to generate with lora-studio"))),
         })
       })
       .pipe(Effect.orDie)

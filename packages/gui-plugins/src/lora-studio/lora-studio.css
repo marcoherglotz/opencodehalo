@@ -1,5 +1,5 @@
 /* The studio panel is a column of rows; the host's own controls keep their size, the panel only spaces them. */
-[data-component="sd-lora-panel"] {
+[data-component="lora-studio-panel"] {
   display: flex;
   flex-direction: column;
   gap: 10px;
