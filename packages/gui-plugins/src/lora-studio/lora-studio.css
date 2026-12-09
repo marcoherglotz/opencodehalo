@@ -1,5 +1,10 @@
 /* The studio panel is a column of labelled sections; the host's own controls keep their size. */
 [data-component="lora-studio-panel"] {
+  /* Every frame follows the instance's halo colour (Settings › General); --halo-ink is the palette's
+     own contrast colour, so a filled control keeps its tick readable whatever colour was picked. */
+  --ls-accent: var(--halo-fire-accent, var(--v2-border-border-focus));
+  --ls-accent-soft: color-mix(in oklab, var(--ls-accent) 55%, transparent);
+  --ls-ink: var(--halo-ink, #ffffff);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -76,7 +81,7 @@
   -webkit-text-security: disc;
 }
 
-/* The frame shapes as a chip row; every frame in the panel carries the color scheme's accent. */
+/* The frame shapes as a chip row; every frame in the panel carries the halo colour. */
 [data-slot="ratios"] {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -86,7 +91,7 @@
 [data-slot="ratio"] {
   appearance: none;
   padding: 3px 0;
-  border: 0.5px solid color-mix(in oklab, var(--v2-border-border-focus) 55%, transparent);
+  border: 0.5px solid var(--ls-accent-soft);
   border-radius: 6px;
   background: transparent;
   color: var(--v2-text-text-muted);
@@ -100,7 +105,7 @@
 }
 
 [data-slot="ratio"][data-active] {
-  border-color: var(--v2-border-border-focus);
+  border-color: var(--ls-accent);
   color: var(--v2-text-text-accent);
   background: var(--v2-background-layer-1);
 }
@@ -132,7 +137,7 @@
    for the longest readout, filled and accented so it reads as a display rather than a control. */
 [data-slot="size-readout"] {
   margin-left: auto;
-  border: 0.5px solid var(--v2-border-border-focus);
+  border: 0.5px solid var(--ls-accent-soft);
   border-radius: 6px;
   background: var(--v2-background-layer-1);
   padding: 3px 10px;
@@ -144,14 +149,29 @@
 }
 
 /* The app controls draw their frame as an outline; at rest it carries a light tint of the
-   color scheme's accent, so focus still stands out with the full accent. */
+   halo colour, so focus still stands out with the full accent. */
 [data-component="lora-studio-panel"]
   [data-component="select-v2"]:not(:focus-visible, [data-expanded], [data-disabled], [data-invalid]),
 [data-component="lora-studio-panel"]
   [data-component="text-input-v2"]:not(:focus-within, [data-disabled], [data-invalid]),
 [data-component="lora-studio-panel"]
   [data-component="textarea-v2"]:not(:focus-within, [data-disabled], [data-invalid]) {
-  outline-color: color-mix(in oklab, var(--v2-border-border-focus) 55%, transparent);
+  outline-color: var(--ls-accent-soft);
+}
+
+/* The checkboxes follow the same colour: a tinted frame at rest, and a checked box filled with
+   the halo accent carrying the palette's own ink, so the tick keeps its contrast. */
+[data-component="lora-studio-panel"]
+  [data-slot="checkbox-v2"]:not([data-checked], [data-indeterminate])
+  [data-slot="checkbox-v2-control"] {
+  box-shadow: inset 0 0 0 0.5px var(--ls-accent);
+}
+
+[data-component="lora-studio-panel"]
+  [data-slot="checkbox-v2"]:where([data-checked], [data-indeterminate])
+  [data-slot="checkbox-v2-control"] {
+  background: var(--ls-accent);
+  color: var(--ls-ink);
 }
 
 /* The format choice as chips, like every other choice in the panel. */
