@@ -4,14 +4,15 @@ export default {
   "command.generate": "Generate image (LoRA Studio)",
   "command.category": "LoRA Studio",
 
-  "status.checking": "Checking the generator host…",
-  "status.busy": "busy — your run will queue",
-  "status.offline": "Host unreachable: {{error}}",
-  "status.notoken": "Set {{env}} for this process",
   "status.presetsFailed": "The host returned no presets: {{error}}",
 
   "label.model": "Model",
   "label.loras": "LoRAs",
+  "label.prompt": "Prompt",
+  "label.frame": "Frame",
+  "label.details": "Details",
+  "label.ratio": "Aspect ratio",
+  "label.resolution": "Resolution",
   "label.size": "Size",
   "label.format": "Format",
   "label.steps": "Steps",
@@ -29,7 +30,8 @@ export default {
 
   "action.generate": "Generate",
   "action.cancel": "Cancel",
-  "action.refresh": "Reload the host's catalog",
+  "action.portrait": "Portrait",
+  "action.landscape": "Landscape",
 
   "state.queued": "Queued on the host",
   "state.running": "step {{step}}/{{total}} · {{rate}} it/s",

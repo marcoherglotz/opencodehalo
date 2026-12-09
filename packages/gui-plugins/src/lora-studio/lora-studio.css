@@ -1,9 +1,9 @@
-/* The studio panel is a column of rows; the host's own controls keep their size, the panel only spaces them. */
+/* The studio panel is a column of labelled sections; the host's own controls keep their size. */
 [data-component="lora-studio-panel"] {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 12px 16px;
+  gap: 14px;
+  padding: 12px 14px 18px;
   font-size: 13px;
   line-height: var(--line-height-compact);
   letter-spacing: -0.04px;
@@ -16,39 +16,19 @@
   gap: 6px;
 }
 
-/* The host line: a dot for its state, one line of text, and the reload action at the end. */
-[data-slot="host"] {
+/* One labelled block of controls: label on its own line, then its rows. */
+[data-slot="section"] {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
-  color: var(--v2-text-text-muted);
-}
-
-[data-slot="host-text"] {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-[data-slot="host-dot"] {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--v2-text-text-faint);
-}
-
-[data-slot="host"][data-tone="up"] > [data-slot="host-dot"] {
-  background: var(--v2-state-fg-success);
-}
-
-[data-slot="host"][data-tone="busy"] > [data-slot="host-dot"] {
-  background: var(--v2-state-fg-warning);
-}
-
-[data-slot="host"][data-tone="down"] > [data-slot="host-dot"] {
-  background: var(--v2-state-fg-danger);
+[data-slot="section-label"] {
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 [data-slot="hint"] {
@@ -56,23 +36,13 @@
   font-size: 12px;
 }
 
+/* A failure the panel can show under the host line without blocking the rest of the form. */
+[data-slot="notice"] {
+  font-size: 12px;
+  color: var(--v2-state-fg-danger);
+}
+
 /* The LoRA list is a column of rows: the box, the file name, and its weight at the end. */
-[data-slot="loras"] {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 8px;
-  border: 0.5px solid var(--v2-border-border-base);
-  border-radius: 8px;
-}
-
-[data-slot="group-label"] {
-  color: var(--v2-text-text-faint);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 [data-slot="lora"] {
   display: flex;
   align-items: center;
@@ -88,15 +58,81 @@
   white-space: nowrap;
 }
 
-[data-slot="numbers"] {
-  flex-wrap: wrap;
+/* The prompt line: the field takes everything the eye button does not, on one grid row. */
+[data-slot="prompt-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
 }
 
-[data-slot="number"] {
+[data-slot="prompt-row"] [data-component="textarea-v2"] {
+  width: 100%;
+}
+
+/* A masked prompt hides its text without pretending to be a credential: type="password" makes
+   Chrome offer to save the prompt as a password, which this field never is. */
+[data-component="lora-studio-panel"] [data-masked] {
+  -webkit-text-security: disc;
+}
+
+/* The frame shapes as a chip row; the active one carries the accent. */
+[data-slot="ratios"] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+[data-slot="ratio"] {
+  appearance: none;
+  padding: 3px 0;
+  border: 0.5px solid var(--v2-border-border-base);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+[data-slot="ratio"]:hover {
+  border-color: var(--v2-border-border-strong);
+  color: var(--v2-text-text-base);
+}
+
+[data-slot="ratio"][data-active] {
+  border-color: var(--v2-border-accent);
+  color: var(--v2-text-text-accent);
+  background: var(--v2-background-layer-1);
+}
+
+/* The pixel size the shape and the long edge add up to, at the end of its row. */
+[data-slot="size-readout"] {
+  margin-left: auto;
+  color: var(--v2-text-text-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The detail fields: one label column, one input column, both aligned down the rows. */
+[data-slot="fields"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-slot="field"] {
+  display: grid;
+  grid-template-columns: 4.5rem 8rem;
+  align-items: center;
+  gap: 8px;
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="actions"] {
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: var(--v2-text-text-muted);
+  gap: 6px;
 }
 
 /* The progress line carries its state's color; an error is the one case that must stand out. */

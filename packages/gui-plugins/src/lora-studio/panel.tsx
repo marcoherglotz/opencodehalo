@@ -2,17 +2,19 @@ import { createMemo, For, Show } from "solid-js"
 import { createKeyed, usePlugin, type MountedSession } from "@opencode/plugin/gui"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
+import { Textarea } from "@opencode/ui/textarea"
 import { Checkbox } from "@opencode/ui/checkbox"
 import { Button } from "@opencode/ui/button"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { Loader } from "@opencode/ui/loader"
-import { createStudio, type HeldPrompts } from "./model"
+import { RATIOS, createStudio, ratioLabel, type HeldPrompts } from "./model"
 import type definition from "./index"
 
 /**
- * The studio panel: pick a model and its LoRAs, type the prompt, generate. The prompt is held by
- * the model only and goes to the generator host alone; nothing here writes it anywhere else.
+ * The studio panel: pick a model and its LoRAs, describe the image, pick the frame, generate. The
+ * prompt is held by the model only and goes to the generator host alone; nothing here writes it
+ * anywhere else. Trigger words never appear — the host prepends them to the command line itself.
  */
 export default function StudioPanel(props: { session: MountedSession; held: HeldPrompts }) {
   const ctx = usePlugin<typeof definition>()
@@ -24,35 +26,10 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
     () => void studio.refresh(),
   )
 
-  const sizes = createMemo(() => {
-    const preset = studio.current()
-    const list = preset?.sizes.length ? preset.sizes : [studio.width()]
-    const current = `${studio.width()}x${studio.height()}`
-    const options = list.map((size) => `${size}x${size}`)
-
-    return options.includes(current) ? options : [current, ...options]
-  })
-
-  const size = createMemo(() => `${studio.width()}x${studio.height()}`)
-
   const running = createMemo(() => {
     const job = studio.job()
 
     return !!job && (job.state === "queued" || job.state === "running")
-  })
-
-  const host = createMemo(() => {
-    const health = studio.health()
-
-    if (!health) return { tone: "idle", text: ctx.t("status.checking") }
-
-    if (!health.reachable) return { tone: "down", text: ctx.t("status.offline", { error: health.error ?? "" }) }
-
-    if (!health.ok) return { tone: "down", text: health.error ?? ctx.t("status.offline", { error: "" }) }
-
-    if (health.busy) return { tone: "busy", text: `${health.gpu ?? health.baseURL} · ${ctx.t("status.busy")}` }
-
-    return { tone: "up", text: health.gpu ?? health.baseURL }
   })
 
   const progress = createMemo(() => {
@@ -79,7 +56,7 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
   const loraRows = createMemo(() =>
     (studio.current()?.loras ?? []).map((lora) => ({
       file: lora.file,
-      trigger: lora.trigger,
+      name: lora.file.replace(/\.(safetensors|gguf)$/i, ""),
       ...(studio.loras()[lora.file] ?? { enabled: true, weight: lora.weight }),
     })),
   )
@@ -93,24 +70,18 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
 
   return (
     <div data-component="lora-studio-panel">
-      <div data-slot="host" data-tone={host().tone}>
-        <span data-slot="host-dot" aria-hidden="true" />
-        <span data-slot="host-text" title={host().text}>
-          {host().text}
-        </span>
-        <IconButton
-          size="small"
-          variant="ghost"
-          icon="refresh"
-          disabled={studio.loading()}
-          onClick={() => void studio.refresh()}
-          aria-label={ctx.t("action.refresh")}
-        />
-      </div>
+      <Show when={studio.presetsError()}>
+        {(error) => (
+          <div data-slot="notice" data-tone="down">
+            {ctx.t("status.presetsFailed", { error: error() })}
+          </div>
+        )}
+      </Show>
 
-      <div data-slot="row">
+      <div data-slot="section">
+        <span data-slot="section-label">{ctx.t("label.model")}</span>
         <Select
-          class="grow"
+          class="w-full"
           aria-label={ctx.t("label.model")}
           options={studio.presets().slice()}
           current={studio.current()}
@@ -118,33 +89,21 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
           label={(preset) => preset.label}
           onSelect={(preset) => preset && studio.choose(preset.name)}
         />
-        <Select
-          aria-label={ctx.t("label.size")}
-          options={sizes()}
-          current={size()}
-          onSelect={(value) => {
-            if (!value) return
-            const [w, h] = value.split("x").map(Number)
-
-            if (w && h) (studio.setWidth(w), studio.setHeight(h))
-          }}
-        />
+        <Show when={studio.current()}>
+          {(preset) => (
+            <div data-slot="hint">
+              <span>{ctx.t("hint.tensors", { tensors: preset().verifiedTensors })}</span>
+              <Show when={preset().loraApplyMode}>
+                {(mode) => <span> · {ctx.t("hint.applyMode", { mode: mode() })}</span>}
+              </Show>
+            </div>
+          )}
+        </Show>
       </div>
 
-      <Show when={studio.current()}>
-        {(preset) => (
-          <div data-slot="hint">
-            <span>{ctx.t("hint.tensors", { tensors: preset().verifiedTensors })}</span>
-            <Show when={preset().loraApplyMode}>
-              {(mode) => <span> · {ctx.t("hint.applyMode", { mode: mode() })}</span>}
-            </Show>
-          </div>
-        )}
-      </Show>
-
       <Show when={loraRows().length}>
-        <div data-slot="loras">
-          <span data-slot="group-label">{ctx.t("label.loras")}</span>
+        <div data-slot="section">
+          <span data-slot="section-label">{ctx.t("label.loras")}</span>
           <For each={loraRows()}>
             {(row) => (
               <label data-slot="lora">
@@ -156,8 +115,8 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
                     studio.setLoras({ ...studio.loras(), [row.file]: { enabled: checked, weight: row.weight } })
                   }
                 />
-                <span data-slot="lora-file" title={row.trigger ?? row.file}>
-                  {row.file}
+                <span data-slot="lora-file" title={row.file}>
+                  {row.name}
                 </span>
                 <TextInput
                   class="!w-14"
@@ -165,7 +124,7 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
                   surface="layer-1"
                   numeric
                   value={String(row.weight)}
-                  aria-label={`${ctx.t("label.weight")} ${row.file}`}
+                  aria-label={`${ctx.t("label.weight")} ${row.name}`}
                   onInput={(event) => weight(row.file, event.currentTarget.value)}
                 />
               </label>
@@ -174,94 +133,152 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
         </div>
       </Show>
 
-      <div data-slot="row">
-        <TextInput
-          class="grow"
-          appearance="small"
-          numeric
-          type={studio.mask() ? "password" : "text"}
-          placeholder={ctx.t("prompt.placeholder")}
-          value={studio.prompt()}
-          onInput={(event) => studio.setPrompt(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault()
-              void studio.generate()
+      <div data-slot="section">
+        <span data-slot="section-label">{ctx.t("label.prompt")}</span>
+        <div data-slot="prompt-row">
+          <Textarea
+            rows={1}
+            surface="layer-1"
+            placeholder={ctx.t("prompt.placeholder")}
+            value={studio.prompt()}
+            aria-label={ctx.t("label.prompt")}
+            autocomplete="off"
+            data-masked={studio.mask() ? "" : undefined}
+            onInput={(event) => studio.setPrompt(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault()
+                void studio.generate()
+              }
+            }}
+          />
+          <IconButton
+            size="small"
+            variant="ghost"
+            icon={
+              studio.mask()
+                ? <Icon name="eye" size="small" />
+                : <Icon name="outline-eye-slash" size="small" />
             }
+            onClick={() => studio.setMask(!studio.mask())}
+            aria-label={ctx.t("toggle.mask")}
+          />
+        </div>
+        <Checkbox
+          appearance="compact"
+          checked={studio.showInChat()}
+          onChange={(checked) => studio.setShowInChat(checked)}
+        >
+          {ctx.t("toggle.chat")}
+        </Checkbox>
+      </div>
+
+      <div data-slot="section">
+        <span data-slot="section-label">{ctx.t("label.frame")}</span>
+        <div data-slot="ratios" role="group" aria-label={ctx.t("label.ratio")}>
+          <For each={RATIOS}>
+            {(aspect) => (
+              <button
+                type="button"
+                data-slot="ratio"
+                data-active={studio.ratio() === aspect.id ? "" : undefined}
+                aria-pressed={studio.ratio() === aspect.id}
+                onClick={() => studio.setRatio(aspect.id)}
+              >
+                {ratioLabel(aspect, studio.portrait())}
+              </button>
+            )}
+          </For>
+        </div>
+        <Select
+          class="w-full"
+          aria-label={ctx.t("label.resolution")}
+          options={studio.longEdges()}
+          current={studio.longEdge()}
+          value={(edge) => String(edge)}
+          label={(edge) => `${edge} px`}
+          onSelect={(edge) => {
+            if (edge !== null && edge !== undefined) studio.setLongEdge(edge)
           }}
         />
-        <IconButton
-          size="small"
-          variant="ghost"
-          icon={studio.mask() ? "eye" : "eye-off"}
-          onClick={() => studio.setMask(!studio.mask())}
-          aria-label={ctx.t("toggle.mask")}
-        />
+        <div data-slot="row">
+          <Button
+            size="small"
+            variant={studio.portrait() ? "contrast" : "ghost"}
+            onClick={() => studio.setPortrait(!studio.portrait())}
+          >
+            {studio.portrait() ? ctx.t("action.portrait") : ctx.t("action.landscape")}
+          </Button>
+          <span data-slot="size-readout">
+            {studio.frameSize().width} × {studio.frameSize().height} px
+          </span>
+        </div>
       </div>
 
-      <div data-slot="numbers">
-        <label data-slot="number">
-          <span>{ctx.t("label.steps")}</span>
-          <TextInput
-            class="!w-16"
-            appearance="small"
-            numeric
-            value={String(studio.steps())}
-            onInput={(event) => {
-              const value = Number(event.currentTarget.value)
+      <div data-slot="section">
+        <span data-slot="section-label">{ctx.t("label.details")}</span>
+        <div data-slot="fields">
+          <label data-slot="field">
+            <span>{ctx.t("label.steps")}</span>
+            <TextInput
+              class="w-full"
+              appearance="small"
+              numeric
+              value={String(studio.steps())}
+              onInput={(event) => {
+                const value = Number(event.currentTarget.value)
 
-              if (Number.isFinite(value) && value > 0) studio.setSteps(value)
-            }}
-          />
-        </label>
-        <label data-slot="number">
-          <span>{ctx.t("label.cfg")}</span>
-          <TextInput
-            class="!w-16"
-            appearance="small"
-            value={studio.cfg()}
-            onInput={(event) => studio.setCfg(event.currentTarget.value)}
-          />
-        </label>
-        <label data-slot="number">
-          <span>{ctx.t("label.seed")}</span>
-          <TextInput
-            class="!w-24"
-            appearance="small"
-            numeric
-            value={String(studio.seed())}
-            title={ctx.t("hint.randomSeed")}
-            onInput={(event) => {
-              const value = Number(event.currentTarget.value)
+                if (Number.isFinite(value) && value > 0) studio.setSteps(value)
+              }}
+            />
+          </label>
+          <label data-slot="field">
+            <span>{ctx.t("label.cfg")}</span>
+            <TextInput
+              class="w-full"
+              appearance="small"
+              value={studio.cfg()}
+              onInput={(event) => studio.setCfg(event.currentTarget.value)}
+            />
+          </label>
+          <label data-slot="field">
+            <span>{ctx.t("label.seed")}</span>
+            <TextInput
+              class="w-full"
+              appearance="small"
+              numeric
+              value={String(studio.seed())}
+              title={ctx.t("hint.randomSeed")}
+              onInput={(event) => {
+                const value = Number(event.currentTarget.value)
 
-              if (Number.isFinite(value)) studio.setSeed(value)
-            }}
-          />
-        </label>
-        <Select
-          aria-label={ctx.t("label.format")}
-          options={["png", "jpg", "webp"]}
-          current={studio.format()}
-          onSelect={(value) => value && studio.setFormat(value)}
-        />
+                if (Number.isFinite(value)) studio.setSeed(value)
+              }}
+            />
+          </label>
+          <div data-slot="field">
+            <span>{ctx.t("label.format")}</span>
+            <Select
+              class="w-full"
+              aria-label={ctx.t("label.format")}
+              options={["png", "jpg", "webp"]}
+              current={studio.format()}
+              onSelect={(value) => value && studio.setFormat(value)}
+            />
+          </div>
+        </div>
       </div>
 
-      <Checkbox
-        appearance="compact"
-        checked={studio.showInChat()}
-        onChange={(checked) => studio.setShowInChat(checked)}
-      >
-        {ctx.t("toggle.chat")}
-      </Checkbox>
-
-      <div data-slot="row">
+      <div data-slot="actions">
         <Button
           class="grow"
-          size="small"
           disabled={!studio.prompt().trim() || running() || !studio.current()}
           onClick={() => void studio.generate()}
         >
-          {ctx.t("action.generate")}
+          <Show when={running()} fallback={ctx.t("action.generate")}>
+            <Loader width={14} height={14} />
+            {ctx.t("action.generate")}
+          </Show>
         </Button>
         <Show when={running()}>
           <Button size="small" variant="danger" onClick={studio.cancel}>

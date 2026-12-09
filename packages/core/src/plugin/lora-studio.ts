@@ -347,7 +347,12 @@ export const Plugin = define({
 
         presets: () =>
           host((target) => LoraStudioClient.presets(target)).pipe(
-            Effect.map((value) => ({ ok: true, presets: value.presets }) satisfies LoraStudio.Presets),
+            // A host that answers cfgScale as a number (the sd-lora service did until 2026-12-09)
+            // must not fail the schema; the contract wants the string form the settings use too.
+            Effect.map((value) => ({
+              ok: true,
+              presets: value.presets.map((preset) => ({ ...preset, cfgScale: String(preset.cfgScale) })),
+            }) satisfies LoraStudio.Presets),
             Effect.catch((error) =>
               Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies LoraStudio.Presets),
             ),

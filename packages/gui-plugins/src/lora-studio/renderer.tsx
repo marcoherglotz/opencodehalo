@@ -60,7 +60,10 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
         return ctx.t("command.category")
       },
       section: "session",
-      bind: "mod+l",
+      // mod+l is the browser's address bar, and the AMD overlay on r9 eats mod+shift+* — so this
+      // follows the app's own plugin convention (ctrl+alt+p/r/t/b for the other panels): S for Studio.
+      bind: "ctrl+alt+s",
+      editable: true,
       run: () => ctx.layout.open(key("studio"), session, { tab: "open" }),
     }
   })
@@ -68,8 +71,8 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   ctx.add(Panel, {
     id: "studio",
     region: "side",
-    // The form is a column of narrow controls; a conversation-wide pane would only stretch them.
-    width: 360,
+    // The form is a column of labelled sections; a conversation-wide pane would only stretch them.
+    width: 400,
     mobile: {
       get title() {
         return ctx.t("tab.title")

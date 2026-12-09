@@ -130,7 +130,11 @@ export interface GenerateRequest {
 }
 
 export function generate(target: Target, input: GenerateRequest) {
-  return json<{ jobId: string }>(target, "POST", "/generate", TIMEOUT.write, input)
+  // The service wants cfg as a number; the panel and the presets carry it as a display string.
+  const { cfg, ...rest } = input
+  const body = cfg === undefined ? rest : { ...rest, cfg: Number(cfg) }
+
+  return json<{ jobId: string }>(target, "POST", "/generate", TIMEOUT.write, body)
 }
 
 export function status(target: Target, id: string) {

@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js"
+import { createMemo, createSignal, onCleanup } from "solid-js"
 import type { MountedSession, SetupContext } from "@opencode/plugin/gui"
 import { LoraStudio } from "@opencode/schema/lora-studio"
 import type { UiPrefs } from "./index"
@@ -21,6 +21,63 @@ export interface LoraChoice {
   weight: number
 }
 
+/** A frame shape in its canonical landscape form: the long edge first. */
+export interface Ratio {
+  id: string
+  w: number
+  h: number
+}
+
+/** The shapes the panel offers; every one of them survives the 8-pixel grid at 1536 on the long edge. */
+export const RATIOS: readonly Ratio[] = [
+  { id: "1:1", w: 1, h: 1 },
+  { id: "5:4", w: 5, h: 4 },
+  { id: "4:3", w: 4, h: 3 },
+  { id: "3:2", w: 3, h: 2 },
+  { id: "16:9", w: 16, h: 9 },
+  { id: "21:9", w: 21, h: 9 },
+]
+
+/** Fallback long edges when the host does not publish its own list. */
+export const LONG_EDGES = [512, 768, 1024, 1280, 1536] as const
+
+/** Both edges of a shape, landscape or portrait, rounded onto the sd.cpp 8-pixel grid. */
+export function frame(ratio: Ratio, longEdge: number, portrait: boolean): { width: number; height: number } {
+  const shortEdge = Math.max(64, Math.round((longEdge * ratio.h) / ratio.w / 8) * 8)
+  const edge = Math.round(longEdge / 8) * 8
+
+  return portrait ? { width: shortEdge, height: edge } : { width: edge, height: shortEdge }
+}
+
+/** A remembered pixel size decoded back into a shape and an orientation. */
+export interface FrameChoice {
+  ratio: Ratio
+  portrait: boolean
+}
+
+/** The offered shape and orientation closest to a stored width/height pair, so remembered numbers come back as a shape. */
+export function nearestRatio(width: number, height: number): FrameChoice {
+  const portrait = height > width
+  const value = Math.log(Math.max(width, height) / Math.min(width, height))
+
+  const best = RATIOS.reduce(
+    (closest, ratio) =>
+      Math.abs(Math.log(ratio.w / ratio.h) - value) < Math.abs(Math.log(closest.w / closest.h) - value)
+        ? ratio
+        : closest,
+    RATIOS[0]!,
+  )
+
+  return { ratio: best, portrait }
+}
+
+/** The label a shape carries: flipped to "3:4" once the frame stands upright. */
+export function ratioLabel(ratio: Ratio, portrait: boolean): string {
+  if (ratio.w === ratio.h) return ratio.id
+
+  return portrait ? `${ratio.h}:${ratio.w}` : `${ratio.w}:${ratio.h}`
+}
+
 export function createStudio(ctx: SetupContext<typeof definition>, session: () => MountedSession, held: HeldPrompts) {
   const rpc = () => session().server.client.rpc(LoraStudio.Definition)
   const location = () => ({ location: { directory: session().directory } })
@@ -28,14 +85,16 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
 
   const [health, setHealth] = createSignal<LoraStudio.Health>()
   const [presets, setPresets] = createSignal<readonly LoraStudio.Preset[]>([])
+  const [presetsError, setPresetsError] = createSignal<string>()
   const [settings, setSettings] = createSignal<LoraStudio.Settings>()
   const [job, setJob] = createSignal<LoraStudio.Job>()
   const [busy, setBusy] = createSignal(false)
   const [loading, setLoading] = createSignal(false)
 
   const [preset, setPreset] = createSignal(stored.value.preset)
-  const [width, setWidth] = createSignal(stored.value.width)
-  const [height, setHeight] = createSignal(stored.value.height)
+  const [ratio, setRatio] = createSignal(stored.value.ratio)
+  const [longEdge, setLongEdge] = createSignal(stored.value.longEdge)
+  const [portrait, setPortrait] = createSignal(stored.value.portrait)
   const [format, setFormat] = createSignal(stored.value.format)
   const [steps, setSteps] = createSignal(stored.value.steps)
   const [cfg, setCfg] = createSignal(stored.value.cfg)
@@ -52,18 +111,46 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
 
   const current = () => presets().find((item) => item.name === preset())
 
+  /** The frame the panel will send: the shape at the chosen long edge, standing or lying. */
+  const frameSize = createMemo(() =>
+    frame(
+      RATIOS.find((item) => item.id === ratio()) ?? RATIOS[0]!,
+      longEdge(),
+      portrait(),
+    ),
+  )
+
+  /** The long edges the host verified its presets at; its list wins over the panel's fallback. */
+  const longEdges = createMemo(() => {
+    const sizes = settings()?.server.sizes
+
+    return sizes && sizes.length ? sizes.slice() : LONG_EDGES.slice()
+  })
+
   /** Choosing a preset takes its LoRAs and the numbers it was verified with. */
   const choose = (name: string) => {
     const next = presets().find((item) => item.name === name)
 
     if (!next) return
+    const presetFrame = nearestRatio(next.width, next.height)
+
     setPreset(name)
-    setWidth(next.width)
-    setHeight(next.height)
+    setRatio(presetFrame.ratio.id)
+    setPortrait(presetFrame.portrait)
+    setLongEdge(Math.max(next.width, next.height))
     setSteps(next.steps)
     setCfg(next.cfgScale)
     setLoras(Object.fromEntries(next.loras.map((lora) => [lora.file, { enabled: true, weight: lora.weight }])))
-    remember({ preset: name, width: next.width, height: next.height, steps: next.steps, cfg: next.cfgScale })
+    remember({
+      preset: name,
+      ratio: presetFrame.ratio.id,
+      portrait: presetFrame.portrait,
+      longEdge: Math.max(next.width, next.height),
+      width: next.width,
+      height: next.height,
+      steps: next.steps,
+      cfg: next.cfgScale,
+    })
   }
 
   /** The host's shared defaults win over what this panel last remembered. */
@@ -76,28 +163,50 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     if (!presets().some((item) => item.name === preset())) choose(next.server.preset)
   }
 
+  /** Every host call on its own: one failing endpoint must not leave the panel stuck on "checking". */
   const refresh = async () => {
     setLoading(true)
 
     try {
       const client = rpc()
 
-      const [host, catalog, config] = await Promise.all([
+      const [host, catalog, config] = await Promise.allSettled([
         client.health({}, location()),
         client.presets({}, location()),
         client.settings({}, location()),
       ])
 
-      setHealth(host)
-      setSettings(config)
+      if (host.status === "fulfilled") setHealth(host.value)
+      else
+        setHealth({
+          ok: false,
+          reachable: false,
+          baseURL: "",
+          busy: false,
+          queued: 0,
+          error: host.reason instanceof Error ? host.reason.message : String(host.reason),
+        })
 
-      if (catalog.ok) {
-        setPresets(catalog.presets)
+      if (catalog.status === "fulfilled" && catalog.value.ok) {
+        setPresetsError(undefined)
+        setPresets(catalog.value.presets)
 
-        if (!catalog.presets.some((item) => item.name === preset())) choose(catalog.presets[0]?.name ?? "")
+        if (!catalog.value.presets.some((item) => item.name === preset()))
+          choose(catalog.value.presets[0]?.name ?? "")
+      } else {
+        setPresetsError(
+          catalog.status === "fulfilled"
+            ? (catalog.value.error ?? "")
+            : catalog.reason instanceof Error
+              ? catalog.reason.message
+              : String(catalog.reason),
+        )
       }
 
-      applyDefaults(config)
+      if (config.status === "fulfilled") {
+        setSettings(config.value)
+        applyDefaults(config.value)
+      }
     } finally {
       setLoading(false)
     }
@@ -114,14 +223,16 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
         .filter(([, choice]) => choice.enabled)
         .map(([file, choice]) => ({ file, weight: choice.weight, trigger: null }))
 
+      const size = frameSize()
+
       const next = await rpc().generate(
         {
           sessionID: session().id,
           preset: preset(),
           prompt: text,
           loras: selected,
-          width: width(),
-          height: height(),
+          width: size.width,
+          height: size.height,
           steps: steps(),
           cfg: cfg(),
           seed: seed(),
@@ -135,8 +246,11 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
       setJob(next)
       remember({
         preset: preset(),
-        width: width(),
-        height: height(),
+        ratio: ratio(),
+        longEdge: longEdge(),
+        portrait: portrait(),
+        width: size.width,
+        height: size.height,
         format: format(),
         steps: steps(),
         cfg: cfg(),
@@ -193,6 +307,7 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   return {
     health,
     presets,
+    presetsError,
     settings,
     job,
     busy,
@@ -202,10 +317,14 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     choose,
     loras,
     setLoras,
-    width,
-    setWidth: keep(setWidth, "width"),
-    height,
-    setHeight: keep(setHeight, "height"),
+    ratio,
+    setRatio: keep(setRatio, "ratio"),
+    longEdge,
+    setLongEdge: keep(setLongEdge, "longEdge"),
+    portrait,
+    setPortrait: keep(setPortrait, "portrait"),
+    frameSize,
+    longEdges,
     format,
     setFormat: keep(setFormat, "format"),
     steps,
