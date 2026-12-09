@@ -26,6 +26,8 @@ import type {
   PluginUpdateOutput,
   SessionListInput,
   SessionListOutput,
+  SessionSearchContentInput,
+  SessionSearchContentOutput,
   SessionCreateInput,
   SessionCreateOutput,
   SessionActiveOutput,
@@ -528,6 +530,22 @@ const EndpointSessionList = (raw: RawClient["server.session"]) => (input?: Sessi
     }).pipe(Effect.mapError(mapClientError)),
   )
 
+const EndpointSessionSearchContent = (raw: RawClient["server.session"]) => (input: SessionSearchContentInput) =>
+  preserveEffect<SessionSearchContentOutput>()(
+    raw["session.searchContent"]({
+      query: {
+        query: input["query"],
+        limit: input["limit"],
+        project: input["project"],
+        directory: input["directory"],
+        archived: input["archived"],
+      },
+    }).pipe(
+      Effect.mapError(mapClientError),
+      Effect.map((value) => value.data),
+    ),
+  )
+
 const EndpointSessionCreate = (raw: RawClient["server.session"]) => (input?: SessionCreateInput) =>
   preserveEffect<SessionCreateOutput>()(
     raw["session.create"]({
@@ -834,6 +852,7 @@ const EndpointSessionView = (raw: RawClient["server.session"]) => (input: Sessio
 
 const adaptGroupSession = (raw: RawClient["server.session"]) => ({
   list: EndpointSessionList(raw),
+  searchContent: EndpointSessionSearchContent(raw),
   create: EndpointSessionCreate(raw),
   active: EndpointSessionActive(raw),
   get: EndpointSessionGet(raw),

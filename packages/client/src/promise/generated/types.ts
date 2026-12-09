@@ -569,6 +569,16 @@ export type SessionForkBoundary =
   | { type: "before"; messageID: SessionMessageID }
   | { type: "through"; messageID: SessionMessageID }
 
+export type SessionContentMatch = {
+  sessionID: SessionID
+  title: string
+  directory: string
+  updated: string
+  messageID: SessionMessageID
+  time: string
+  snippet: string
+}
+
 export type SessionMessageAgentSelected = {
   id: SessionMessageID
   metadata?: { [x: string]: JsonValue }
@@ -1432,6 +1442,8 @@ export type ModelVariant = {
 export type PermissionRuleset = Array<PermissionRule>
 
 export type AutomationActionPrompt = { type: "prompt"; prompt: string; to: AutomationTarget }
+
+export type SessionContentSearchResponse = { data: Array<SessionContentMatch> }
 
 export type UsageLimitsBudget = {
   id: string
@@ -3996,6 +4008,16 @@ export type SessionListInput = {
 }
 
 export type SessionListOutput = SessionsResponse
+
+export type SessionSearchContentInput = {
+  readonly query: string
+  readonly limit?: number | undefined
+  readonly project?: string | undefined
+  readonly directory?: string | undefined
+  readonly archived?: boolean | undefined
+}
+
+export type SessionSearchContentOutput = SessionContentSearchResponse["data"]
 
 export type SessionCreateInput = {
   readonly id?: string | null | undefined

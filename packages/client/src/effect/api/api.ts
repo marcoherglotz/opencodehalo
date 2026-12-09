@@ -7,9 +7,9 @@ import type { Session } from "@opencode/schema/session"
 import type { AbsolutePath } from "@opencode/schema/schema"
 import type { Project } from "@opencode/schema/project"
 import type { RelativePath } from "@opencode/schema/schema"
+import type { SessionMessage } from "@opencode/schema/session-message"
 import type { Model } from "@opencode/schema/model"
 import type { Permission } from "@opencode/schema/permission"
-import type { SessionMessage } from "@opencode/schema/session-message"
 import type { SessionInbox } from "@opencode/schema/session-inbox"
 import type { PromptInput } from "@opencode/schema/prompt-input"
 import type { AgentAttachment } from "@opencode/schema/prompt"
@@ -153,6 +153,26 @@ export type SessionListOutput = {
   }
 }
 export type SessionListOperation<E = never> = (input?: SessionListInput) => Effect.Effect<SessionListOutput, E>
+
+export type SessionSearchContentInput = {
+  readonly query: string
+  readonly limit?: number | undefined
+  readonly project?: Project.ID | undefined
+  readonly directory?: AbsolutePath | undefined
+  readonly archived?: boolean | undefined
+}
+export type SessionSearchContentOutput = ReadonlyArray<{
+  readonly sessionID: Session.ID
+  readonly title: string
+  readonly directory: string
+  readonly updated: string
+  readonly messageID: SessionMessage.ID
+  readonly time: string
+  readonly snippet: string
+}>
+export type SessionSearchContentOperation<E = never> = (
+  input: SessionSearchContentInput,
+) => Effect.Effect<SessionSearchContentOutput, E>
 
 export type SessionCreateInput = {
   readonly id?: Session.ID | undefined
@@ -415,6 +435,7 @@ export type SessionViewOperation<E = never> = (input: SessionViewInput) => Effec
 
 export interface SessionApi<E = never> {
   readonly list: SessionListOperation<E>
+  readonly searchContent: SessionSearchContentOperation<E>
   readonly create: SessionCreateOperation<E>
   readonly active: SessionActiveOperation<E>
   readonly get: SessionGetOperation<E>

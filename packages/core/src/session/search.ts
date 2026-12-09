@@ -1,6 +1,6 @@
 export * as SessionSearch from "./search.js"
 
-import { and, asc, desc, eq, gt, inArray, isNull, lt, sql, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, gt, inArray, isNull, isNotNull, lt, sql, type SQL } from "drizzle-orm"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
 import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { optional } from "@opencode/schema/schema"
@@ -118,6 +118,18 @@ export const ReadOutput = Schema.Struct({
 })
 export type ReadOutput = typeof ReadOutput.Type
 
+/** A session's most recent chat-content hit with a short excerpt of the matched spot, for the session pickers. */
+export const ContentMatch = Schema.Struct({
+  sessionID: Session.ID,
+  title: Schema.String,
+  directory: Schema.String,
+  updated: Schema.String,
+  messageID: SessionMessage.ID,
+  time: Schema.String,
+  snippet: Schema.String,
+})
+export type ContentMatch = typeof ContentMatch.Type
+
 export interface SearchInput {
   readonly query?: string
   /** Only sessions in this project. Ignored when `sessionID` is set. */
@@ -127,6 +139,18 @@ export interface SearchInput {
   readonly subagents?: boolean
   readonly limit?: number
   readonly offset?: number
+}
+
+export interface LastMatchesInput {
+  readonly query: string
+  /** Maximum number of sessions, newest hit first. Defaults to 50, clamped to 1..100. */
+  readonly limit?: number
+  readonly projectID?: Project.ID
+  readonly directory?: string
+  /** Include subagent sessions. Defaults to false, matching the session pickers. */
+  readonly subagents?: boolean
+  /** Only archived (true) or only active (false) sessions. Omit to include both. */
+  readonly archived?: boolean
 }
 
 export interface ReadInput {
@@ -139,6 +163,7 @@ export interface ReadInput {
 
 export interface Interface {
   readonly search: (input?: SearchInput) => Effect.Effect<SearchOutput, IndexUnavailableError>
+  readonly lastMatches: (input: LastMatchesInput) => Effect.Effect<ContentMatch[], IndexUnavailableError>
   readonly read: (input: ReadInput) => Effect.Effect<ReadOutput, SessionNotFoundError | MessageNotFoundError>
 }
 
@@ -159,7 +184,13 @@ export const layer = Layer.effect(
       return yield* readSession(db, input)
     })
 
-    return Service.of({ search, read })
+    const lastMatches = Effect.fn("SessionSearch.lastMatches")(function* (input: LastMatchesInput) {
+      const query = input.query.trim()
+      if (!query) return []
+      return yield* lastContentMatches(db, { ...input, query })
+    })
+
+    return Service.of({ search, lastMatches, read })
   }),
 )
 
@@ -196,6 +227,26 @@ const listSessions = Effect.fnUntraced(function* (
   }
 })
 
+/**
+ * Runs an FTS match, retrying once with the plain-word query when the raw expression is rejected by the index.
+ * Both failing means the index is gone, which is reported as {@link IndexUnavailableError}.
+ */
+function withQueryFallback<A>(run: (expression: string) => Effect.Effect<A, unknown>, raw: string, fallback: string) {
+  const unavailable = Effect.fail(new IndexUnavailableError({ reason: "Session search index is unavailable." }))
+  return run(raw).pipe(
+    Effect.catch((error) => {
+      if (!SessionSearchIndex.isQueryError(error)) return Effect.die(error)
+      if (raw === fallback) return unavailable
+      return run(fallback).pipe(
+        Effect.catch((retryError) => {
+          if (!SessionSearchIndex.isQueryError(retryError)) return Effect.die(retryError)
+          return unavailable
+        }),
+      )
+    }),
+  )
+}
+
 const searchSessions = Effect.fnUntraced(function* (
   db: DatabaseService,
   input: SearchInput & { readonly query: string },
@@ -225,20 +276,7 @@ const searchSessions = Effect.fnUntraced(function* (
     `)
 
   const raw = hasFtsSyntax(folded) ? folded : fallback
-  const hits = yield* runMatch(raw).pipe(
-    Effect.catch((error) => {
-      if (!SessionSearchIndex.isQueryError(error)) return Effect.die(error)
-      if (raw !== fallback) {
-        return runMatch(fallback).pipe(
-          Effect.catch((retryError) => {
-            if (!SessionSearchIndex.isQueryError(retryError)) return Effect.die(retryError)
-            return Effect.fail(new IndexUnavailableError({ reason: "Session search index is unavailable." }))
-          }),
-        )
-      }
-      return Effect.fail(new IndexUnavailableError({ reason: "Session search index is unavailable." }))
-    }),
-  )
+  const hits = yield* withQueryFallback(runMatch, raw, fallback)
 
   const grouped = new Map<Session.ID, string[]>()
   for (const hit of hits) {
@@ -309,6 +347,101 @@ const searchSessions = Effect.fnUntraced(function* (
   }
 
   return { results }
+})
+
+/**
+ * The newest chat-content hit per session, newest hit first, each with a line-based snippet of the matched spot.
+ * Title documents are excluded: callers match titles themselves and only need the excerpt from the chat.
+ */
+const lastContentMatches = Effect.fnUntraced(function* (
+  db: DatabaseService,
+  input: LastMatchesInput & { readonly query: string },
+): Effect.fn.Return<ContentMatch[], IndexUnavailableError> {
+  const folded = SessionSearchIndex.foldText(input.query)
+  const fallback = plainOrQuery(folded)
+  if (!fallback) return []
+  const terms = parseSnippetTerms(input.query)
+
+  const limit = clamp(input.limit ?? 50, 1, 100)
+  const hitLimit = Math.min(400, Math.max(100, limit * 20))
+  const filters = sessionConditions({
+    projectID: input.projectID,
+    directory: input.directory,
+    subagents: input.subagents ?? false,
+  })
+  if (input.archived === true) filters.push(isNotNull(SessionTable.time_archived))
+  if (input.archived === false) filters.push(isNull(SessionTable.time_archived))
+  const runMatch = (expression: string) =>
+    db.all<{ session_id: string; message_id: string; time_created: number }>(sql`
+      SELECT d.session_id AS session_id, m.id AS message_id, m.time_created AS time_created
+      FROM session_search
+      JOIN session_search_document AS d ON d.id = session_search.rowid
+      JOIN session_message AS m ON m.id = d.source_id
+      JOIN session_v2 ON session_v2.id = d.session_id
+      WHERE session_search MATCH ${expression} AND d.source_id <> d.session_id${filters.length > 0 ? sql` AND ${and(...filters)}` : sql``}
+      ORDER BY m.time_created DESC, m.id DESC
+      LIMIT ${hitLimit}
+    `)
+
+  const raw = hasFtsSyntax(folded) ? folded : fallback
+  const hits = yield* withQueryFallback(runMatch, raw, fallback)
+
+  const seen = new Set<string>()
+  const picked: { session_id: string; message_id: string }[] = []
+  for (const hit of hits) {
+    if (seen.has(hit.session_id)) continue
+    seen.add(hit.session_id)
+    picked.push({ session_id: hit.session_id, message_id: hit.message_id })
+    if (picked.length >= limit) break
+  }
+  if (picked.length === 0) return []
+
+  const sessionMap = new Map(
+    (yield* db
+      .select()
+      .from(SessionTable)
+      .where(
+        inArray(
+          SessionTable.id,
+          picked.map((hit) => Session.ID.make(hit.session_id)),
+        ),
+      )
+      .all()
+      .pipe(Effect.orDie)).map((row) => [row.id, row] as const),
+  )
+  const messageRows = yield* db
+    .select()
+    .from(SessionMessageTable)
+    .where(
+      inArray(
+        SessionMessageTable.id,
+        picked.map((hit) => SessionMessage.ID.make(hit.message_id)),
+      ),
+    )
+    .all()
+    .pipe(Effect.orDie)
+  const messageMap = new Map(
+    (yield* decodeWindowRows(db, messageRows)).map((decoded) => [decoded.row.id, decoded] as const),
+  )
+
+  const results: ContentMatch[] = []
+  for (const hit of picked) {
+    const session = sessionMap.get(Session.ID.make(hit.session_id))
+    const decoded = messageMap.get(SessionMessage.ID.make(hit.message_id))
+    if (!session || !decoded) continue
+    const text = extractIndexedText(decoded.message)
+    if (!text) continue
+    results.push({
+      sessionID: session.id,
+      title: session.title || "(untitled)",
+      directory: session.directory,
+      updated: formatTime(session.time_updated),
+      messageID: decoded.row.id,
+      time: formatTime(decoded.row.time_created),
+      snippet: makeLineSnippet(text, terms),
+    })
+  }
+  return results
 })
 
 /**
@@ -627,15 +760,55 @@ function parseSnippetTerms(query: string) {
 }
 
 function makeSnippet(text: string, terms: ReadonlyArray<string>) {
-  const { normalized, offsets } = normalizeWithOffsets(text)
-  const exact = terms.map((term) => normalized.indexOf(term)).find((at) => at >= 0)
-  const stemmed =
-    exact !== undefined ? exact : terms.map((term) => normalized.indexOf(stemPrefix(term))).find((at) => at >= 0)
-  const origin = stemmed !== undefined ? (offsets[stemmed] ?? 0) : 0
+  const origin = matchOrigin(text, terms)
   const start = Math.max(0, origin - SNIPPET_CONTEXT)
   const end = Math.min(text.length, origin + SNIPPET_CONTEXT)
   const body = text.slice(start, end).replace(/\s+/g, " ").trim()
   return `${start > 0 ? "…" : ""}${body}${end < text.length ? "…" : ""}`
+}
+
+const SNIPPET_LINES = 3
+const SNIPPET_LINE_WIDTH = 200
+
+/**
+ * Up to {@link SNIPPET_LINES} lines of `text` around the query match, long lines cut around the match column.
+ * Keeps the chat's line structure, unlike the single-line {@link makeSnippet}.
+ */
+function makeLineSnippet(text: string, terms: ReadonlyArray<string>) {
+  const origin = matchOrigin(text, terms)
+  const bounds: [number, number][] = []
+  let start = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) !== 10) continue
+    bounds.push([start, i])
+    start = i + 1
+  }
+  bounds.push([start, text.length])
+  const found = bounds.findIndex(([from, to]) => origin >= from && origin < to)
+  const hit = found >= 0 ? found : bounds.length - 1
+  const from = Math.max(0, Math.min(hit - 1, bounds.length - SNIPPET_LINES))
+  return bounds
+    .slice(from, from + SNIPPET_LINES)
+    .map(([lineStart, lineEnd], index) => {
+      const line = text.slice(lineStart, lineEnd).trim()
+      if (line.length <= SNIPPET_LINE_WIDTH) return line
+      if (from + index !== hit) return `${line.slice(0, SNIPPET_LINE_WIDTH).trimEnd()}…`
+      const at = Math.max(0, Math.min(origin - lineStart, line.length))
+      const cut = Math.max(0, Math.min(at - Math.floor(SNIPPET_LINE_WIDTH / 2), line.length - SNIPPET_LINE_WIDTH))
+      const body = line.slice(cut, cut + SNIPPET_LINE_WIDTH).trim()
+      return `${cut > 0 ? "…" : ""}${body}${cut + SNIPPET_LINE_WIDTH < line.length ? "…" : ""}`
+    })
+    .filter((line) => line.length > 0)
+    .join("\n")
+}
+
+/** Offset in `text` of the first query term occurrence — exact first, then stemmed — or 0 when nothing matches. */
+function matchOrigin(text: string, terms: ReadonlyArray<string>) {
+  const { normalized, offsets } = normalizeWithOffsets(text)
+  const exact = terms.map((term) => normalized.indexOf(term)).find((at) => at >= 0)
+  const stemmed =
+    exact !== undefined ? exact : terms.map((term) => normalized.indexOf(stemPrefix(term))).find((at) => at >= 0)
+  return stemmed !== undefined ? (offsets[stemmed] ?? 0) : 0
 }
 
 /** Strips common English inflection suffixes (including doubled consonants like `running` -> `run`) for snippet centering. */

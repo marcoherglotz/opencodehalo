@@ -20,6 +20,8 @@ import type {
   PluginUpdateOutput,
   SessionListInput,
   SessionListOutput,
+  SessionSearchContentInput,
+  SessionSearchContentOutput,
   SessionCreateInput,
   SessionCreateOutput,
   SessionActiveOutput,
@@ -708,6 +710,24 @@ export function make(options: ClientOptions) {
           },
           requestOptions,
         ),
+      searchContent: (input: SessionSearchContentInput, requestOptions?: RequestOptions) =>
+        request<{ readonly data: SessionSearchContentOutput }>(
+          {
+            method: "GET",
+            path: `/api/session/search`,
+            query: {
+              query: input["query"],
+              limit: input["limit"],
+              project: input["project"],
+              directory: input["directory"],
+              archived: input["archived"],
+            },
+            successStatus: 200,
+            declaredStatuses: [400, 401, 503],
+            empty: false,
+          },
+          requestOptions,
+        ).then((value) => value.data),
       create: (input?: SessionCreateInput, requestOptions?: RequestOptions) =>
         request<{ readonly data: SessionCreateOutput }>(
           {

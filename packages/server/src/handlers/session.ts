@@ -6,6 +6,7 @@ import { LocationServiceMap } from "@opencode/core/location-services"
 import { Global } from "@opencode/util/global"
 import { Session } from "@opencode/core/session"
 import { SessionContextUsage } from "@opencode/core/session/context-usage"
+import { SessionSearch } from "@opencode/core/session/search"
 import { SessionStats } from "@opencode/core/session/stats"
 import { SessionTitle } from "@opencode/core/session/title"
 import { SessionTransfer } from "@opencode/core/session/transfer"
@@ -43,6 +44,7 @@ function missingForm(id: Form.ID) {
 export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handlers) =>
   Effect.gen(function* () {
     const session = yield* Session.Service
+    const search = yield* SessionSearch.Service
     const transfer = yield* SessionTransfer.Service
     const instructions = yield* InstructionEntry.Service
     const instances = yield* Instance.Service
@@ -114,6 +116,28 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
                 (error) => new InvalidCursorError({ message: error.message }),
               ),
             )
+        }),
+      )
+      .handle(
+        "session.searchContent",
+        Effect.fn(function* (ctx) {
+          const query = ctx.query.query.trim()
+          if (!query) return { data: [] }
+          const matches = yield* search
+            .lastMatches({
+              query,
+              limit: ctx.query.limit,
+              projectID: ctx.query.project,
+              directory: ctx.query.directory,
+              archived: ctx.query.archived,
+            })
+            .pipe(
+              Effect.catchTag(
+                "SessionSearch.IndexUnavailableError",
+                (error) => new ServiceUnavailableError({ message: error.message, service: "session-search" }),
+              ),
+            )
+          return { data: matches }
         }),
       )
       .handle(

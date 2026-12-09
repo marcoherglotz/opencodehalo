@@ -137,6 +137,34 @@ export const SessionsQuery = Schema.Struct({
   }),
 }).annotate({ identifier: "SessionsQuery" })
 
+const SessionContentMatch = Schema.Struct({
+  sessionID: Session.ID,
+  title: Schema.String,
+  directory: Schema.String,
+  updated: Schema.String,
+  messageID: SessionMessage.ID,
+  time: Schema.String,
+  snippet: Schema.String.annotate({ description: "Up to three lines of the chat around the newest match." }),
+}).annotate({ identifier: "SessionContentMatch" })
+
+const SessionContentSearchQuery = Schema.Struct({
+  query: Schema.String.annotate({
+    description: "Text to find in chat content. Plain words match as OR; quoted phrases and AND/OR/NOT pass through as FTS syntax.",
+  }),
+  limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional).annotate({
+    description: "Maximum number of sessions to return, newest match first. Defaults to 50.",
+  }),
+  project: Session.ListFilter.fields.project.annotateKey({
+    description: "Only sessions in this project.",
+  }),
+  directory: Session.ListFilter.fields.directory.annotateKey({
+    description: "Only sessions whose directory is exactly this absolute path.",
+  }),
+  archived: Session.ListFilter.fields.archived.annotateKey({
+    description: "Filter by archive state. Omit to include both.",
+  }),
+}).annotate({ identifier: "SessionContentSearchQuery" })
+
 export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI extends HttpApiMiddleware.AnyId, FormS>(
   sessionLocationMiddleware: Context.Key<I, S>,
   formLocationMiddleware: Context.Key<FormI, FormS>,
@@ -159,6 +187,22 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
           summary: "List sessions",
           description:
             "Retrieve sessions in the requested order. Items keep that order across pages; use cursor.next or cursor.previous to move through the ordered list.",
+        }),
+      ),
+    )
+    .add(
+      HttpApiEndpoint.get("session.searchContent", "/api/session/search", {
+        query: SessionContentSearchQuery,
+        success: Schema.Struct({ data: Schema.Array(SessionContentMatch) }).annotate({
+          identifier: "SessionContentSearchResponse",
+        }),
+        error: [InvalidRequestError, ServiceUnavailableError],
+      }).annotateMerge(
+        OpenApi.annotations({
+          identifier: "session.searchContent",
+          summary: "Search session chat content",
+          description:
+            "Full-text search over indexed chat content. One entry per session for the newest match, newest match first, each with a short excerpt of the matched spot. Returns 503 while the search index is unavailable.",
         }),
       ),
     )

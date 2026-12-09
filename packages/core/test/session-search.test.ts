@@ -447,4 +447,61 @@ describe("SessionSearch", () => {
       expect(page.messages.map((m) => m.messageID)).toEqual([msg("01"), msg("03")])
     }),
   )
+
+  it.effect("lastMatches returns the newest content hit per session with a three-line snippet", () =>
+    Effect.gen(function* () {
+      const { db, search, addSession, addMessages, buildIndex } = yield* setup
+      yield* addSession({ id: "a", title: "Walrus chronicle" })
+      yield* addSession({ id: "b", title: "Only the title mentions walrus" })
+      yield* addSession({ id: "c", title: "Child walrus talk", parentID: "a" })
+      yield* addSession({ id: "d", title: "Archived walrus", created: NOW - 9 * DAY, updated: NOW - 8 * DAY })
+      yield* db
+        .update(SessionTable)
+        .set({ time_archived: NOW - 8 * DAY })
+        .where(eq(SessionTable.id, ses("d")))
+        .run()
+        .pipe(Effect.orDie)
+      yield* addMessages("a", [
+        user("a1", "early walrus note", NOW - 3 * DAY),
+        user("a2", "one\nline two walrus here\nline three\nline four\nline five", NOW - DAY),
+      ])
+      yield* addMessages("c", [user("c1", "walrus in the subagent", NOW)])
+      yield* addMessages("d", [user("d1", "walrus before archiving", NOW - 8 * DAY)])
+      yield* buildIndex
+
+      // Title-only sessions are absent; the newest hit wins; subagents are excluded by default.
+      const hits = yield* search.lastMatches({ query: "walrus" })
+      expect(hits.map((hit) => hit.sessionID)).toEqual([ses("a"), ses("d")])
+      expect(hits[0]?.messageID).toBe(msg("a2"))
+      expect(hits[0]?.title).toBe("Walrus chronicle")
+
+      // The snippet keeps the chat's line structure: match line centered with one line above and below.
+      const lines = hits[0]?.snippet.split("\n") ?? []
+      expect(lines).toEqual(["one", "line two walrus here", "line three"])
+
+      // Subagent sessions come back on request, newest hit first.
+      const withSubagents = yield* search.lastMatches({ query: "walrus", subagents: true })
+      expect(withSubagents.map((hit) => hit.sessionID)).toEqual([ses("c"), ses("a"), ses("d")])
+
+      // The archived filter works both ways.
+      expect((yield* search.lastMatches({ query: "walrus", archived: false })).map((hit) => hit.sessionID)).toEqual([
+        ses("a"),
+      ])
+      expect((yield* search.lastMatches({ query: "walrus", archived: true })).map((hit) => hit.sessionID)).toEqual([
+        ses("d"),
+      ])
+
+      // A blank query returns nothing, and a filter without sessions returns nothing.
+      expect(yield* search.lastMatches({ query: "   " })).toEqual([])
+      expect(yield* search.lastMatches({ query: "walrus", directory: "/nowhere" })).toEqual([])
+    }),
+  )
+
+  it.effect("lastMatches fails with IndexUnavailableError before the index exists", () =>
+    Effect.gen(function* () {
+      const { search } = yield* setup
+      const failed = yield* search.lastMatches({ query: "walrus" }).pipe(Effect.flip)
+      expect(failed._tag).toBe("SessionSearch.IndexUnavailableError")
+    }),
+  )
 })
