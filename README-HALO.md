@@ -209,14 +209,21 @@ the client, and a GUI panel.
   a synthetic notice so the chat can show it inline. It also adds the `lora_studio` tool, the agent's
   own route to the same host.
 - GUI plugin `packages/gui-plugins/src/lora-studio/`: side panel (400 px) in labelled sections — model picker,
-  LoRA checkboxes with weights, one-line masked prompt (CSS text-security, never `type="password"`), frame
-  chips with landscape/portrait toggle and a long-edge resolution picker that compute the pixel frame on the
-  8-pixel grid, aligned detail fields, and a full-width Generate button — plus a settings page, registered in
-  `renderer.ts` as `lora-studio`. The open command is bound to `ctrl+alt+s` (S for Studio, the app's own
-  plugin-panel convention; `mod+l` is the browser's address bar and the AMD overlay on r9 eats `mod+shift+*`)
-  and is editable in the keybind settings. The panel is
+  LoRA checkboxes with weights, one-line masked prompt (CSS text-security, never `type="password"`), and chip
+  rows for every choice (aspect ratio, long-edge resolution, landscape/portrait, format) that compute the pixel
+  frame on the 8-pixel grid, with a fixed-width size readout — plus a settings page, registered in `renderer.ts`
+  as `lora-studio`. Every frame in the panel (chips, dropdown, inputs, prompt line, readout, checkboxes) is
+  tinted from `--halo-fire-accent`, so it follows the instance's halo icon colour; checked boxes fill with it
+  and carry `--halo-ink` so the tick keeps its contrast on any of the eight colours. The open command is bound
+  to `ctrl+alt+s` (S for Studio, the app's own plugin-panel convention; `mod+l` is the browser's address bar
+  and the AMD overlay on r9 eats `mod+shift+*`) and is editable in the keybind settings. The panel is
   bound to the current session; prompt text is held in the setup closure only. Trigger words never appear
   in the UI: the generator host prepends them when it builds the sd-cli command line.
+- Chat presentation: a finished job posts a synthetic notice whose metadata carries the picture as base64
+  (`image`/`imageMime`), and both timelines (`timeline/session-timeline-row.tsx` and the active
+  `timeline-next/row.tsx`) render it inline. `placeNotice` pins completed `generate_image` and `lora-studio`
+  notices to `separate` — grouped notices hide inside the collapsed activity group, which is where the
+  "picture never appears in chat" bug lived.
 - Config split: the catalog is `presets.json` on the generator host, shared defaults are
   `settings.json` there, and each machine keeps only a transport bootstrap in
   `<config>/lora-studio.json`. The bearer token is read from the environment (`LORA_STUDIO_TOKEN`) and is
