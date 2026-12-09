@@ -129,15 +129,17 @@
   flex: 1;
 }
 
-/* The pixel size the shape and the long edge add up to: a fixed-width frame so the row never jumps. */
+/* The pixel size the shape and the long edge add up to: a fixed-width framed chip, wide enough
+   for the longest readout, filled and accented so it reads as a display rather than a control. */
 [data-slot="size-readout"] {
   margin-left: auto;
-  border: 0.5px solid var(--v2-border-border-base);
+  border: 0.5px solid var(--v2-border-border-strong);
   border-radius: 6px;
-  padding: 3px 8px;
-  width: 108px;
+  background: var(--v2-background-layer-1);
+  padding: 3px 10px;
+  width: 132px;
   text-align: center;
-  color: var(--v2-text-text-faint);
+  color: var(--v2-text-text-base);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
