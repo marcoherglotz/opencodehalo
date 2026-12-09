@@ -162,6 +162,18 @@
 
 [data-component="lora-studio-panel"] [data-component="select-v2"] {
   border: 1px solid var(--ls-accent-soft);
+  /* The trigger sizes itself to the model name, so its frame jumps when the choice
+     changes. Pin it to the section width instead and let long names truncate. */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[data-component="lora-studio-panel"] [data-slot="select-v2-value"],
+[data-component="lora-studio-panel"] [data-slot="select-v2-value-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The checkboxes follow the same colour: a tinted frame at rest, and a checked box filled with
