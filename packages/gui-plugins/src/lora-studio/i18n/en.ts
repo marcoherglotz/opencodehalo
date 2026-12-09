@@ -26,7 +26,6 @@ export default {
   "hint.randomSeed": "-1 draws a new seed each run",
 
   "prompt.placeholder": "Describe the image",
-  "toggle.mask": "Mask the prompt",
   "toggle.chat": "Show result in chat",
 
   "action.generate": "Generate",

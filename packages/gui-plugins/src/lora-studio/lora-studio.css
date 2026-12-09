@@ -63,12 +63,9 @@
   white-space: nowrap;
 }
 
-/* The prompt line: the field takes everything the eye button does not, on one grid row. */
+/* The prompt line: the field owns the whole row; masking is a setting, not a panel button. */
 [data-slot="prompt-row"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
+  display: block;
 }
 
 [data-slot="prompt-row"] [data-component="textarea-v2"] {

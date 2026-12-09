@@ -5,7 +5,6 @@ import { TextInput } from "@opencode/ui/text-input"
 import { Textarea } from "@opencode/ui/textarea"
 import { Checkbox } from "@opencode/ui/checkbox"
 import { Button } from "@opencode/ui/button"
-import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { Loader } from "@opencode/ui/loader"
 import { RATIOS, createStudio, ratioLabel, type HeldPrompts } from "./model"
@@ -151,13 +150,6 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
                 void studio.generate()
               }
             }}
-          />
-          <IconButton
-            size="small"
-            variant="ghost"
-            icon={studio.mask() ? <Icon name="eye" size="small" /> : <Icon name="outline-eye-slash" size="small" />}
-            onClick={() => studio.setMask(!studio.mask())}
-            aria-label={ctx.t("toggle.mask")}
           />
         </div>
         <Checkbox
