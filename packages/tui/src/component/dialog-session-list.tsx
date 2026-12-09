@@ -96,13 +96,26 @@ export function DialogSessionList() {
   )
 
   // Chat-content search runs alongside the title search. An unavailable index (503) or any
-  // other failure degrades silently to title-only results.
+  // other failure degrades silently to title-only results. It carries the title search's project
+  // scope, so a scoped list never shows content hits from elsewhere.
   const [contentResults, { mutate: setContentResults }] = createResource(
-    () => ({ query: search().trim(), enabled: config.session.search_chat_content }),
-    async ({ query, enabled }) => {
+    () => ({
+      query: search().trim(),
+      enabled: config.session.search_chat_content,
+      allProjects: allProjects(),
+      location: pickerLocation(),
+    }),
+    async ({ query, enabled, allProjects, location }) => {
       if (!query || !enabled) return { query, matches: [] as SessionContentMatch[] }
       try {
-        const matches = await client.api.session.searchContent({ query, limit: 50 })
+        const current = data.location.info(location)
+        const scope =
+          allProjects || !current
+            ? {}
+            : current.project.id === Project.ID.global
+              ? { directory: current.directory }
+              : { project: current.project.id }
+        const matches = await client.api.session.searchContent({ query, limit: 50, ...scope })
         return { query, matches }
       } catch {
         return { query, matches: [] as SessionContentMatch[] }
