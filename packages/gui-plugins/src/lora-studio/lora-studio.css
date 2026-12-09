@@ -106,7 +106,7 @@
 
 [data-slot="ratio"][data-active] {
   border-color: var(--ls-accent);
-  color: var(--v2-text-text-accent);
+  color: var(--ls-accent);
   background: var(--v2-background-layer-1);
 }
 
