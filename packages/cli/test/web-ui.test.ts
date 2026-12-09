@@ -295,7 +295,7 @@ describe("web UI", () => {
           const page = yield* Effect.promise(() => fetch(`${origin}/`))
           const html = yield* Effect.promise(() => page.text())
           expect(html).toContain('data-halo-color="violet"')
-          expect(html).toContain('href="/icons/dev/violet/favicon.ico"')
+          expect(html).toContain('href="/icons/dev/violet/favicon.ico?v=')
 
           const icon = yield* Effect.promise(() => fetch(`${origin}/icons/dev/violet/favicon.ico`))
           expect(new Uint8Array(yield* Effect.promise(() => icon.arrayBuffer()))).toEqual(violet)
@@ -305,8 +305,10 @@ describe("web UI", () => {
             fetch(`${origin}/site.webmanifest`, { headers: { "accept-encoding": "br" } }),
           )
           expect(manifest.headers.get("content-encoding")).toBeNull()
+          // The ?v= build stamp makes every icon change a URL change, which is what makes an
+          // installed PWA re-download its icons on the next app sync.
           expect(yield* Effect.promise(() => manifest.text())).toContain(
-            "/icons/dev/violet/web-app-manifest-192x192.png",
+            "/icons/dev/violet/web-app-manifest-192x192.png?v=",
           )
         }),
       ).pipe(Effect.provide(NodeFileSystem.layer)),

@@ -4,6 +4,7 @@ import { HttpServerError, HttpServerRequest, HttpServerResponse } from "effect/h
 import { createHash } from "node:crypto"
 import { parse } from "jsonc-parser"
 import { load, type AssetMap, type BrotliMap } from "../app-assets"
+import { OPENCODE_VERSION } from "../version"
 import { createHaloAppearance, type HaloAppearance, type HaloColor } from "./halo-color"
 
 export const handler = Effect.fn("cli.web-ui.handler")(function* (options?: {
@@ -116,11 +117,15 @@ function renameApp(manifest: string, name: string | undefined) {
 
 // Icon URLs in the HTML and the web manifest point into the color directory the generator emitted
 // (icons/<channel>/<color>/<name>). Already-color-scoped paths never re-match, so the rewrite is
-// idempotent, and a base path such as /opencode/ before /icons/ is preserved.
+// idempotent, and a base path such as /opencode/ before /icons/ is preserved. The build stamp in
+// the query makes every icon change a URL change: an installed PWA re-downloads its icons on the
+// next app sync only when the manifest's icon URLs differ from the stored ones, so without the
+// stamp a recolored or regenerated icon could stay stale in the install forever.
 function colorizeIcons(text: string, color: HaloColor) {
   return text.replace(
     /(\/icons\/[^/]+)\/(favicon\.ico|apple-touch-icon\.png|web-app-manifest-\d+x\d+\.png)/g,
-    (match, directory, name) => (match.includes(`/${color}/`) ? match : `${directory}/${color}/${name}`),
+    (match, directory, name) =>
+      `${match.includes(`/${color}/`) ? match : `${directory}/${color}/${name}`}?v=${OPENCODE_VERSION}`,
   )
 }
 

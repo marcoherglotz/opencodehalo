@@ -301,6 +301,10 @@ test("red baseline: initial HTML carries the red color pre-paint (2-red)", async
     expect(html).toContain('data-halo-color="red"')
     expect(hrefs.favicon).toContain("/red/")
     expect(hrefs.appleTouch).toContain("/red/")
+    // Build stamp: every served icon URL must change when the build changes, so an installed PWA
+    // sees a URL change on its next app sync and re-downloads instead of keeping stale bytes.
+    expect(hrefs.favicon).toMatch(/[?&]v=\S+$/)
+    expect(hrefs.appleTouch).toMatch(/[?&]v=\S+$/)
   } else {
     // Pre-feature the red look is hard-coded: no data attribute yet, flat channel icon dir.
     expect(html).not.toContain("data-halo-color")
