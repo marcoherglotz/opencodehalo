@@ -60,7 +60,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
         return ctx.t("command.category")
       },
       section: "session",
-      bind: "mod+shift+i",
+      bind: "mod+l",
       run: () => ctx.layout.open(key("studio"), session, { tab: "open" }),
     }
   })
