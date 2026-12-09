@@ -76,7 +76,7 @@
   -webkit-text-security: disc;
 }
 
-/* The frame shapes as a chip row; the active one carries the accent. */
+/* The frame shapes as a chip row; every frame in the panel carries the color scheme's accent. */
 [data-slot="ratios"] {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -86,7 +86,7 @@
 [data-slot="ratio"] {
   appearance: none;
   padding: 3px 0;
-  border: 0.5px solid var(--v2-border-border-base);
+  border: 0.5px solid color-mix(in oklab, var(--v2-border-border-focus) 55%, transparent);
   border-radius: 6px;
   background: transparent;
   color: var(--v2-text-text-muted);
@@ -96,12 +96,11 @@
 }
 
 [data-slot="ratio"]:hover {
-  border-color: var(--v2-border-border-strong);
   color: var(--v2-text-text-base);
 }
 
 [data-slot="ratio"][data-active] {
-  border-color: var(--v2-border-accent);
+  border-color: var(--v2-border-border-focus);
   color: var(--v2-text-text-accent);
   background: var(--v2-background-layer-1);
 }
@@ -133,7 +132,7 @@
    for the longest readout, filled and accented so it reads as a display rather than a control. */
 [data-slot="size-readout"] {
   margin-left: auto;
-  border: 0.5px solid var(--v2-border-border-strong);
+  border: 0.5px solid var(--v2-border-border-focus);
   border-radius: 6px;
   background: var(--v2-background-layer-1);
   padding: 3px 10px;
@@ -142,6 +141,17 @@
   color: var(--v2-text-text-base);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* The app controls draw their frame as an outline; at rest it carries a light tint of the
+   color scheme's accent, so focus still stands out with the full accent. */
+[data-component="lora-studio-panel"]
+  [data-component="select-v2"]:not(:focus-visible, [data-expanded], [data-disabled], [data-invalid]),
+[data-component="lora-studio-panel"]
+  [data-component="text-input-v2"]:not(:focus-within, [data-disabled], [data-invalid]),
+[data-component="lora-studio-panel"]
+  [data-component="textarea-v2"]:not(:focus-within, [data-disabled], [data-invalid]) {
+  outline-color: color-mix(in oklab, var(--v2-border-border-focus) 55%, transparent);
 }
 
 /* The format choice as chips, like every other choice in the panel. */
