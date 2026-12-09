@@ -101,3 +101,13 @@
     scroll-margin-top: 140px;
   }
 }
+
+/* The last chat-content hit under a search result's title: muted, clamped to three lines, like the palette snippet. */
+.home-session-snippet {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--v2-text-text-faint);
+  font-size: 11px;
+  line-height: 14px;
+}

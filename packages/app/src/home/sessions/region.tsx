@@ -31,6 +31,7 @@ export function HomeSessions(props: {
           searchInline={props.searchInline}
           searchLoading={props.search.result.loading()}
           searchResults={props.search.result.list()}
+          searchSnippet={props.search.result.snippet}
           searchActive={props.search.result.active()}
           searchNoResultsLabel={props.search.result.noResultsLabel()}
           titleOpacity={props.scroll.header.titleOpacity}

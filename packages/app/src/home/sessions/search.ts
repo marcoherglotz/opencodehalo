@@ -1,19 +1,14 @@
 import { useCommand } from "@/shell/commands/command"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServers } from "@/runtime/server/registry"
+import { useSettings } from "@/settings/model"
 import { displayName } from "@opencode/ui/project-avatar"
 import { sessionLabel } from "@/session/title"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { useQuery } from "@tanstack/solid-query"
-import { useSettings } from "@/settings/model"
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
 import type { HomeController } from "../model"
-import {
-  groupSessions,
-  homeSessionSearchKey,
-  type HomeSessionRecord,
-  type HomeSessionsController,
-} from "./controller"
+import { groupSessions, homeSessionSearchKey, type HomeSessionRecord, type HomeSessionsController } from "./controller"
 import { homeSessionSearchQuery } from "./queries"
 import {
   INITIAL_HOME_SESSION_SEARCH_STATE,
@@ -53,6 +48,41 @@ export function createHomeSessionSearchController(
   let list: HTMLDivElement | undefined
   const query = createMemo(() => selectSearchQuery(searchState()))
   const highlighted = createMemo(() => selectSearchHighlighted(searchState()))
+
+  // Chat-content hits of the current query: session id to the snippet of its last match. A server without a
+  // search index (503) or any other failure leaves the map empty, so the title results stand alone.
+  const [contentSnippets, setContentSnippets] = createSignal(new Map<string, string>())
+  let contentAttempt = 0
+  let contentTimer: ReturnType<typeof setTimeout> | undefined
+
+  createEffect(() => {
+    const value = query().trim()
+    clearTimeout(contentTimer)
+
+    if (!value || !settings.general.searchChatContent()) {
+      contentAttempt++
+      setContentSnippets(new Map())
+      return
+    }
+
+    const attempt = ++contentAttempt
+    contentTimer = setTimeout(() => {
+      const ctx = home.server.focusedContext()
+
+      if (!ctx) return
+      const project = home.project.selected()
+      void ctx.sdk.api.session
+        .searchContent({ query: value, limit: 50, ...(project ? { project: project.id } : {}) })
+        .then((matches) => {
+          if (attempt !== contentAttempt) return
+          setContentSnippets(new Map(matches.map((match) => [match.sessionID, match.snippet])))
+        })
+        .catch(() => {
+          if (attempt !== contentAttempt) return
+          setContentSnippets(new Map())
+        })
+    }, 200)
+  })
 
   const dispatch = (event: HomeSessionSearchEvent) =>
     untrack(() => {
@@ -114,10 +144,16 @@ export function createHomeSessionSearchController(
 
     if (!value) return []
 
+    const snippets = contentSnippets()
     const records = sessions.data
       // Reading a pending query's data suspends, which remounts Home and clears what was typed.
       .searchRecords(remote.isPending ? [] : (remote.data?.() ?? []), archived())
-      .filter((record) => `${sessionLabel(record.session)} ${record.projectName}`.toLowerCase().includes(value))
+      // A chat-content hit keeps the session in the list even when its title does not match, and carries its snippet.
+      .filter(
+        (record) =>
+          snippets.has(record.session.id) ||
+          `${sessionLabel(record.session)} ${record.projectName}`.toLowerCase().includes(value),
+      )
 
     const exact = selectSearchExact(searchState())
 
@@ -169,7 +205,10 @@ export function createHomeSessionSearchController(
       close()
     }),
   )
-  onCleanup(() => dispatch({ type: "disposed" }))
+  onCleanup(() => {
+    clearTimeout(contentTimer)
+    dispatch({ type: "disposed" })
+  })
 
   // Home's Find focuses its session search, so Settings > Shortcuts lists one Find and one Search sessions.
   command.register("home.search", () => [
@@ -215,12 +254,11 @@ export function createHomeSessionSearchController(
     },
     result: {
       loading: () =>
-        sessions.data.loading() ||
-        selectSearchLookingUp(searchState()) ||
-        (results().length === 0 && remotePending()),
+        sessions.data.loading() || selectSearchLookingUp(searchState()) || (results().length === 0 && remotePending()),
       list: results,
       groups,
       active,
+      snippet: (record: HomeSessionRecord) => contentSnippets().get(record.session.id),
       noResultsLabel: () => language.t("home.sessions.search.noResults", { query: query() }),
       highlight: (record: HomeSessionRecord) =>
         dispatch({ type: "highlight.changed", key: homeSessionSearchKey(record) }),

@@ -16,6 +16,7 @@ import {
 } from "solid-js"
 import { createStore } from "solid-js/store"
 import { InlineInput } from "@opencode/ui/inline-input"
+import { SearchHighlight } from "@opencode/ui/search-list"
 import { Loader } from "@opencode/ui/loader"
 import { ActivityRing } from "@opencode/ui/activity-ring"
 import { Button } from "@opencode/ui/button"
@@ -97,6 +98,8 @@ export type HomeSessionsViewProps = {
   searchOpen: boolean
   searchLoading: boolean
   searchResults: HomeSessionRecord[]
+  /** The snippet of the last chat-content hit of a result, shown under its title. */
+  searchSnippet?: (record: HomeSessionRecord) => string | undefined
   searchActive: string
   searchNoResultsLabel: string
   titleOpacity: (id: HomeSessionGroup["id"]) => number
@@ -630,7 +633,7 @@ function HomeSessionSearchResultRow(
       tabIndex={-1}
       aria-selected={props.selected}
       class={`
-        flex h-10 w-full shrink-0 cursor-default items-center border-0 py-3 pl-[18px] pr-6 text-left text-v2-text-text-muted
+        flex min-h-10 w-full shrink-0 cursor-default items-center border-0 py-3 pl-[18px] pr-6 text-left text-v2-text-text-muted
         transition-[background-color] duration-[120ms] ease-in-out
         hover:bg-v2-overlay-simple-overlay-hover focus-visible:bg-v2-overlay-simple-overlay-hover focus-visible:outline-none
       `}
@@ -656,21 +659,30 @@ function HomeSessionSearchResultRow(
       }}
     >
       <HomeSessionIndicators server={props.server} isOpenTab={props.isOpenTab} record={props.record} />
-      <div data-slot="home-session-labels" class="flex min-w-0 flex-1 items-center gap-1.5">
-        <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} search />
-        <Show when={showProjectName()}>
-          <HomeSessionProjectName name={props.record.projectName} search />
+      <div data-slot="home-session-labels" class="flex min-w-0 flex-1 flex-col justify-center gap-px">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} search />
+          <Show when={showProjectName()}>
+            <HomeSessionProjectName name={props.record.projectName} search />
+          </Show>
+          <HomeSessionLocation
+            location={location()}
+            show={props.showLocations || props.hoveredSession === props.record.session.id}
+            instantHide={
+              !props.showLocations &&
+              props.hoveredSession !== undefined &&
+              props.hoveredSession !== props.record.session.id
+            }
+            desktop={props.desktop}
+          />
+        </div>
+        <Show when={props.searchSnippet?.(props.record)}>
+          {(snippet) => (
+            <span class="home-session-snippet line-clamp-3 whitespace-pre-line" dir="auto">
+              <SearchHighlight text={snippet()} />
+            </span>
+          )}
         </Show>
-        <HomeSessionLocation
-          location={location()}
-          show={props.showLocations || props.hoveredSession === props.record.session.id}
-          instantHide={
-            !props.showLocations &&
-            props.hoveredSession !== undefined &&
-            props.hoveredSession !== props.record.session.id
-          }
-          desktop={props.desktop}
-        />
       </div>
     </button>
   )
