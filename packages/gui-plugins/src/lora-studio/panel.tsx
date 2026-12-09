@@ -271,13 +271,21 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
           </label>
           <div data-slot="field">
             <span>{ctx.t("label.format")}</span>
-            <Select
-              class="w-full"
-              aria-label={ctx.t("label.format")}
-              options={["png", "jpg", "webp"]}
-              current={studio.format()}
-              onSelect={(value) => value && studio.setFormat(value)}
-            />
+            <div data-slot="format-chips" role="group" aria-label={ctx.t("label.format")}>
+              <For each={["png", "jpg", "webp"]}>
+                {(kind) => (
+                  <button
+                    type="button"
+                    data-slot="ratio"
+                    data-active={studio.format() === kind ? "" : undefined}
+                    aria-pressed={studio.format() === kind}
+                    onClick={() => studio.setFormat(kind)}
+                  >
+                    {kind}
+                  </button>
+                )}
+              </For>
+            </div>
           </div>
         </div>
       </div>

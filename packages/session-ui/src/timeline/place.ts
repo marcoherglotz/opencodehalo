@@ -252,6 +252,11 @@ export function placeNotice(
   if (timeline === "next" && sessionEvent(message)) return "separate"
   const source = message.type === "synthetic" ? message.metadata?.source : undefined
 
+  // A finished picture is content the user asked for, not housekeeping: it stands on its own
+  // whatever the notice placement says, or it would vanish inside a collapsed activity group.
+  if ((source === "generate_image" || source === "lora-studio") && message.metadata?.state === "completed")
+    return "separate"
+
   const placement =
     source === "subagent"
       ? detail.subagents.placement

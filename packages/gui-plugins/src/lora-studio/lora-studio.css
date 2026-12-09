@@ -129,12 +129,24 @@
   flex: 1;
 }
 
-/* The pixel size the shape and the long edge add up to, at the end of its row. */
+/* The pixel size the shape and the long edge add up to: a fixed-width frame so the row never jumps. */
 [data-slot="size-readout"] {
   margin-left: auto;
+  border: 0.5px solid var(--v2-border-border-base);
+  border-radius: 6px;
+  padding: 3px 8px;
+  width: 108px;
+  text-align: center;
   color: var(--v2-text-text-faint);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* The format choice as chips, like every other choice in the panel. */
+[data-slot="format-chips"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
 
 /* The detail fields: one label column, one input column, both aligned down the rows. */
