@@ -91,7 +91,9 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
         <Show when={studio.current()}>
           {(preset) => (
             <div data-slot="hint">
-              <span>{ctx.t("hint.tensors", { tensors: preset().verifiedTensors })}</span>
+              <Show when={preset().verifiedTensors}>
+                {(tensors) => <span>{ctx.t("hint.tensors", { tensors: tensors() })}</span>}
+              </Show>
               <Show when={preset().loraApplyMode}>
                 {(mode) => <span> · {ctx.t("hint.applyMode", { mode: mode() })}</span>}
               </Show>

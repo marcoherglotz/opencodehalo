@@ -30,8 +30,9 @@ export const Preset = Schema.Struct({
   height: Schema.Number,
   /** Pinned loader mode; the LoKr preset only applies under "immediately". */
   loraApplyMode: Schema.NullOr(Schema.String),
-  /** LoRA tensors a verified run of this preset applies; a run that applies fewer is an error. */
-  verifiedTensors: Schema.Number,
+  /** LoRA tensors a verified run of this preset applies; a run that applies fewer is an error.
+      Null when the host has not measured this preset: the panel then hides the hint. */
+  verifiedTensors: Schema.NullOr(Schema.Number),
   sizes: Schema.Array(Schema.Number),
   loras: Schema.Array(Lora),
 }).annotate({ identifier: "LoraStudio.Preset" })
