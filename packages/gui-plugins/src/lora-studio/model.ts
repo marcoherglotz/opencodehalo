@@ -20,6 +20,22 @@ export const HISTORY_LIMIT = 50
  */
 export type HeldPrompts = Map<string, string>
 
+/**
+ * A reference picture held between panel opens: the encoded image plus the host id it was
+ * uploaded under, so repeated generations do not upload the same bytes again.
+ */
+export interface HeldReference {
+  dataUrl: string
+  name: string
+  ext: "png" | "jpg" | "webp"
+  id?: string
+}
+
+export type HeldRefs = Map<string, HeldReference>
+
+/** Decoded ceiling for one reference picture; the host enforces its own on upload. */
+export const REF_MAX_BYTES = 16_000_000
+
 export interface LoraChoice {
   enabled: boolean
   weight: number
@@ -82,7 +98,12 @@ export function ratioLabel(ratio: Ratio, portrait: boolean): string {
   return portrait ? `${ratio.h}:${ratio.w}` : `${ratio.w}:${ratio.h}`
 }
 
-export function createStudio(ctx: SetupContext<typeof definition>, session: () => MountedSession, held: HeldPrompts) {
+export function createStudio(
+  ctx: SetupContext<typeof definition>,
+  session: () => MountedSession,
+  held: HeldPrompts,
+  heldRefs: HeldRefs,
+) {
   const rpc = () => session().server.client.rpc(LoraStudio.Definition)
   const location = () => ({ location: { directory: session().directory } })
   const stored = ctx.stores.ui
@@ -107,6 +128,8 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   const [showInChat, setShowInChat] = createSignal(stored.value.showInChat)
   const [prompt, setPrompt] = createSignal(held.get(session().key) ?? "")
   const [loras, setLoras] = createSignal<Record<string, LoraChoice>>({})
+  const [refImage, setRefImage] = createSignal<HeldReference | undefined>(heldRefs.get(session().key))
+  const [refError, setRefError] = createSignal<string>()
 
   /** Where the arrow-key recall stands: -1 is the live draft, 0 the newest history entry. */
   const [recallAt, setRecallAt] = createSignal(-1)
@@ -118,6 +141,9 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     })
 
   const current = () => presets().find((item) => item.name === preset())
+
+  /** Whether the chosen model can take a picture in; without a mode the file dialog stays inert. */
+  const canSee = createMemo(() => (current()?.refModes ?? []).length > 0)
 
   /** The frame the panel will send: the shape at the chosen long edge, standing or lying. */
   const frameSize = createMemo(() =>
@@ -257,6 +283,31 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   /** Any typed edit ends the recall walk, so the next ArrowUp starts from the newest prompt. */
   const noteTyped = () => setRecallAt(-1)
 
+  /**
+   * Read a picked or dropped picture into the panel as a data URL. Only a seeing model accepts
+   * one; the bytes stay in memory until a generate uploads them to the host.
+   */
+  const loadReference = (file: File | undefined) => {
+    if (!file) return
+    if (!canSee()) return
+    if (file.size > REF_MAX_BYTES) {
+      setRefError(ctx.t("error.referenceTooLarge"))
+      return
+    }
+    const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/webp" ? "webp" : "png"
+    const reader = new FileReader()
+
+    setRefError(undefined)
+    reader.onload = () => setRefImage({ dataUrl: String(reader.result ?? ""), name: file.name, ext })
+    reader.onerror = () => setRefError(ctx.t("error.referenceRead"))
+    reader.readAsDataURL(file)
+  }
+
+  const clearReference = () => {
+    setRefImage(undefined)
+    setRefError(undefined)
+  }
+
   const generate = async () => {
     const text = prompt().trim()
 
@@ -269,6 +320,23 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
       const selected = Object.entries(loras())
         .filter(([, choice]) => choice.enabled)
         .map(([file, choice]) => ({ file, weight: choice.weight, trigger: null }))
+
+      // A loaded picture travels to the host once and is then named by its id; a model
+      // that cannot see never sends one, whatever the field holds.
+      let reference: { id: string } | undefined
+      const ref = refImage()
+      if (ref && canSee()) {
+        try {
+          const id =
+            ref.id ??
+            (await rpc().uploadReference({ data: ref.dataUrl.split(",")[1] ?? "", ext: ref.ext }, location())).id
+          setRefImage({ ...ref, id })
+          reference = { id }
+        } catch (error) {
+          setRefError(error instanceof Error ? error.message : String(error))
+          return
+        }
+      }
 
       const size = frameSize()
 
@@ -286,6 +354,7 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
           format: format(),
           showInChat: showInChat(),
           directory: session().directory,
+          ...(reference ? { reference } : {}),
         },
         location(),
       )
@@ -340,6 +409,10 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   onCleanup(() => {
     if (settings()?.ui.clearOnClose === false) held.set(session().key, prompt())
     else held.delete(session().key)
+    // The reference picture follows the same rule as the prompt: kept only while the panel keeps text.
+    const ref = refImage()
+    if (settings()?.ui.clearOnClose === false && ref) heldRefs.set(session().key, ref)
+    else heldRefs.delete(session().key)
   })
 
   /** A setter that stores too, so one control write updates both its signal and the plugin store. */
@@ -389,6 +462,11 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     recallOlder,
     recallNewer,
     noteTyped,
+    canSee,
+    refImage,
+    refError,
+    loadReference,
+    clearReference,
     refresh,
     generate,
     cancel,

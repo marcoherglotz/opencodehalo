@@ -127,6 +127,7 @@ export interface GenerateRequest {
   seed?: number
   format?: string
   negative?: string
+  reference?: { id: string; strength?: number }
 }
 
 export function generate(target: Target, input: GenerateRequest) {
@@ -135,6 +136,14 @@ export function generate(target: Target, input: GenerateRequest) {
   const body = cfg === undefined ? rest : { ...rest, cfg: Number(cfg) }
 
   return json<{ jobId: string }>(target, "POST", "/generate", TIMEOUT.write, body)
+}
+
+/**
+ * Uploads one picture as a reference for later jobs. The base64 body is far bigger than a
+ * generate body, so it gets the byte timeout instead of the write one.
+ */
+export function uploadReference(target: Target, data: string, ext: "png" | "jpg" | "webp") {
+  return json<{ id: string }>(target, "POST", "/reference", TIMEOUT.bytes, { data, ext })
 }
 
 export function status(target: Target, id: string) {

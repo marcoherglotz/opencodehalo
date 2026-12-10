@@ -33,6 +33,10 @@ export const Preset = Schema.Struct({
   /** LoRA tensors a verified run of this preset applies; a run that applies fewer is an error.
       Null when the host has not measured this preset: the panel then hides the hint. */
   verifiedTensors: Schema.NullOr(Schema.Number),
+  /** How this base model takes a picture in: "ref" = the model sees a reference image,
+      "img2img" = the denoising starts from it. Empty or missing = the model cannot see,
+      and the panel keeps the file dialog disabled. Optional so older hosts still parse. */
+  refModes: optional(Schema.Array(Schema.Literals(["ref", "img2img"]))),
   sizes: Schema.Array(Schema.Number),
   loras: Schema.Array(Lora),
 }).annotate({ identifier: "LoraStudio.Preset" })
@@ -43,6 +47,14 @@ export const Presets = Schema.Struct({
   presets: Schema.Array(Preset),
   error: optional(Schema.String),
 }).annotate({ identifier: "LoraStudio.Presets" })
+
+/** One picture the generator host holds for a job: its id names the stored file. */
+export interface Reference extends Schema.Schema.Type<typeof Reference> {}
+export const Reference = Schema.Struct({
+  id: Schema.String,
+  /** Denoising strength for an img2img host; a seeing ("ref") model ignores it. */
+  strength: optional(Schema.Number),
+}).annotate({ identifier: "LoraStudio.Reference" })
 
 export interface Health extends Schema.Schema.Type<typeof Health> {}
 export const Health = Schema.Struct({
@@ -195,6 +207,8 @@ export const GenerateInput = Schema.Struct({
   seed: optional(Schema.Number),
   format: optional(Schema.String),
   negative: optional(Schema.String),
+  /** A picture the model should work from, uploaded through `uploadReference` first. */
+  reference: optional(Reference),
   showInChat: Schema.Boolean,
   /** Where the picture is saved; the panel passes the session's directory, the tool resolves its own. */
   directory: optional(Schema.String),
@@ -213,6 +227,17 @@ export const Definition = Rpc.define({
       output: Schema.toStandardSchemaV1(Settings),
     },
     generate: { input: Schema.toStandardSchemaV1(GenerateInput), output: Schema.toStandardSchemaV1(Job) },
+    /** Hands one picture to the host so a later `generate` may reference it; returns the host's id. */
+    uploadReference: {
+      input: Schema.toStandardSchemaV1(
+        Schema.Struct({
+          /** Base64 of the encoded picture, no data-URL prefix. */
+          data: Schema.String,
+          ext: Schema.Literals(["png", "jpg", "webp"]),
+        }),
+      ),
+      output: Schema.toStandardSchemaV1(Schema.Struct({ id: Schema.String })),
+    },
     status: {
       input: Schema.toStandardSchemaV1(Schema.Struct({ id: Schema.String })),
       output: Schema.toStandardSchemaV1(Schema.NullOr(Job)),

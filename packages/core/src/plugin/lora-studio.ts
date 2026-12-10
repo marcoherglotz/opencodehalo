@@ -5,6 +5,7 @@ import type { Context } from "@opencode/plugin/effect/plugin"
 import { LoraStudio } from "@opencode/schema/lora-studio"
 import { Global } from "@opencode/util/global"
 import { Duration, Effect, Schema, Scope } from "effect"
+import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { Environment } from "../environment/index.js"
 import { Session as SessionSchema } from "@opencode/schema/session"
@@ -46,6 +47,13 @@ export const ToolInput = Schema.Struct({
   steps: Schema.optional(Schema.Number).annotate({ description: "Sampling steps. Defaults to the preset's steps." }),
   seed: Schema.optional(Schema.Number).annotate({ description: "Omit, or pass -1, for a fresh random seed." }),
   format: Schema.optional(Schema.String).annotate({ description: '"png" (default), "jpg" or "webp".' }),
+  image: Schema.optional(Schema.String).annotate({
+    description:
+      "Path to a local picture the model should work from; only presets whose model can see accept it.",
+  }),
+  refStrength: Schema.optional(Schema.Number).annotate({
+    description: "Denoising strength for `image` on img2img hosts, 0.05..1 (ignored by seeing models).",
+  }),
 })
 type ToolInput = Schema.Schema.Type<typeof ToolInput>
 
@@ -244,6 +252,33 @@ export const Plugin = define({
         }
       })
 
+    /**
+     * A local file becomes a host reference in two steps: read it, upload it, hand back the id.
+     * Without a path nothing is read and nothing is uploaded.
+     */
+    const uploadLocal = (
+      file: string | undefined,
+      strength: number | undefined,
+    ): Effect.Effect<LoraStudio.Reference | undefined, string> =>
+      !file
+        ? Effect.succeed(undefined)
+        : Effect.gen(function* () {
+            const bytes = yield* Effect.tryPromise({
+              try: () => readFile(file),
+              catch: (error) => `cannot read reference image ${file}: ${message(error)}`,
+            })
+            const ext = path.extname(file).toLowerCase()
+            const kind = ext === ".jpg" || ext === ".jpeg" ? "jpg" : ext === ".webp" ? "webp" : "png"
+            const uploaded = yield* host((target) =>
+              LoraStudioClient.uploadReference(target, bytes.toString("base64"), kind),
+            )
+
+            return {
+              id: uploaded.id,
+              ...(strength !== undefined ? { strength } : {}),
+            } satisfies LoraStudio.Reference
+          })
+
     const start = (input: LoraStudio.GenerateInput): Effect.Effect<LoraStudio.Job, string> =>
       Effect.gen(function* () {
         const settings = yield* readSettings()
@@ -278,6 +313,7 @@ export const Plugin = define({
             ...(input.seed !== undefined && input.seed >= 0 ? { seed: input.seed } : {}),
             ...(input.format ? { format: input.format } : {}),
             ...(input.negative ? { negative: input.negative } : {}),
+            ...(input.reference ? { reference: input.reference } : {}),
           }),
         )
         const directory =
@@ -351,7 +387,11 @@ export const Plugin = define({
             // must not fail the schema; the contract wants the string form the settings use too.
             Effect.map((value) => ({
               ok: true,
-              presets: value.presets.map((preset) => ({ ...preset, cfgScale: String(preset.cfgScale) })),
+              presets: value.presets.map((preset) => ({
+                ...preset,
+                cfgScale: String(preset.cfgScale),
+                refModes: preset.refModes ?? [],
+              })),
             }) satisfies LoraStudio.Presets),
             Effect.catch((error) =>
               Effect.succeed({ ok: false, presets: [], error: message(error) } satisfies LoraStudio.Presets),
@@ -382,6 +422,9 @@ export const Plugin = define({
 
         generate: (input: LoraStudio.GenerateInput) =>
           start(input).pipe(Effect.catch((error) => Effect.succeed(failed(input, error)))),
+
+        uploadReference: (input: { data: string; ext: "png" | "jpg" | "webp" }) =>
+          host((target) => LoraStudioClient.uploadReference(target, input.data, input.ext)).pipe(Effect.orDie),
 
         status: (input: { id: string }) => Effect.succeed(entries.get(input.id)?.job ?? null),
 
@@ -422,7 +465,15 @@ export const Plugin = define({
           output: Schema.String,
           execute: (input: ToolInput, context) =>
             Effect.gen(function* () {
-              const job = yield* start({ ...input, sessionID: context.sessionID, showInChat: false })
+              const { image, refStrength, ...rest } = input
+              // A reference picture travels in two steps: upload it once, then name its id.
+              const reference = yield* uploadLocal(image, refStrength)
+              const job = yield* start({
+                ...rest,
+                ...(reference ? { reference } : {}),
+                sessionID: context.sessionID,
+                showInChat: false,
+              })
               // The caller asked for this picture and needs its path back, so the tool waits.
               const settled = yield* Effect.gen(function* () {
                 while (true) {

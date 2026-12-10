@@ -200,6 +200,79 @@
   color: var(--ls-ink);
 }
 
+/* The reference image: a drop zone that opens the file dialog, and the loaded picture as a
+   thumbnail. A model that cannot see keeps the whole control muted and inert — the halo accent
+   only appears where the control actually works. */
+[data-slot="ref-drop"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1px dashed var(--ls-accent-soft);
+  border-radius: 8px;
+  color: var(--v2-text-text-muted);
+  cursor: pointer;
+}
+
+[data-slot="ref-drop"]:hover:not([data-disabled]) {
+  border-color: var(--ls-accent);
+  color: var(--v2-text-text-base);
+  background: var(--v2-background-layer-1);
+}
+
+[data-slot="ref-drop"][data-disabled] {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--v2-text-text-faint) 35%, transparent);
+  color: var(--v2-text-text-faint);
+  cursor: not-allowed;
+}
+
+[data-slot="ref-input"] {
+  display: none;
+}
+
+[data-slot="ref-preview"] img {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  border: 0.5px solid var(--ls-accent);
+  border-radius: 8px;
+  background: var(--v2-background-layer-1);
+}
+
+[data-slot="ref-meta"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+[data-slot="ref-name"] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--v2-text-text-muted);
+  font-size: 12px;
+}
+
+[data-slot="ref-remove"] {
+  appearance: none;
+  border: 0;
+  padding: 2px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--v2-text-text-muted);
+  cursor: pointer;
+}
+
+[data-slot="ref-remove"]:hover {
+  color: var(--v2-state-fg-danger);
+}
+
 /* The format choice as chips, like every other choice in the panel. */
 [data-slot="format-chips"] {
   display: grid;

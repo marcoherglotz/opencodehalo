@@ -28,6 +28,13 @@ export default {
   "prompt.placeholder": "Describe the image",
   "toggle.chat": "Show result in chat",
 
+  "label.reference": "Reference image",
+  "action.loadImage": "Load image…",
+  "action.removeImage": "Remove image",
+  "hint.cannotSee": "This model cannot see images",
+  "error.referenceTooLarge": "That picture is too large (16 MB at most)",
+  "error.referenceRead": "The picture could not be read",
+
   "action.generate": "Generate",
   "action.cancel": "Cancel",
   "action.portrait": "Portrait",

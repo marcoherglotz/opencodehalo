@@ -10,6 +10,7 @@ import {
 } from "@opencode/plugin/gui"
 import styles from "./lora-studio.css?inline"
 import type definition from "./index"
+import type { HeldReference } from "./model"
 
 /**
  * lora-studio's window side: a side-panel tab that drives the generator host, the command that opens
@@ -25,6 +26,8 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
 
   // Prompt text kept between panel opens of this window, per session; `clearOnClose` drops it.
   const held = new Map<string, string>()
+  // Reference pictures follow the same rule and lifetime as the held prompts.
+  const heldRefs = new Map<string, HeldReference>()
 
   // One tab object per session, reused so a session switch does not render the label again.
   const tabs = new Map<string, PanelTab>()
@@ -85,7 +88,7 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
     list: (input) => (input.open.includes("studio") ? [tab(input.session)] : []),
     render: (props) => (
       <Suspense>
-        <StudioPanel session={props.session} held={held} />
+        <StudioPanel session={props.session} held={held} heldRefs={heldRefs} />
       </Suspense>
     ),
   })

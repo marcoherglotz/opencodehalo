@@ -6,7 +6,7 @@ import { Checkbox } from "@opencode/ui/checkbox"
 import { Button } from "@opencode/ui/button"
 import { Icon } from "@opencode/ui/icon"
 import { Loader } from "@opencode/ui/loader"
-import { RATIOS, createStudio, ratioLabel, type HeldPrompts } from "./model"
+import { RATIOS, createStudio, ratioLabel, type HeldPrompts, type HeldRefs } from "./model"
 import type definition from "./index"
 
 /**
@@ -14,9 +14,9 @@ import type definition from "./index"
  * prompt is held by the model only and goes to the generator host alone; nothing here writes it
  * anywhere else. Trigger words never appear — the host prepends them to the command line itself.
  */
-export default function StudioPanel(props: { session: MountedSession; held: HeldPrompts }) {
+export default function StudioPanel(props: { session: MountedSession; held: HeldPrompts; heldRefs: HeldRefs }) {
   const ctx = usePlugin<typeof definition>()
-  const studio = createStudio(ctx, () => props.session, props.held)
+  const studio = createStudio(ctx, () => props.session, props.held, props.heldRefs)
 
   // The first open asks the host what it has; a session switch reloads for that server.
   createKeyed(
@@ -171,6 +171,62 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
         >
           {ctx.t("toggle.chat")}
         </Checkbox>
+      </div>
+
+      <div data-slot="section">
+        <span data-slot="section-label">{ctx.t("label.reference")}</span>
+        <Show
+          when={studio.refImage()}
+          fallback={
+            <label
+              data-slot="ref-drop"
+              data-disabled={!studio.canSee() || undefined}
+              onDragOver={(event) => studio.canSee() && event.preventDefault()}
+              onDrop={(event) => {
+                if (!studio.canSee()) return
+                event.preventDefault()
+                studio.loadReference(event.dataTransfer?.files?.[0])
+              }}
+            >
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                data-slot="ref-input"
+                aria-label={ctx.t("label.reference")}
+                disabled={!studio.canSee()}
+                onChange={(event) => {
+                  studio.loadReference(event.currentTarget.files?.[0])
+                  event.currentTarget.value = ""
+                }}
+              />
+              <Icon name="photo" size="small" />
+              <span>{studio.canSee() ? ctx.t("action.loadImage") : ctx.t("hint.cannotSee")}</span>
+            </label>
+          }
+        >
+          {(ref) => (
+            <div data-slot="ref-preview">
+              <img src={ref().dataUrl} alt={ref().name} />
+              <div data-slot="ref-meta">
+                <span data-slot="ref-name" title={ref().name}>
+                  {ref().name}
+                </span>
+                <button
+                  type="button"
+                  data-slot="ref-remove"
+                  aria-label={ctx.t("action.removeImage")}
+                  title={ctx.t("action.removeImage")}
+                  onClick={studio.clearReference}
+                >
+                  <Icon name="close" size="small" />
+                </button>
+              </div>
+            </div>
+          )}
+        </Show>
+        <Show when={studio.refError()}>
+          {(error) => <div data-slot="notice">{error()}</div>}
+        </Show>
       </div>
 
       <div data-slot="section">
