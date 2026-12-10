@@ -131,17 +131,18 @@
   flex: 1;
 }
 
-/* The pixel size the shape and the long edge add up to: a fixed-width framed chip, wide enough
-   for the longest readout, filled and accented so it reads as a display rather than a control. */
+/* The pixel size the shape and the long edge add up to: a fixed-width chip filled with the halo
+   accent and the palette's own contrast ink, wide enough for the longest readout, so it reads
+   as a display rather than a control. */
 [data-slot="size-readout"] {
   margin-left: auto;
-  border: 0.5px solid var(--ls-accent-soft);
+  border: 0.5px solid var(--ls-accent);
   border-radius: 6px;
-  background: var(--v2-background-layer-1);
+  background: var(--ls-accent);
   padding: 3px 10px;
   width: 132px;
   text-align: center;
-  color: var(--v2-text-text-base);
+  color: var(--ls-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
