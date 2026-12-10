@@ -1,4 +1,4 @@
-import { createMemo, For, Show } from "solid-js"
+import { createMemo, createSignal, For, Show } from "solid-js"
 import { createKeyed, usePlugin, type MountedSession } from "@opencode/plugin/gui"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
@@ -64,6 +64,18 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
 
     if (!Number.isFinite(parsed)) return
     studio.setLoras({ ...studio.loras(), [file]: { enabled: true, weight: parsed } })
+  }
+
+  // The drop zone lights up while a file hovers over it. The app's composer owns document-level
+  // drop handlers that would file any dropped picture as a chat attachment, so every drag event
+  // the zone accepts stops here instead of bubbling up.
+  const [dragOver, setDragOver] = createSignal(false)
+  const dragAccepted = (event: DragEvent) => {
+    if (!studio.canSee()) return false
+    event.preventDefault()
+    event.stopPropagation()
+
+    return true
   }
 
   return (
@@ -181,10 +193,17 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
             <label
               data-slot="ref-drop"
               data-disabled={!studio.canSee() || undefined}
-              onDragOver={(event) => studio.canSee() && event.preventDefault()}
+              data-dragover={dragOver() ? "" : undefined}
+              onDragEnter={(event) => dragAccepted(event)}
+              onDragOver={(event) => {
+                if (!dragAccepted(event)) return
+                if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+                setDragOver(true)
+              }}
+              onDragLeave={() => setDragOver(false)}
               onDrop={(event) => {
-                if (!studio.canSee()) return
-                event.preventDefault()
+                if (!dragAccepted(event)) return
+                setDragOver(false)
                 studio.loadReference(event.dataTransfer?.files?.[0])
               }}
             >

@@ -29,7 +29,7 @@ export default {
   "toggle.chat": "Show result in chat",
 
   "label.reference": "Reference image",
-  "action.loadImage": "Load image…",
+  "action.loadImage": "Load image — or drop one here",
   "action.removeImage": "Remove image",
   "hint.cannotSee": "This model cannot see images",
   "error.referenceTooLarge": "That picture is too large (16 MB at most)",

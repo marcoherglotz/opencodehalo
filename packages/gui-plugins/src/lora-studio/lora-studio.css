@@ -221,6 +221,13 @@
   background: var(--v2-background-layer-1);
 }
 
+/* A file hovering over the zone: the full halo accent, so the drop target is unmistakable. */
+[data-slot="ref-drop"][data-dragover] {
+  border-color: var(--ls-accent);
+  background: color-mix(in oklab, var(--ls-accent) 14%, transparent);
+  color: var(--v2-text-text-base);
+}
+
 [data-slot="ref-drop"][data-disabled] {
   border-style: solid;
   border-color: color-mix(in oklab, var(--v2-text-text-faint) 35%, transparent);
