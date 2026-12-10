@@ -63,12 +63,13 @@
   white-space: nowrap;
 }
 
-/* The prompt line: the field owns the whole row; masking is a setting, not a panel button. */
+/* The prompt line: a single-line field owning the whole row; masking is a setting, not a panel
+   button. Arrow keys recall the last generated prompts like a CLI history. */
 [data-slot="prompt-row"] {
   display: block;
 }
 
-[data-slot="prompt-row"] [data-component="textarea-v2"] {
+[data-slot="prompt-row"] [data-component="text-input-v2"] {
   width: 100%;
 }
 
@@ -151,9 +152,7 @@
 [data-component="lora-studio-panel"]
   [data-component="select-v2"]:not(:focus-visible, [data-expanded], [data-disabled], [data-invalid]),
 [data-component="lora-studio-panel"]
-  [data-component="text-input-v2"]:not(:focus-within, [data-disabled], [data-invalid]),
-[data-component="lora-studio-panel"]
-  [data-component="textarea-v2"]:not(:focus-within, [data-disabled], [data-invalid]) {
+  [data-component="text-input-v2"]:not(:focus-within, [data-disabled], [data-invalid]) {
   outline-color: var(--ls-accent-soft);
 }
 

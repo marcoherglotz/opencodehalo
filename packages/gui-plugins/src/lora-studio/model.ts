@@ -5,10 +5,14 @@ import type { UiPrefs } from "./index"
 import type definition from "./index"
 
 /**
- * The panel's state and its only route to the generator host. The prompt lives here and nowhere
- * else: not in the plugin store, not in the URL, and never sent anywhere except the host's
- * `/generate`.
+ * The panel's state and its only route to the generator host. The live prompt lives here and
+ * nowhere else: not in the plugin store, not in the URL, and never sent anywhere except the host's
+ * `/generate`. The one stored prompt data is the history of prompts that were generated — kept on
+ * purpose so the field recalls them like a CLI history.
  */
+
+/** How many generated prompts the recall history keeps; a repeat moves to the top instead of doubling. */
+export const HISTORY_LIMIT = 50
 
 /**
  * Prompt text held between panel opens, owned by the setup closure: `clearOnClose` decides whether
@@ -103,6 +107,10 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
   const [showInChat, setShowInChat] = createSignal(stored.value.showInChat)
   const [prompt, setPrompt] = createSignal(held.get(session().key) ?? "")
   const [loras, setLoras] = createSignal<Record<string, LoraChoice>>({})
+
+  /** Where the arrow-key recall stands: -1 is the live draft, 0 the newest history entry. */
+  const [recallAt, setRecallAt] = createSignal(-1)
+  let recallDraft = ""
 
   const remember = (patch: Partial<UiPrefs>) =>
     stored.update((draft) => {
@@ -212,11 +220,50 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     }
   }
 
+  /**
+   * A generated prompt enters the recall history at the top: every prompt stands once, a repeat
+   * moves up instead of doubling, and the list never grows past HISTORY_LIMIT.
+   */
+  const rememberPrompt = (text: string) =>
+    remember({
+      history: [text, ...stored.value.history.filter((item) => item !== text)].slice(0, HISTORY_LIMIT),
+    })
+
+  /** ArrowUp: walk toward older prompts; the text being typed waits in `draft` for ArrowDown. */
+  const recallOlder = () => {
+    const history = stored.value.history
+
+    if (!history.length) return
+    if (recallAt() < 0) recallDraft = prompt()
+    const next = Math.min(recallAt() + 1, history.length - 1)
+
+    setRecallAt(next)
+    setPrompt(history[next]!)
+  }
+
+  /** ArrowDown: walk back toward newer prompts; past the newest, the draft comes back. */
+  const recallNewer = () => {
+    if (recallAt() < 0) return
+    if (recallAt() === 0) {
+      setRecallAt(-1)
+      setPrompt(recallDraft)
+
+      return
+    }
+    setRecallAt(recallAt() - 1)
+    setPrompt(stored.value.history[recallAt() - 1]!)
+  }
+
+  /** Any typed edit ends the recall walk, so the next ArrowUp starts from the newest prompt. */
+  const noteTyped = () => setRecallAt(-1)
+
   const generate = async () => {
     const text = prompt().trim()
 
     if (!text || busy()) return
     setBusy(true)
+    rememberPrompt(text)
+    setRecallAt(-1)
 
     try {
       const selected = Object.entries(loras())
@@ -339,6 +386,9 @@ export function createStudio(ctx: SetupContext<typeof definition>, session: () =
     setShowInChat: keep(setShowInChat, "showInChat"),
     prompt,
     setPrompt,
+    recallOlder,
+    recallNewer,
+    noteTyped,
     refresh,
     generate,
     cancel,

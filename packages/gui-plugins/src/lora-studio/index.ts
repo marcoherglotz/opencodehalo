@@ -3,8 +3,10 @@ import { Schema } from "effect"
 import en from "./i18n/en"
 
 /**
- * What the panel remembers between runs. There is deliberately no prompt field: a prompt must not
- * reach the plugin store, so a stray write cannot leak one.
+ * What the panel remembers between runs. There is deliberately no live prompt field: a stray write
+ * must not leak the text being typed. The one exception is `history` — the last prompts that were
+ * actually generated, kept on purpose (Marco's request 2026-12-10) so the field recalls them like
+ * a CLI history.
  */
 const Ui = Schema.Struct({
   preset: Schema.String,
@@ -19,6 +21,7 @@ const Ui = Schema.Struct({
   seed: Schema.Number,
   mask: Schema.Boolean,
   showInChat: Schema.Boolean,
+  history: Schema.Array(Schema.String),
 })
 
 export type UiPrefs = Schema.Schema.Type<typeof Ui>
@@ -38,6 +41,7 @@ export default Plugin.define({
       seed: -1,
       mask: true,
       showInChat: false,
+      history: [],
     }),
   },
   i18n: { en },

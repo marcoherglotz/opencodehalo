@@ -2,7 +2,6 @@ import { createMemo, For, Show } from "solid-js"
 import { createKeyed, usePlugin, type MountedSession } from "@opencode/plugin/gui"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
-import { Textarea } from "@opencode/ui/textarea"
 import { Checkbox } from "@opencode/ui/checkbox"
 import { Button } from "@opencode/ui/button"
 import { Icon } from "@opencode/ui/icon"
@@ -137,19 +136,30 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
       <div data-slot="section">
         <span data-slot="section-label">{ctx.t("label.prompt")}</span>
         <div data-slot="prompt-row">
-          <Textarea
-            rows={1}
+          <TextInput
+            class="w-full"
+            appearance="large"
             surface="layer-1"
             placeholder={ctx.t("prompt.placeholder")}
             value={studio.prompt()}
             aria-label={ctx.t("label.prompt")}
             autocomplete="off"
+            spellcheck={false}
             data-masked={studio.mask() ? "" : undefined}
-            onInput={(event) => studio.setPrompt(event.currentTarget.value)}
+            onInput={(event) => {
+              studio.noteTyped()
+              studio.setPrompt(event.currentTarget.value)
+            }}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (event.key === "Enter") {
                 event.preventDefault()
                 void studio.generate()
+              } else if (event.key === "ArrowUp" && !event.shiftKey) {
+                event.preventDefault()
+                studio.recallOlder()
+              } else if (event.key === "ArrowDown" && !event.shiftKey) {
+                event.preventDefault()
+                studio.recallNewer()
               }
             }}
           />
