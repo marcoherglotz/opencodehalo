@@ -1548,7 +1548,7 @@ export function mountBrowserRegion(input: RegionHost) {
     const locale: Locale = { locale: () => "en", direction: () => "ltr" }
     const appearance: Appearance = { font: () => "monospace", mode: () => "light" }
     const router: Router = { routing: () => false, path: () => "/" }
-    const keybinds: Keybinds = { keybind: () => [], keys: (bind) => bind.split("+"), matches: () => false }
+    const keybinds: Keybinds = { keybind: () => [], keys: (bind) => bind.split("+"), matches: () => false, set: () => undefined, clear: () => undefined }
     const servers: Servers = { list: () => [server.id], get: () => undefined }
     const workspaces: Workspaces = { on: () => () => undefined }
 

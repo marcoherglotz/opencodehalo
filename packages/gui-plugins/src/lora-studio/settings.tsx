@@ -1,8 +1,42 @@
-import { createSignal, Show } from "solid-js"
+import { createEffect, createSignal, onCleanup, Show } from "solid-js"
 import { usePlugin } from "@opencode/plugin/gui"
 import { LoraStudio } from "@opencode/schema/lora-studio"
 import { TextInput } from "@opencode/ui/text-input"
 import type definition from "./index"
+
+/** The published id of the command that opens the panel; its keybind is what the page rebinds. */
+const OPEN_COMMAND = "lora-studio.generate"
+
+const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta"])
+
+/** Turns a keydown into one stroke in the app's keybind syntax ("mod+alt+s"); bare keys are refused. */
+function strokeFromEvent(event: KeyboardEvent): string | undefined {
+  if (MODIFIERS.has(event.key)) return
+  const mac = /mac|iphone|ipad/i.test(navigator.userAgent)
+  const parts: string[] = []
+
+  if (mac ? event.metaKey : event.ctrlKey) parts.push("mod")
+  if (mac && event.ctrlKey) parts.push("ctrl")
+  if (!mac && event.metaKey) parts.push("meta")
+  if (event.altKey) parts.push("alt")
+  if (event.shiftKey) parts.push("shift")
+  if (!parts.length) return
+
+  let key = event.key === " " ? "space" : event.key === "," ? "comma" : event.key.toLowerCase()
+  // Alt dead-key layouts print a symbol for a plain letter; the physical code names the letter.
+  if (event.altKey && !/^[a-z0-9]$/.test(key) && event.code.startsWith("Key") && event.code.length === 4)
+    key = event.code.slice(3).toLowerCase()
+  const names: Record<string, string> = {
+    arrowup: "up",
+    arrowdown: "down",
+    arrowleft: "left",
+    arrowright: "right",
+    esc: "escape",
+    enter: "return",
+  }
+
+  return [...parts, names[key] ?? key].join("+")
+}
 
 /**
  * The lora-studio settings page. Shared defaults are written to the generator host so every machine
@@ -14,6 +48,34 @@ export default function StudioSettings() {
 
   const [settings, setSettings] = createSignal<LoraStudio.Settings>()
   const [saving, setSaving] = createSignal(false)
+
+  // The open shortcut lives in the window's keybind settings, not on the generator host: every
+  // machine rebinds its own. While capturing, a window-capture listener answers first — the app's
+  // own keymap listens on the document, and its chord must not fire while the user is recording.
+  const [capturing, setCapturing] = createSignal(false)
+  const shown = () => ctx.keybinds.keybind(OPEN_COMMAND)
+
+  createEffect(() => {
+    if (!capturing()) return
+
+    const onKey = (event: KeyboardEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.key === "Escape") return setCapturing(false)
+      if (event.key === "Backspace" || event.key === "Delete") {
+        ctx.keybinds.clear(OPEN_COMMAND)
+        setCapturing(false)
+        return
+      }
+      const stroke = strokeFromEvent(event)
+      if (!stroke) return
+      ctx.keybinds.set(OPEN_COMMAND, stroke)
+      setCapturing(false)
+    }
+
+    window.addEventListener("keydown", onKey, true)
+    onCleanup(() => window.removeEventListener("keydown", onKey, true))
+  })
 
   // The settings live on a server, so the page needs one: the routed session's, else the first one.
   const client = () => {
@@ -57,10 +119,37 @@ export default function StudioSettings() {
   }
 
   return (
-    <Show when={settings()} fallback={<ui.Loader size="small" />}>
-      {(view) => (
-        <ui.SettingsLayout title={ctx.t("settings.title")} description={ctx.t("settings.description")}>
-          <ui.SettingsSection
+    <ui.SettingsLayout title={ctx.t("settings.title")} description={ctx.t("settings.description")}>
+      <ui.SettingsSection title={ctx.t("settings.panel")}>
+        <ui.SettingsRow
+          title={ctx.t("settings.shortcut")}
+          description={ctx.t(capturing() ? "settings.shortcut.capturing" : "settings.shortcut.description")}
+        >
+          <div data-slot="shortcut">
+            <Show
+              when={!capturing()}
+              fallback={<span data-slot="shortcut-press">{ctx.t("settings.shortcut.press")}</span>}
+            >
+              <ui.Keybind keys={shown()} />
+              <ui.Button size="small" variant="ghost" onClick={() => setCapturing(true)}>
+                {ctx.t("settings.shortcut.change")}
+              </ui.Button>
+              <ui.Button size="small" variant="ghost-muted" onClick={() => ctx.keybinds.clear(OPEN_COMMAND)}>
+                {ctx.t("settings.shortcut.reset")}
+              </ui.Button>
+            </Show>
+            <Show when={capturing()}>
+              <ui.Button size="small" variant="ghost" onClick={() => setCapturing(false)}>
+                {ctx.t("settings.shortcut.cancel")}
+              </ui.Button>
+            </Show>
+          </div>
+        </ui.SettingsRow>
+      </ui.SettingsSection>
+      <Show when={settings()} fallback={<ui.Loader size="small" />}>
+        {(view) => (
+          <>
+            <ui.SettingsSection
             title={ctx.t("settings.connection")}
             footer={
               <Show when={view().configError}>
@@ -179,8 +268,9 @@ export default function StudioSettings() {
               />
             </ui.SettingsRow>
           </ui.SettingsSection>
-        </ui.SettingsLayout>
-      )}
-    </Show>
+          </>
+        )}
+      </Show>
+    </ui.SettingsLayout>
   )
 }

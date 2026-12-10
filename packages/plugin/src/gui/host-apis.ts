@@ -1260,6 +1260,21 @@ export interface Keybinds {
    * @param event - The keyboard event.
    */
   matches(command: string, event: KeyboardEvent): boolean
+  /**
+   * Overrides a published command's keybind with a chord in keybind syntax ("ctrl+alt+s"). The
+   * override lands in this window's keybind settings, the same store the keybinds page writes, and
+   * the keymap answers the new chord from then on.
+   *
+   * @param command - A published command id, `${plugin}.${id}`.
+   * @param bind - A chord in keybind syntax.
+   */
+  set(command: string, bind: string): void
+  /**
+   * Drops a command's override, so its published default bind answers again.
+   *
+   * @param command - A published command id.
+   */
+  clear(command: string): void
 }
 
 /** The servers the app lists. */

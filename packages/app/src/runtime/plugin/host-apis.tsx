@@ -125,6 +125,8 @@ type Attached = {
   path: Accessor<string>
   keybind: (command: string) => readonly string[]
   matches: (command: string, event: KeyboardEvent) => boolean
+  setKeybind: (command: string, bind: string) => void
+  resetKeybind: (command: string) => void
   servers: Accessor<readonly string[]>
   server: (id: string) => ServerRef | undefined
 }
@@ -377,6 +379,8 @@ export function createHostApis() {
       keybind: (command) => current()?.keybind(command) ?? [],
       keys: (bind) => formatKeybindParts(bind, language.t),
       matches: (command, event) => current()?.matches(command, event) ?? false,
+      set: (command, bind) => current()?.setKeybind(command, bind),
+      clear: (command) => current()?.resetKeybind(command),
     }),
     servers: () => ({
       list: () => current()?.servers() ?? [],
@@ -1200,6 +1204,8 @@ export function createPluginAttachment(apis: HostApis) {
     path: () => `${location.pathname}${location.search}`,
     keybind: command.keybindParts,
     matches: command.matches,
+    setKeybind: (command, bind) => settings.keybinds.set(command, bind),
+    resetKeybind: (command) => settings.keybinds.reset(command),
     servers: () => global.servers.list().map(ServerConnection.key),
     server,
     // SAFETY: a plugin names a page it contributed through `SettingsPage`, which settings lists as a plugin tab.

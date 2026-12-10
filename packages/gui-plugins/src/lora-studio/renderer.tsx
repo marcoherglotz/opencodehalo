@@ -115,6 +115,11 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
         title: ctx.t("settings.privacy"),
         keywords: "prompt mask dots clear close chat keep hide privacy",
       },
+      {
+        id: "settings-lora-studio-panel",
+        title: ctx.t("settings.panel"),
+        keywords: "lora studio shortcut keybind key binding open panel ctrl alt s combination",
+      },
     ],
     render: () => (
       <Suspense>

@@ -113,7 +113,7 @@ const appearance: Appearance = { font: () => "monospace", mode: () => "light" }
 
 const router: Router = { routing: () => false, path: () => "/" }
 
-const keybinds: Keybinds = { keybind: () => [], keys: (bind) => bind.split("+"), matches: () => false }
+const keybinds: Keybinds = { keybind: () => [], keys: (bind) => bind.split("+"), matches: () => false, set: () => undefined, clear: () => undefined }
 
 const servers: Servers = { list: () => [], get: () => undefined }
 
@@ -407,6 +407,8 @@ function standIn(overrides: Partial<Interface>): Interface {
     path: () => "/",
     keybind: () => [],
     matches: () => false,
+    setKeybind: () => undefined,
+    resetKeybind: () => undefined,
     servers: () => ["local"],
     server: () => undefined,
     ...overrides,
