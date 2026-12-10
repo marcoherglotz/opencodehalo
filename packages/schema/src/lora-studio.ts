@@ -23,6 +23,8 @@ export interface Preset extends Schema.Schema.Type<typeof Preset> {}
 export const Preset = Schema.Struct({
   name: Schema.String,
   label: Schema.String,
+  /** Display group of the dropdown, usually the base model family; missing = one flat list. */
+  group: optional(Schema.String),
   baseModel: Schema.String,
   steps: Schema.Number,
   cfgScale: Schema.String,

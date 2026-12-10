@@ -24,6 +24,7 @@ export default {
   "hint.tensors": "{{tensors}} LoRA tensors verified",
   "hint.applyMode": "loader pinned to {{mode}}",
   "hint.randomSeed": "-1 draws a new seed each run",
+  "hint.seesImages": "This model sees reference images",
 
   "prompt.placeholder": "Describe the image",
   "toggle.chat": "Show result in chat",

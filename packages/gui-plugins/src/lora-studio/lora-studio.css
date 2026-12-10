@@ -200,6 +200,20 @@
   color: var(--ls-ink);
 }
 
+/* The model dropdown row: an eye marks the models that see. The list is portaled outside the
+   panel, so --ls-accent is not inherited there — name the halo variable with a plain fallback. */
+[data-slot="pick"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-slot="eye"] {
+  flex: none;
+  color: var(--halo-fire-accent, var(--v2-text-text-muted));
+}
+
 /* The reference image: a drop zone that opens the file dialog, and the loaded picture as a
    thumbnail. A model that cannot see keeps the whole control muted and inert — the halo accent
    only appears where the control actually works. */

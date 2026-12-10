@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, Show } from "solid-js"
 import { createKeyed, usePlugin, type MountedSession } from "@opencode/plugin/gui"
+import { LoraStudio } from "@opencode/schema/lora-studio"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
 import { Checkbox } from "@opencode/ui/checkbox"
@@ -78,6 +79,25 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
     return true
   }
 
+  const canSeePreset = (preset: LoraStudio.Preset) => (preset.refModes ?? []).length > 0
+
+  /** One dropdown row: an eye marks the models that take a picture in, trigger included. */
+  const pickRow = (preset: LoraStudio.Preset) => (
+    <span data-slot="pick" title={canSeePreset(preset) ? ctx.t("hint.seesImages") : undefined}>
+      <Show when={canSeePreset(preset)}>
+        <svg data-slot="eye" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+          <path
+            d="M1.2 8S3.7 3.8 8 3.8 14.8 8 14.8 8 12.3 12.2 8 12.2 1.2 8 1.2 8Z"
+            stroke="currentColor"
+            stroke-width="1.2"
+          />
+          <circle cx="8" cy="8" r="1.9" fill="currentColor" />
+        </svg>
+      </Show>
+      {preset.label}
+    </span>
+  )
+
   return (
     <div data-component="lora-studio-panel">
       <Show when={studio.presetsError()}>
@@ -97,6 +117,9 @@ export default function StudioPanel(props: { session: MountedSession; held: Held
           current={studio.current()}
           value={(preset) => preset.name}
           label={(preset) => preset.label}
+          groupBy={(preset) => preset.group ?? ""}
+          valueContent={pickRow}
+          children={pickRow}
           onSelect={(preset) => preset && studio.choose(preset.name)}
         />
         <Show when={studio.current()}>

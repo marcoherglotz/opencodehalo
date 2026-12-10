@@ -88,6 +88,8 @@ export type SelectProps<T> = Omit<
   /** Background surface of an input field; invisible gains a fill on hover. */
   surface?: "base" | "layer-1" | "invisible"
   children?: (item: T) => JSX.Element
+  /** Custom trigger content for the selected option; defaults to the plain label text. */
+  valueContent?: (item: T) => JSX.Element
   valueClass?: string
   contentClass?: string
 }
@@ -106,6 +108,7 @@ export function Select<T>(props: SelectProps<T>) {
     "onHighlight",
     "onOpenChange",
     "children",
+    "valueContent",
     "invalid",
     "numeric",
     "appearance",
@@ -252,6 +255,7 @@ export function Select<T>(props: SelectProps<T>) {
             {(st) => {
               const selected = st.selectedOption()
 
+              if (local.valueContent && selected != null) return local.valueContent(selected)
               if (local.label && selected != null) return local.label(selected)
 
               return selected != null ? String(selected) : ""
