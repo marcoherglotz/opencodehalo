@@ -335,6 +335,7 @@ for (const [tabLayout, direction, label] of [
     await expect(menu.getByRole("menuitem")).toHaveText([
       "Rename",
       "Regenerate title",
+      "Marker color",
       "Copy",
       "Export…",
       "Close tab",
@@ -789,6 +790,7 @@ test("an unread tab whose run failed shows the failed dot, as the inbox does", a
     "Rename",
     "Regenerate title",
     "Mark as unread",
+    "Marker color",
     "Copy",
     "Export…",
     "Close tab",
@@ -814,6 +816,37 @@ test("an unread tab whose run failed shows the failed dot, as the inbox does", a
   await tab(a.id).locator("[data-titlebar-tab-link]").click()
   await expectPath(page, sessionHref(a.id))
   await expect(tab(c.id).locator('[data-mark="unread"]')).toBeHidden()
+})
+
+test("a session's marker color paints its tab badge, changes from the tab menu and survives reload", async ({
+  page,
+}) => {
+  await mockWorkspace(page, {
+    name: "MarkerTabs",
+    sessions: [
+      { id: "ses_marked", title: "Marked session", metadata: { "halo.marker": "violet" } },
+      { id: "ses_plain", title: "Plain session" },
+    ],
+  })
+  await page.goto(sessionHref("ses_marked"))
+
+  const tab = (id: string) => page.locator(`[data-titlebar-tab-slot]:has(a[href="${sessionHref(id)}"])`)
+  const surface = (id: string) => tab(id).locator('[data-slot="project-avatar-surface"]')
+
+  // The marker paints the gray letter badge with the session's halo gradient; violet's mid stop is rgb(124, 58, 237).
+  await expect(surface("ses_marked")).toHaveAttribute("data-variant", "gray")
+  await expect(surface("ses_marked")).toHaveCSS("background-image", /rgb\(124, 58, 237\)/)
+  // A session without a marker keeps the instance color, whose mid stop is the mock default's red rgb(217, 4, 41).
+  await expect(surface("ses_plain")).toHaveCSS("background-image", /rgb\(217, 4, 41\)/)
+
+  await tab("ses_marked").locator("[data-titlebar-tab-link]").click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Marker color", exact: true }).click()
+  await page.getByRole("menuitemradio", { name: "Blue", exact: true }).click()
+
+  // Blue's mid stop is rgb(11, 95, 208). The choice is durable session metadata, so a reload brings it back.
+  await expect(surface("ses_marked")).toHaveCSS("background-image", /rgb\(11, 95, 208\)/)
+  await page.reload()
+  await expect(surface("ses_marked")).toHaveCSS("background-image", /rgb\(11, 95, 208\)/)
 })
 
 test("the tab menu copies the session ID, title and project ID", async ({ page, context }) => {

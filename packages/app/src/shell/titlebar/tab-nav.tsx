@@ -17,6 +17,8 @@ import { showToast } from "@/shell/notifications/toast"
 import { createSessionExporter } from "@/session/commands/export-session"
 import { useSessionTitleRegenerator } from "@/session/commands/regenerate-title"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
+import { SessionMarkerMenuItem } from "@/session/session-marker-menu-item"
+import { readSessionMarker } from "@/session/session-marker"
 import { SessionReadMenuItem } from "@/session/session-read-menu-item"
 import { sessionTabTitle } from "./tab-title"
 import { TabPreviewPopover } from "./tab-popover"
@@ -530,6 +532,7 @@ export function TabNavItem(
                 directory={directory()}
                 unread={false}
                 label={props.shortcut?.toString()}
+                marker={readSessionMarker(props.session?.metadata)}
               />
             )}
           </Show>
@@ -689,6 +692,7 @@ export function TabNavItem(
               </Menu.Item>
               <Show when={props.contextMenuExtra}>{(extra) => extra()()}</Show>
               <SessionReadMenuItem server={props.server} session={props.session} />
+              <SessionMarkerMenuItem server={props.server} session={props.session} />
               <Menu.Separator />
               <SessionCopyMenu server={props.server} session={props.session} />
               <Menu.Item

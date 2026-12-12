@@ -1515,6 +1515,21 @@ function mockHandlers(
                 },
               ])
             }
+
+            if (update.metadata !== undefined) {
+              session.metadata = update.metadata
+              // Like the server, the event carries the whole record so the client reconciles removed keys too.
+              state.emit([
+                {
+                  id: `evt_metadata_${session.id}_${Date.now()}`,
+                  created: Date.now(),
+                  type: "session.metadata.updated",
+                  durable: { aggregateID: session.id, seq: 1, version: 1 },
+                  location: { directory: requestDirectory(config, ctx.request) },
+                  data: { sessionID: session.id, metadata: update.metadata },
+                },
+              ])
+            }
           }).pipe(Effect.andThen(noContent)),
         sessionCommand: (ctx) => {
           const recordCommand = config.onCommand
@@ -1709,6 +1724,7 @@ export function currentSession(session: MockSession, fallbackDirectory?: string)
     location: { directory: seed.location?.directory ?? seed.directory ?? fallbackDirectory },
     subpath: session.subpath ?? session.path,
     revert: session.revert,
+    metadata: Option.getOrUndefined(decodeJsonObject(session.metadata)),
   }
 }
 
@@ -1739,7 +1755,12 @@ const decodeSessionCreate = Schema.decodeUnknownOption(
 )
 
 const decodeSessionUpdate = Schema.decodeUnknownOption(
-  Schema.Struct({ title: Schema.optionalKey(Schema.String), archived: Schema.optionalKey(Schema.Boolean) }),
+  Schema.Struct({
+    title: Schema.optionalKey(Schema.String),
+    archived: Schema.optionalKey(Schema.Boolean),
+    // MutableJson matches the client's JsonValue record; the immutable Json would not type-check as SessionMetadata.
+    metadata: lenient(Schema.Record(Schema.String, Schema.MutableJson)),
+  }),
 )
 
 const decodeRevertStage = Schema.decodeUnknownOption(Schema.Struct({ messageID: Schema.String }))

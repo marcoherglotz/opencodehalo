@@ -1761,6 +1761,9 @@ export const dict = {
   "session.copy.title": "Session title",
   "session.copy.projectID": "Project ID",
 
+  "session.marker.color": "Marker color",
+  "session.marker.color.instance": "Instance color",
+
   "session.delete.failed.title": "Failed to delete session",
   "session.delete.title": "Delete session",
   "session.delete.confirm": 'Delete session "{{name}}"?',
