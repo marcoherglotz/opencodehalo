@@ -43,6 +43,7 @@ import { createTimelineQuote, TimelineQuote } from "./timeline/quote"
 import { createTimelineQuoteHighlight } from "./timeline/quote-highlight"
 import { ActiveSessionComposerRegion, createActiveSessionRegion } from "./composer/region"
 import { SessionIdentityHeader, SessionLocation } from "./session-identity-header"
+import { readSessionMarker } from "./session-marker"
 import { SessionHeaderDrag, windowDragEnabled } from "./header/drag-area"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useServer } from "@/runtime/server/current"
@@ -390,6 +391,7 @@ function SessionScreenContent(props: {
             project={location.project()}
             directory={location.directory()}
             compact={!!session.data.info()?.parentID}
+            marker={readSessionMarker(session.data.info()?.metadata)}
             context={{
               get session() {
                 return props.view()

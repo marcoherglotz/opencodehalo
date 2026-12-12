@@ -136,8 +136,16 @@ for (const direction of ["ltr", "rtl"] as const) {
 
     await options.click()
     const actions = page.getByRole("menu").filter({ has: page.getByRole("menuitem", { name: "Rename", exact: true }) })
-    await expect(actions.getByRole("menuitem")).toHaveText(["Rename", "Regenerate title", "Export…", "Delete…"])
-    await expect(actions.locator("svg")).toHaveCount(0)
+    await expect(actions.getByRole("menuitem")).toHaveText([
+      "Rename",
+      "Regenerate title",
+      "Marker color",
+      "Export…",
+      "Delete…",
+    ])
+    // The items carry no icons of their own; the one graphic is the marker submenu's chevron.
+    await expect(actions.locator("[data-slot='menu-v2-item-chevron']")).toHaveCount(1)
+    await expect(actions.locator("svg")).toHaveCount(1)
     await actions.getByRole("menuitem", { name: "Rename", exact: true }).click()
     await expect(header.getByRole("textbox")).toBeFocused()
     await header.getByRole("textbox").press("Escape")

@@ -1,5 +1,5 @@
 import type { SessionMetadata } from "@opencode/client/promise"
-import { isHaloColorId, type HaloColorId } from "@opencode/ui/brand/palette"
+import { HALO_COLORS, haloInk, isHaloColorId, type HaloColorId } from "@opencode/ui/brand/palette"
 
 /**
  * The session metadata key that carries a session's tab marker color. It is durable session metadata, so the choice
@@ -28,4 +28,21 @@ export function withSessionMarker(
   else next[SESSION_MARKER_KEY] = color
 
   return next
+}
+
+/**
+ * The inline style that paints a letter badge with the marker's halo gradient and its contrast ink, the way the
+ * brand surface paints it. Undefined without a marker, which leaves the badge on the instance color.
+ */
+export function markerHaloStyle(marker: HaloColorId | undefined) {
+  const halo = marker ? HALO_COLORS[marker] : undefined
+
+  return halo
+    ? {
+        "--halo-fire-top": halo.top,
+        "--halo-fire-mid": halo.mid,
+        "--halo-fire-bottom": halo.bottom,
+        "--halo-ink": haloInk(halo.mid),
+      }
+    : undefined
 }

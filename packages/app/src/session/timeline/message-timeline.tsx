@@ -39,6 +39,8 @@ import {
   SessionHeaderFade,
   SessionTitleHeader,
 } from "../session-identity-header"
+import { SessionMarkerMenuItem } from "@/session/session-marker-menu-item"
+import { readSessionMarker } from "@/session/session-marker"
 import { SessionHeaderSpacer } from "@/session/header/session-header"
 import { SessionHeaderGap } from "@/session/header/drag-area"
 import { SessionWorkingIndicator } from "@/session/header/session-working-indicator"
@@ -650,6 +652,7 @@ function MessageTimelineView(
                     directory={sessionDirectory()}
                     compact={!!parentID()}
                     trailing={!!(parentID() || childTitle() || title().editing)}
+                    marker={readSessionMarker(props.session.data.info()?.metadata)}
                     context={{
                       get session() {
                         return props.view
@@ -807,6 +810,8 @@ function MessageTimelineView(
                         >
                           {language.t("common.regenerateTitle")}
                         </Menu.Item>
+                        <SessionMarkerMenuItem server={server.key} session={props.session.data.info()} />
+                        <Menu.Separator />
                         <Menu.Item disabled={props.action.exporting(id)} onSelect={() => props.action.export(id)}>
                           {language.t("common.export")}…
                         </Menu.Item>

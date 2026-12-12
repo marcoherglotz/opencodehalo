@@ -1,5 +1,6 @@
 import type { SessionInfo } from "@opencode/client/promise"
 import type { MountedSession, SessionScreen } from "@opencode/plugin/gui"
+import type { HaloColorId } from "@opencode/ui/brand/palette"
 import { Icon } from "@opencode/ui/icon"
 import { Menu } from "@opencode/ui/menu"
 import { Tooltip } from "@opencode/ui/tooltip"
@@ -40,6 +41,7 @@ import { pathKey } from "@/workspaces/path-key"
 import { isProjectDirectory, workspaceDirectories } from "@/workspaces/paths"
 import { sessionHref } from "@/shell/routes/session"
 import { showToast } from "@/shell/notifications/toast"
+import { markerHaloStyle, readSessionMarker } from "./session-marker"
 import { sessionTitle } from "./title"
 import { SessionHeaderSeparator } from "./header/separator"
 import { createSessionHeaderFit } from "./header/fit"
@@ -115,6 +117,8 @@ export function SessionLocation(props: {
   trailing?: boolean
   /** Available after the owning session screen mounts; loading headers show location details only. */
   context?: { session: MountedSession; screen: SessionScreen }
+  /** The session's marker color: the location avatar becomes the halo letter badge in that color. */
+  marker?: HaloColorId
 }) {
   const server = useServer()
   const servers = useServers()
@@ -247,15 +251,10 @@ export function SessionLocation(props: {
             aria-label={label()}
             class="relative flex h-7 min-w-0 max-w-full shrink items-center gap-2 overflow-hidden rounded-[6px] px-1.5 text-start text-[13px] font-normal leading-[var(--line-height-compact)] tracking-[-0.04px] text-v2-text-text-muted transition-[background-color,color] hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base data-[expanded]:bg-v2-overlay-simple-overlay-hover data-[expanded]:text-v2-text-text-base"
           >
-            <ProjectAvatar
-              class="shrink-0"
-              aria-hidden="true"
-              fallback={projectName()}
-              src={getProjectAvatarSource(project()?.id, project()?.icon)}
-              variant={getProjectAvatarVariant(project()?.icon?.color)}
-              generated={getProjectAvatarGenerated(
-                project() ?? (props.directory ? { worktree: props.directory } : undefined),
-              )}
+            <SessionLocationAvatar
+              project={project() ?? (props.directory ? { worktree: props.directory } : undefined)}
+              name={projectName()}
+              marker={props.marker}
             />
             <bdi dir="auto" data-slot="session-location-project" class="session-location-label min-w-0 truncate">
               {projectName()}
@@ -283,15 +282,10 @@ export function SessionLocation(props: {
             aria-label={projectName()}
           >
             <Menu.Item class="min-w-0" disabled={!project()} onSelect={openProject}>
-              <ProjectAvatar
-                class="shrink-0"
-                aria-hidden="true"
-                fallback={projectName()}
-                src={getProjectAvatarSource(project()?.id, project()?.icon)}
-                variant={getProjectAvatarVariant(project()?.icon?.color)}
-                generated={getProjectAvatarGenerated(
-                  project() ?? (props.directory ? { worktree: props.directory } : undefined),
-                )}
+              <SessionLocationAvatar
+                project={project() ?? (props.directory ? { worktree: props.directory } : undefined)}
+                name={projectName()}
+                marker={props.marker}
               />
               <bdi dir="auto" class="min-w-0 truncate font-[530]">
                 {projectName()}
@@ -484,6 +478,31 @@ function SessionLocationDetail(props: ParentProps<{ icon: ComponentProps<typeof 
   )
 }
 
+/**
+ * The location's project avatar, in its trigger and in its card. A session marker paints it with the marker's halo
+ * letter badge, whatever the project's own icon is, the same way the session's tab badge does.
+ */
+function SessionLocationAvatar(props: {
+  project?: Omit<LocalProject, "expanded">
+  name: string
+  marker?: HaloColorId
+}) {
+  // A memo, not a const: the marker arrives through a prop getter, so reading it here keeps the badge reactive.
+  const style = createMemo(() => markerHaloStyle(props.marker))
+
+  return (
+    <ProjectAvatar
+      class="shrink-0"
+      aria-hidden="true"
+      fallback={props.name}
+      src={props.marker ? undefined : getProjectAvatarSource(props.project?.id, props.project?.icon)}
+      variant={props.marker ? "gray" : getProjectAvatarVariant(props.project?.icon?.color)}
+      generated={props.marker ? undefined : getProjectAvatarGenerated(props.project)}
+      style={style()}
+    />
+  )
+}
+
 function lastSeparator(path: string) {
   return Math.max(0, path.lastIndexOf("/"), path.lastIndexOf("\\"))
 }
@@ -658,6 +677,7 @@ export function SessionIdentityHeader(props: { sessionID: string; session?: Sess
                 directory={directory()}
                 compact={!!parentID()}
                 trailing={!!(title() || parentID())}
+                marker={readSessionMarker(props.session?.metadata)}
               />
               <Show when={parentID()}>
                 {(id) => (
