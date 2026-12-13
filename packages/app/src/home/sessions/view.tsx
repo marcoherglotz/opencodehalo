@@ -30,6 +30,7 @@ import { ServerConnection } from "@/runtime/server/registry"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { showToast } from "@/shell/notifications/toast"
 import { sessionLabel } from "@/session/title"
+import { readSessionMarker } from "@/session/session-marker"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
 import { SessionReadMenuItem } from "@/session/session-read-menu-item"
 import { shouldOpenSessionInBackground } from "./open"
@@ -427,6 +428,7 @@ function HomeSessionLeading(props: { record: HomeSessionRecord; open: boolean; u
         project={props.record.project}
         directory={props.record.session.location.directory}
         unread={props.unread}
+        marker={readSessionMarker(props.record.session.metadata)}
       />
     </div>
   )

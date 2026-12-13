@@ -179,6 +179,22 @@ test("a working Home session keeps its project avatar and shows its activity rin
   expect(box!.x).toBeGreaterThan(title!.x + title!.width)
 })
 
+test("Home session rows paint each session's marker color on the row avatar", async ({ page }) => {
+  const marked = { id: "ses_home_marked", title: "Marked home session", metadata: { "halo.marker": "violet" } }
+  const plain = { id: "ses_home_plain", title: "Plain home session" }
+  await mockWorkspace(page, { name: "HomeMarker", sessions: [marked, plain] })
+  await page.goto("/")
+
+  const surface = (title: string) =>
+    row(page, title).locator('[data-component="project-avatar-v2"] [data-slot="project-avatar-surface"]')
+
+  // The marker paints the gray letter badge with the session's halo gradient; violet's mid stop is rgb(124, 58, 237).
+  await expect(surface(marked.title)).toHaveAttribute("data-variant", "gray")
+  await expect(surface(marked.title)).toHaveCSS("background-image", /rgb\(124, 58, 237\)/)
+  // A session without a marker keeps the instance color, whose mid stop is the mock default's red rgb(217, 4, 41).
+  await expect(surface(plain.title)).toHaveCSS("background-image", /rgb\(217, 4, 41\)/)
+})
+
 test("Home lists projects and sessions when stored state hides every server", async ({ page }) => {
   await mockStressTimeline(page)
   await seed(page, { usedProjects: { local: [fixture.project.id] } })

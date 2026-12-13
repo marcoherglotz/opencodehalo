@@ -13,6 +13,7 @@ import { canUseServer } from "@/runtime/server/health-machine"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { sessionLabel } from "@/session/title"
+import { readSessionMarker } from "@/session/session-marker"
 import { compareSessionTime } from "@/shell/layout/helpers"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import type { LocalProject } from "@/shell/state/layout"
@@ -233,7 +234,12 @@ function ProjectSessions(props: { target: ProjectBrowserTarget; back: () => void
       >
         {(session, row) => (
           <button type="button" class="command-palette-row" data-size="compact" disabled={unavailable()} {...row}>
-            <SessionTabAvatarView project={project()} directory={session().location.directory} unread={false} />
+            <SessionTabAvatarView
+              project={project()}
+              directory={session().location.directory}
+              unread={false}
+              marker={readSessionMarker(session().metadata)}
+            />
             <ResultLabel title={sessionLabel(session())} directory={session().location.directory} />
           </button>
         )}

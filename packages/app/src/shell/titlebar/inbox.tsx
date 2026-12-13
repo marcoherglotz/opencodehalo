@@ -25,6 +25,7 @@ import { TextShimmer } from "@opencode/ui/text-shimmer"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { Loader } from "@opencode/ui/loader"
 import { displayName } from "@opencode/ui/project-avatar"
+import type { HaloColorId } from "@opencode/ui/brand/palette"
 import type { SessionInfo } from "@opencode/client/promise"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -37,6 +38,7 @@ import { createSessionExporter } from "@/session/commands/export-session"
 import { useSessionTitleRegenerator } from "@/session/commands/regenerate-title"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
 import { SessionReadMenuItem } from "@/session/session-read-menu-item"
+import { readSessionMarker } from "@/session/session-marker"
 import { RenameDialog } from "./project-session-row"
 import { createSessionInbox, inboxArchived, inboxWaiting, type InboxEntry, type InboxStatus } from "./inbox-model"
 import { inboxArchivedPassesCutoff, inboxPassesCutoff, reconcileInboxServerCutoffs } from "./inbox-cutoff"
@@ -373,6 +375,7 @@ export function SidebarInbox() {
               project={entry().ctx.projects.forSession(entry().session)}
               directory={entry().session.location.directory}
               title={entry().session.title}
+              marker={readSessionMarker(entry().session.metadata)}
               status={entry().status}
               server={servers.tag(entry().conn)}
               since={entry().since}
@@ -959,6 +962,8 @@ export function InboxSessionCard(props: {
   project?: LocalProject
   directory: string
   title?: string
+  /** The session's marker color: the avatar becomes the halo letter badge in that color. */
+  marker?: HaloColorId
   status: InboxStatus
   server?: string
   since: number | undefined
@@ -1025,7 +1030,12 @@ export function InboxSessionCard(props: {
       >
         <span class="flex h-4 w-full min-w-0 shrink-0 items-center gap-2">
           <span class="flex size-4 shrink-0 items-center justify-center">
-            <SessionTabAvatarView project={props.project} directory={props.directory} unread={false} />
+            <SessionTabAvatarView
+              project={props.project}
+              directory={props.directory}
+              unread={false}
+              marker={props.marker}
+            />
           </span>
           <span
             dir="auto"

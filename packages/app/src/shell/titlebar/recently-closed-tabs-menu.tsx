@@ -13,6 +13,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
+import { readSessionMarker } from "@/session/session-marker"
 import { compareSessionTime } from "@/shell/layout/helpers"
 import { mergeHomeSessionIndex } from "@/home/sessions/index"
 import { homeSessionsQuery } from "@/home/sessions/queries"
@@ -238,7 +239,12 @@ function RecentlyClosedTabItem(props: { entry: Pick<ClosedTab, "tab" | "info">; 
   return (
     <Menu.Item class="max-w-56" onSelect={props.onSelect}>
       <span class="flex size-4 shrink-0 items-center justify-center">
-        <SessionTabAvatarView project={project()} directory={directory()} unread={false} />
+        <SessionTabAvatarView
+          project={project()}
+          directory={directory()}
+          unread={false}
+          marker={readSessionMarker(session()?.metadata)}
+        />
       </span>
       <Tooltip
         placement={placement}
