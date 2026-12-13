@@ -32,6 +32,7 @@ import { showToast } from "@/shell/notifications/toast"
 import { sessionLabel } from "@/session/title"
 import { readSessionMarker } from "@/session/session-marker"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
+import { SessionMarkerMenuItem } from "@/session/session-marker-menu-item"
 import { SessionReadMenuItem } from "@/session/session-read-menu-item"
 import { shouldOpenSessionInBackground } from "./open"
 import { createAltHold } from "./alt-hold"
@@ -950,6 +951,7 @@ function HomeSessionRow(
               {props.language.t("common.regenerateTitle")}
             </Menu.Item>
             <SessionReadMenuItem server={props.server} session={props.record.session} />
+            <SessionMarkerMenuItem server={props.server} session={props.record.session} />
             <Menu.Separator />
             <SessionCopyMenu server={props.server} session={props.record.session} />
             <Menu.Item

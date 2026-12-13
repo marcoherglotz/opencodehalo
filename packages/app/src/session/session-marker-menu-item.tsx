@@ -34,10 +34,15 @@ export function SessionMarkerMenuItem(props: { server: ServerConnection.Key; ses
 
     if (!ctx || !sessionInfo) return
 
+    const metadata = withSessionMarker(sessionInfo.metadata, isHaloColorId(value) ? value : undefined)
+
     void ctx.sdk.api.session
-      .update({
-        sessionID: sessionInfo.id,
-        metadata: withSessionMarker(sessionInfo.metadata, isHaloColorId(value) ? value : undefined),
+      .update({ sessionID: sessionInfo.id, metadata })
+      .then(() => {
+        // Lists read the index caches and the session store, and a metadata event only reaches a session the store
+        // already knows. Remembering the new record repaints every surface that shows the session — home rows,
+        // inbox cards and tabs alike — without waiting for a refetch.
+        ctx.data.session.remember({ ...(ctx.data.session.get(sessionInfo.id) ?? sessionInfo), metadata })
       })
       .catch((error: unknown) =>
         showToast({

@@ -195,6 +195,29 @@ test("Home session rows paint each session's marker color on the row avatar", as
   await expect(surface(plain.title)).toHaveCSS("background-image", /rgb\(217, 4, 41\)/)
 })
 
+test("the Home row menu sets the session marker color and repaints the row", async ({ page }) => {
+  const marked = { id: "ses_home_menu_marked", title: "Menu marked session" }
+  await mockWorkspace(page, { name: "HomeMarkerMenu", sessions: [marked] })
+  await page.goto("/")
+
+  const surface = () =>
+    row(page, marked.title).locator('[data-component="project-avatar-v2"] [data-slot="project-avatar-surface"]')
+
+  // Without a marker the row shows the instance color, whose mid stop is the mock default's red rgb(217, 4, 41).
+  await expect(surface()).toHaveCSS("background-image", /rgb\(217, 4, 41\)/)
+
+  const target = row(page, marked.title)
+  await target.focus()
+  await target.press("Shift+F10")
+  await page.getByRole("menuitem", { name: "Marker color", exact: true }).click()
+  await page.getByRole("menuitemradio", { name: "Blue", exact: true }).click()
+
+  // Blue's mid stop is rgb(11, 95, 208); the row repaints without a reload and keeps the choice after one.
+  await expect(surface()).toHaveCSS("background-image", /rgb\(11, 95, 208\)/)
+  await page.reload()
+  await expect(surface()).toHaveCSS("background-image", /rgb\(11, 95, 208\)/)
+})
+
 test("Home lists projects and sessions when stored state hides every server", async ({ page }) => {
   await mockStressTimeline(page)
   await seed(page, { usedProjects: { local: [fixture.project.id] } })
@@ -228,6 +251,7 @@ test("the session context menu renames, exports, and deletes a Home session", as
     "Open in background",
     "Rename",
     "Regenerate title",
+    "Marker color",
     "Copy",
     "Export…",
     "Delete…",
