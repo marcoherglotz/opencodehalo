@@ -44,6 +44,7 @@ import { useGlobal, type ServerCtx } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { isServerIncompatible } from "@/runtime/server/health-machine"
 import { useDirectoryPicker } from "@/workspaces/selection/picker"
+import { directoryPickerKind } from "@/workspaces/selection/policy"
 import { SessionRouteKey, SessionStateKey, type ServerScope } from "@/runtime/server/scope"
 import { findSessionTab, tabKey, useTabs, type Tab } from "@/shell/tabs/tabs"
 import { openNotificationSession } from "@/shell/notifications/notification"
@@ -129,6 +130,8 @@ type Attached = {
   resetKeybind: (command: string) => void
   servers: Accessor<readonly string[]>
   server: (id: string) => ServerRef | undefined
+  /** The folder dialog on every platform: native beside a local server, the server-driven one elsewhere. */
+  pickDirectory: (title?: string) => Promise<string | null>
 }
 
 /**
@@ -316,6 +319,12 @@ export function createHostApis() {
         URL.revokeObjectURL(url)
 
         return true
+      },
+      // The folder dialog lives with the app interface: only its attachment owns the live server list and
+      // the picker hook, both of which need the server context this host deliberately mounts above. Before
+      // the interface attaches there is no server to browse, so the pick ends null.
+      async pickDirectory(options) {
+        return current()?.pickDirectory(options?.title) ?? null
       },
       openExternal(url) {
         if (/^(?:https?:\/\/|mailto:)/i.test(url) && URL.canParse(url)) platform.openExternal(url)
@@ -1208,6 +1217,25 @@ export function createPluginAttachment(apis: HostApis) {
     resetKeybind: (command) => settings.keybinds.reset(command),
     servers: () => global.servers.list().map(ServerConnection.key),
     server,
+    async pickDirectory(title) {
+      const own = servers.ownUrl()
+      const server = servers.list.find((item) => ServerConnection.local(item, own)) ?? servers.list[0]
+
+      if (!server) return null
+      if (platform.platform === "desktop" && directoryPickerKind("desktop", server, own) === "native") {
+        const picked = await platform.openDirectoryPickerDialog({ title })
+
+        return picked === null ? null : (Array.isArray(picked) ? picked[0] : picked) ?? null
+      }
+
+      return new Promise((resolve) => {
+        picker({
+          server,
+          title,
+          onSelect: (value) => resolve((Array.isArray(value) ? value[0] : value) ?? null),
+        })
+      })
+    },
     // SAFETY: a plugin names a page it contributed through `SettingsPage`, which settings lists as a plugin tab.
     settings: (page) => surface.open(page as Parameters<typeof surface.open>[0]),
     layout: {

@@ -112,6 +112,13 @@ export default function StudioSettings() {
 
   void load()
 
+  /** The folder dialog replaces typing the path by hand; an absolute path wins over the session folder. */
+  const pickOutputDir = async () => {
+    const folder = await ctx.system.pickDirectory({ title: ctx.t("settings.output.pick") })
+
+    if (folder) void patch({ local: { outputDir: folder } })
+  }
+
   const number = (value: string) => {
     const parsed = Number(value)
 
@@ -182,12 +189,17 @@ export default function StudioSettings() {
               }
             />
             <ui.SettingsRow title={ctx.t("settings.output")} description={ctx.t("settings.output.description")}>
-              <TextInput
-                appearance="small"
-                value={view().local.outputDir}
-                disabled={saving()}
-                onInput={(event) => void patch({ local: { outputDir: event.currentTarget.value } })}
-              />
+              <div data-slot="output-folder" class="flex items-center gap-2">
+                <TextInput
+                  appearance="small"
+                  value={view().local.outputDir}
+                  disabled={saving()}
+                  onInput={(event) => void patch({ local: { outputDir: event.currentTarget.value } })}
+                />
+                <ui.Button size="small" variant="ghost" disabled={saving()} onClick={() => void pickOutputDir()}>
+                  {ctx.t("settings.output.browse")}
+                </ui.Button>
+              </div>
             </ui.SettingsRow>
           </ui.SettingsSection>
 

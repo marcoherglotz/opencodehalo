@@ -61,6 +61,13 @@ const POLL = Duration.seconds(1)
 /** How many consecutive host read failures are tolerated before the job is called dead. */
 const HOST_LOST = 30
 const MAX_RUN = 40 * 60_000
+// Chat-notice MIME for the saved picture; hosts may answer with other formats.
+const IMAGE_MIMES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+}
 
 interface Entry {
   job: LoraStudio.Job
@@ -74,6 +81,10 @@ interface Entry {
 
 /** `2026-12-09-113004`, for a file name that sorts by time and holds no prompt. */
 const stamp = (ms: number) => new Date(ms).toISOString().replaceAll(":", "").slice(0, 19)
+
+/** The configured output folder nests under the session folder, unless it is already absolute. */
+const nest = (base: string, configured: string): string =>
+  configured.trim() === "" ? base : path.isAbsolute(configured) ? configured : path.join(base, configured)
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -184,7 +195,7 @@ export const Plugin = define({
               state: "completed",
               path: file,
               image: Buffer.from(bytes).toString("base64"),
-              imageMime: `image/${local.format === "jpg" ? "jpeg" : local.format}`,
+              imageMime: IMAGE_MIMES[local.format] ?? `image/${local.format}`,
             },
           })
           .pipe(Effect.ignore)
@@ -216,6 +227,11 @@ export const Plugin = define({
           const remote = polled.remote
           patch(entry, {
             state: remote.state,
+            // The host owns the final size and format (the SVG engine forces
+            // svg); the generate echo only carries the request's defaults.
+            width: remote.width,
+            height: remote.height,
+            format: remote.format,
             step: remote.step ?? null,
             total: remote.total ?? null,
             itPerS: remote.itPerS ?? null,
@@ -316,12 +332,13 @@ export const Plugin = define({
             ...(input.reference ? { reference: input.reference } : {}),
           }),
         )
-        const directory =
+        const base =
           input.directory ??
           (yield* sessions.get(input.sessionID as SessionSchema.ID).pipe(
             Effect.map((info) => String(info.location.directory)),
             Effect.catch(() => Effect.succeed(global.tmp)),
           ))
+        const directory = nest(base, settings.local.outputDir)
 
         entries.set(job.id, { job, remote: remote.jobId, directory, prompt: input.prompt, startedAt: created })
         order.push(job.id)

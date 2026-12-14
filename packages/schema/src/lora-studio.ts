@@ -212,7 +212,8 @@ export const GenerateInput = Schema.Struct({
   /** A picture the model should work from, uploaded through `uploadReference` first. */
   reference: optional(Reference),
   showInChat: Schema.Boolean,
-  /** Where the picture is saved; the panel passes the session's directory, the tool resolves its own. */
+  /** Where the picture is saved; the panel passes the session's directory, the tool resolves its own.
+   * The configured output folder then nests under it, or replaces it when absolute. */
   directory: optional(Schema.String),
 }).annotate({ identifier: "LoraStudio.GenerateInput" })
 
