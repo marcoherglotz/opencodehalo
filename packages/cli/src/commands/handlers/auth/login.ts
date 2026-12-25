@@ -17,5 +17,3 @@ import {
   resolveMethod,
   type ConnectMethod,
 } from "./shared"
-
->>>>>>> daf3781d75 (feat: remove cloud providers and the models.dev catalog)

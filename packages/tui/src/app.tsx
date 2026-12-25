@@ -1,4 +1,5 @@
 import { render, useRenderer, useTerminalDimensions } from "@opentui/solid"
+import path from "path"
 import "./component/spinner-renderable"
 import { Effect, Latch } from "effect"
 import { Service, type Endpoint } from "@opencode/client/effect/service"
