@@ -710,7 +710,6 @@ it.live("without a password a file ticket is the plain read URL", () =>
       {
         app: { version: "test-version" },
         database: { path: ":memory:" },
-        models: { fetch: false },
         config: { directory, project: false, content: JSON.stringify({ experimental: { machines: true } }) },
         fs: { filewatcher: false },
       },

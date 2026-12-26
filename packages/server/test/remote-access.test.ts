@@ -20,7 +20,6 @@ const routes = Effect.fnUntraced(function* (content: string) {
     createRoutes({
       password: "secret",
       database: { path: ":memory:" },
-      models: { fetch: false },
       fs: { filewatcher: false },
       config: { directory: tmp.path, project: false, content },
     }).pipe(Layer.provide(HttpServer.layerServices)),
@@ -87,7 +86,6 @@ it.live("the server process reports the policy so the CLI skips the remote acces
       port: 0,
       password: "secret",
       database: { path: ":memory:" },
-      models: { fetch: false },
       fs: { filewatcher: false },
       config: { directory: tmp.path, project: false, content: deny },
     })

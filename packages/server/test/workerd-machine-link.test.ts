@@ -340,7 +340,6 @@ it.live("make returns 404 when machines are off and 503 after its scope closes",
       app: { version: "test" },
       database: { path: ":memory:" },
       fs: { filewatcher: false },
-      models: { fetch: false },
       config: { content: JSON.stringify({ experimental: { machines: false } }) },
     })
     const disabled = yield* WorkerdMachineLink.make().pipe(Effect.provide(off.context))
@@ -352,7 +351,6 @@ it.live("make returns 404 when machines are off and 503 after its scope closes",
       app: { version: "test" },
       database: { path: ":memory:" },
       fs: { filewatcher: false },
-      models: { fetch: false },
       config: { content: JSON.stringify({ experimental: { machines: true } }) },
     })
     const closedScope = yield* Scope.make()
@@ -387,7 +385,6 @@ const boot = (storage: ReturnType<typeof makeDurableObjectStorage>, state: Worke
             storage,
             app: { version: "test" },
             config: { content: JSON.stringify({ experimental: { machines } }) },
-            models: { fetch: false },
           },
           [global(directory)],
         ),

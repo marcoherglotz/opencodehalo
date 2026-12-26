@@ -5,7 +5,6 @@ export const options = {
   database: { path: ":memory:" },
   config: { content: JSON.stringify({ permissions: [{ action: "shell", resource: "*", effect: "ask" }] }) },
   fs: { filewatcher: false },
-  models: { fetch: false },
 } as const
 
 export interface RequestInput {

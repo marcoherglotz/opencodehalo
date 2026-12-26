@@ -90,7 +90,6 @@ for (const selection of ["explicit", "default"] as const) {
                 },
               }),
             },
-            models: { fetch: false },
             fs: { filewatcher: false },
           },
           {
@@ -162,7 +161,6 @@ pluginTest("seeds host plugins from CreateOptions and loads delayed model plugin
             project: false,
             content: JSON.stringify({ model: "seeded/fictional-chat" }),
           },
-          models: { fetch: false },
           fs: { filewatcher: false },
           plugins: [plugin],
         },
@@ -197,7 +195,6 @@ pluginTest("OpenCodeWorkerd seeds plugins before cold model resolution", () =>
       const answered = yield* Deferred.make<void>()
       const opencode = yield* OpenCodeWorkerd.create({
         storage: makeDurableObjectStorage(),
-        models: { fetch: false },
         config: { model: "workerd-seeded/fictional-chat" },
         plugins: [
           Plugin.define({
@@ -741,7 +738,6 @@ it.live("OpenCodeWorkerd exposes alarm(), workspace.attach, and KV-backed Identi
 
     const opencode = yield* OpenCodeWorkerd.create({
       storage,
-      models: { fetch: false },
       workspaceProviders: { sandbox: driver },
     })
 
@@ -771,7 +767,7 @@ it.live("OpenCodeWorkerd exposes alarm(), workspace.attach, and KV-backed Identi
     // Promise OpenCodeWorkerd also exposes alarm(): Promise<void> and Symbol.asyncDispose.
     yield* Effect.promise(async () => {
       const { OpenCodeWorkerd } = await import("../src/workerd")
-      await using sdk = await OpenCodeWorkerd.create({ storage: makeDurableObjectStorage(), models: { fetch: false } })
+      await using sdk = await OpenCodeWorkerd.create({ storage: makeDurableObjectStorage() })
       await sdk.alarm()
     })
   }),
@@ -788,7 +784,6 @@ it.live(
       const effectSeen: OpenCodeWorkerd.ImageResizerInput[] = []
       const effectSdk = yield* OpenCodeWorkerd.create({
         storage: makeDurableObjectStorage(),
-        models: { fetch: false },
         config: { media: { image: { max_width: 1_024 } } },
         image: async (input) => {
           effectSeen.push(input)
@@ -820,7 +815,6 @@ it.live(
         const promiseSeen: OpenCodeWorkerd.ImageResizerInput[] = []
         await using sdk = await OpenCodeWorkerd.create({
           storage: makeDurableObjectStorage(),
-          models: { fetch: false },
           config: { media: { image: { max_height: 768 } } },
           image: (input) => {
             promiseSeen.push(input)

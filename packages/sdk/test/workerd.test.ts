@@ -60,7 +60,6 @@ test("OpenCodeWorkerd serves the API behind its password and site checks, and ma
     password: "secret",
     app: { version: "sdk-workerd" },
     config: { experimental: { machines: true } },
-    models: { fetch: false },
   })
 
   expect((await opencode.fetch(info())).status).toBe(401)
@@ -89,7 +88,6 @@ test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and
         password: "secret",
         cors: ["https://app.example"],
         config: { experimental: { machines: true } },
-        models: { fetch: false },
         workspaceProviders: { sandbox: driver },
       })
       const fetch = (request: Request) => Effect.promise(() => opencode.fetch(request))
@@ -152,7 +150,6 @@ test("OpenCodeWorkerd with state accepts machine links for hibernation and close
       getWebSockets: () => [handshaking],
     },
     config: { experimental: { machines: true } },
-    models: { fetch: false },
   })
   expect(closed).toEqual(["handshaking 1008"])
 

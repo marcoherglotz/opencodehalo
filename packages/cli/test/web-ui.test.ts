@@ -35,7 +35,6 @@ describe("web UI", () => {
           port: 0,
           password: "secret",
           database: { path: ":memory:" },
-          models: { fetch: false },
         },
         undefined,
         transform,

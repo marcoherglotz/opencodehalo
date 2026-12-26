@@ -13,7 +13,6 @@ it.live("answers a duplicate permission request ID with 409 instead of a defect"
       app: { version: "test" },
       database: { path: ":memory:" },
       fs: { filewatcher: false },
-      models: { fetch: false },
     })
     const request = (path: string, method: string, body?: unknown) =>
       Effect.promise(async () => {

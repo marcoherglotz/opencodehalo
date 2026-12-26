@@ -27,7 +27,6 @@ it.live("gates env secrets behind experimental.env_secrets and supports write-on
       app: { version: "1.0.0", channel: "latest" },
       database: { path: ":memory:" },
       config: { directory: global, project: false, claude: false },
-      models: { fetch: false },
       fs: { filewatcher: false },
     })
     const api = client(handler)

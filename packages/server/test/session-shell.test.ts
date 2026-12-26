@@ -22,7 +22,6 @@ it.live("a shell command that cannot start answers 503, a declared status, inste
         app: { version: "test" },
         database: { path: ":memory:" },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       { overrides: noHostOverrides },
     )
@@ -56,7 +55,6 @@ it.live("POST /api/shell and POST /api/pty answer 503 when the host has no execu
         app: { version: "test" },
         database: { path: ":memory:" },
         fs: { filewatcher: false },
-        models: { fetch: false },
       },
       { overrides: noHostOverrides },
     )

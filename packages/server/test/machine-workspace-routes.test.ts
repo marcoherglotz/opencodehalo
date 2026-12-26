@@ -32,7 +32,6 @@ const start = Effect.fnUntraced(function* () {
     {
       password: "secret",
       database: { path: ":memory:" },
-      models: { fetch: false },
       config: {
         directory: path.join(directory, "config"),
         project: false,
