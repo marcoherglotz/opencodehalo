@@ -11,9 +11,7 @@ import "../../../tui/src/plugin/context"
 import { PluginsDialog } from "../../../tui/src/feature-plugins/system/plugins"
 import { usePathFormatter } from "../../../tui/src/context/path-format"
 import { useThemes } from "../../../tui/src/context/theme"
-import { DialogHighlights } from "../../../tui/src/component/dialog-highlights"
 import { DialogPair } from "../../../tui/src/component/dialog-pair"
-import { DialogUpdate } from "../../../tui/src/component/dialog-update"
 import { DialogStatus } from "../../../tui/src/component/dialog-status"
 import { DialogThemeList } from "../../../tui/src/component/dialog-theme-list"
 import { ConfigProvider } from "../../../tui/src/config"
@@ -198,53 +196,6 @@ await render("E.18b/pair-narrow", pair, paired, { width: 80, height: 30 })
 pairFails = true
 await render("E.18b/pair-error", pair, (f) => f.includes("Could not load"), { width: 100, height: 40 })
 pairFails = false
-
-// Highlights: code spans stand out; a long list scrolls inside the band.
-const HIGHLIGHTS = [
-  { title: "Session tabs", body: "Open sessions side by side and switch with `ctrl+tab`." },
-  { title: "Faster startup", body: "The TUI connects to the background service before it draws the first frame." },
-  { title: "Pair devices", body: "Run `/pair` to open this session on your phone, or scan the code." },
-]
-const MORE = [...HIGHLIGHTS, ...HIGHLIGHTS.map((item) => ({ ...item, title: `${item.title} again` }))]
-const whatsNew = (f: string) => f.includes("What's new")
-await render("E.18b/highlights", () => <DialogHighlights version="2.0.27" items={HIGHLIGHTS} />, whatsNew)
-await render("E.18b/highlights-scroll", () => <DialogHighlights version="2.0.27" items={MORE} />, whatsNew, {
-  height: 20,
-  act: async (setup) => {
-    setup.mockInput.pressArrow("down")
-    setup.mockInput.pressArrow("down")
-    await Bun.sleep(50)
-  },
-})
-
-// Update: one fixture per state the dialog shows.
-type UpdateState = Parameters<typeof DialogUpdate>[0]["state"] extends () => infer S ? S : never
-const update = (state: UpdateState, check?: (signal: AbortSignal) => Promise<string | undefined>) => () => (
-  <DialogUpdate check={check} state={() => state} skip={() => {}} install={async () => {}} restart={() => {}} />
-)
-const updated = (f: string) => f.includes("Update") || f.includes("Updating")
-await render("E.18b/update-available", update({ type: "available", version: "2.0.28" }), updated)
-// Left moves the active button from Update to Skip.
-await render("E.18b/update-left", update({ type: "available", version: "2.0.28" }), updated, {
-  act: async (setup) => {
-    setup.mockInput.pressArrow("left")
-    await Bun.sleep(50)
-  },
-})
-await render("E.18b/update-installing", update({ type: "installing", version: "2.0.28" }), updated)
-await render("E.18b/update-installed", update({ type: "installed", version: "2.0.28" }), updated)
-await render("E.18b/update-failed", update({ type: "failed", message: "npm exited with code 1" }), updated)
-await render("E.18b/update-current", update(undefined), updated)
-await render(
-  "E.18b/update-unavailable",
-  update(undefined, async () => "OpenCode was installed with Homebrew. Run `brew upgrade opencode` to update."),
-  (f) => f.includes("Homebrew"),
-)
-await render(
-  "E.18b/update-checking",
-  update(undefined, () => new Promise(() => {})),
-  (f) => f.includes("Checking"),
-)
 
 // Plugins: TUI rows first, then the server rows; built-ins show after ctrl+a.
 const plugins = () => <Plugins />

@@ -90,6 +90,7 @@ pub const DEFINITIONS: &[Definition] = &[
     Definition { name: "session.share", default: "\"none\"", description: "Deprecated: session sharing was removed" },
     Definition { name: "session.unshare", default: "\"none\"", description: "Deprecated: session sharing was removed" },
     Definition { name: "session.interrupt", default: "\"escape\"", description: "Interrupt current session" },
+    Definition { name: "session.resume", default: "\"ctrl+shift+p\"", description: "Resume paused session" },
     Definition { name: "session.background", default: "\"ctrl+b\"", description: "Background blocking session tools" },
     Definition { name: "session.compact", default: "\"<leader>c\"", description: "Compact the session" },
     Definition { name: "session.aside", default: "\"none\"", description: "Ask a side question" },

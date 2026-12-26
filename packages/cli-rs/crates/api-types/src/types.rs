@@ -779,6 +779,8 @@ pub struct SessionInfo {
     pub tokens: TokenUsageInfo,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub outcome: Option<SessionInfoOutcome>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paused: Option<bool>,
     pub time: SessionInfoTime,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -809,6 +811,32 @@ pub struct SessionsResponse {
 
 /// Output of `Client::session_list`.
 pub type SessionListOutput = SessionsResponse;
+
+/// Input of `Client::session_search_content`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SessionSearchContentInput {
+    pub query: String,
+    pub limit: Option<i64>,
+    pub project: Option<ProjectID>,
+    pub directory: Option<AbsolutePath>,
+    pub archived: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SessionContentMatch {
+    #[serde(rename = "sessionID")]
+    pub session_id: SessionID,
+    pub title: String,
+    pub directory: String,
+    pub updated: String,
+    #[serde(rename = "messageID")]
+    pub message_id: SessionMessageID,
+    pub time: String,
+    pub snippet: String,
+}
+
+/// Output of `Client::session_search_content`.
+pub type SessionSearchContentOutput = Vec<SessionContentMatch>;
 
 /// Input of `Client::session_create`.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -3127,6 +3155,28 @@ pub struct ExperimentalSessionWaitInput {
     pub session_id: SessionID,
 }
 
+/// Input of `Client::experimental_session_pause`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ExperimentalSessionPauseInput {
+    pub session_id: SessionID,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ExperimentalSessionPauseOutput {
+    pub paused: bool,
+}
+
+/// Input of `Client::experimental_session_resume`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ExperimentalSessionResumeInput {
+    pub session_id: SessionID,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ExperimentalSessionResumeOutput {
+    pub resumed: bool,
+}
+
 /// Input of `Client::experimental_session_context_usage`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ExperimentalSessionContextUsageInput {
@@ -3993,6 +4043,34 @@ pub struct SessionExecutionInterrupted {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SessionExecutionPaused {
+    pub id: EventID,
+    #[serde(serialize_with = "crate::ser::number")]
+    pub created: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<IndexMap<String, serde_json::Value>>,
+    pub r#type: tag::SessionExecutionPaused,
+    pub durable: SessionCreatedDurable,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<LocationRef>,
+    pub data: SessionArchivedData,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct SessionExecutionResumed {
+    pub id: EventID,
+    #[serde(serialize_with = "crate::ser::number")]
+    pub created: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<IndexMap<String, serde_json::Value>>,
+    pub r#type: tag::SessionExecutionResumed,
+    pub durable: SessionCreatedDurable,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<LocationRef>,
+    pub data: SessionArchivedData,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct SessionInstructionsUpdatedData {
     #[serde(rename = "sessionID")]
     pub session_id: SessionID,
@@ -4813,6 +4891,8 @@ pub enum SessionEventDurable {
     SessionExecutionSucceeded(SessionExecutionSucceeded),
     SessionExecutionFailed(SessionExecutionFailed),
     SessionExecutionInterrupted(SessionExecutionInterrupted),
+    SessionExecutionPaused(SessionExecutionPaused),
+    SessionExecutionResumed(SessionExecutionResumed),
     SessionInstructionsUpdated(SessionInstructionsUpdated),
     SessionSynthetic(SessionSynthetic),
     SessionSkillActivated(SessionSkillActivated),
@@ -4875,6 +4955,8 @@ impl SessionEventDurable {
             Some("session.execution.succeeded") => raw.variant().map(Self::SessionExecutionSucceeded),
             Some("session.execution.failed") => raw.variant().map(Self::SessionExecutionFailed),
             Some("session.execution.interrupted") => raw.variant().map(Self::SessionExecutionInterrupted),
+            Some("session.execution.paused") => raw.variant().map(Self::SessionExecutionPaused),
+            Some("session.execution.resumed") => raw.variant().map(Self::SessionExecutionResumed),
             Some("session.instructions.updated") => raw.variant().map(Self::SessionInstructionsUpdated),
             Some("session.synthetic") => raw.variant().map(Self::SessionSynthetic),
             Some("session.skill.activated") => raw.variant().map(Self::SessionSkillActivated),
@@ -4933,6 +5015,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.r#type.as_str(),
             Self::SessionExecutionFailed(value) => value.r#type.as_str(),
             Self::SessionExecutionInterrupted(value) => value.r#type.as_str(),
+            Self::SessionExecutionPaused(value) => value.r#type.as_str(),
+            Self::SessionExecutionResumed(value) => value.r#type.as_str(),
             Self::SessionInstructionsUpdated(value) => value.r#type.as_str(),
             Self::SessionSynthetic(value) => value.r#type.as_str(),
             Self::SessionSkillActivated(value) => value.r#type.as_str(),
@@ -4989,6 +5073,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.id.as_str(),
             Self::SessionExecutionFailed(value) => value.id.as_str(),
             Self::SessionExecutionInterrupted(value) => value.id.as_str(),
+            Self::SessionExecutionPaused(value) => value.id.as_str(),
+            Self::SessionExecutionResumed(value) => value.id.as_str(),
             Self::SessionInstructionsUpdated(value) => value.id.as_str(),
             Self::SessionSynthetic(value) => value.id.as_str(),
             Self::SessionSkillActivated(value) => value.id.as_str(),
@@ -5045,6 +5131,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.created,
             Self::SessionExecutionFailed(value) => value.created,
             Self::SessionExecutionInterrupted(value) => value.created,
+            Self::SessionExecutionPaused(value) => value.created,
+            Self::SessionExecutionResumed(value) => value.created,
             Self::SessionInstructionsUpdated(value) => value.created,
             Self::SessionSynthetic(value) => value.created,
             Self::SessionSkillActivated(value) => value.created,
@@ -5101,6 +5189,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.metadata.as_ref(),
             Self::SessionExecutionFailed(value) => value.metadata.as_ref(),
             Self::SessionExecutionInterrupted(value) => value.metadata.as_ref(),
+            Self::SessionExecutionPaused(value) => value.metadata.as_ref(),
+            Self::SessionExecutionResumed(value) => value.metadata.as_ref(),
             Self::SessionInstructionsUpdated(value) => value.metadata.as_ref(),
             Self::SessionSynthetic(value) => value.metadata.as_ref(),
             Self::SessionSkillActivated(value) => value.metadata.as_ref(),
@@ -5157,6 +5247,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.durable.aggregate_id.as_str(),
             Self::SessionExecutionFailed(value) => value.durable.aggregate_id.as_str(),
             Self::SessionExecutionInterrupted(value) => value.durable.aggregate_id.as_str(),
+            Self::SessionExecutionPaused(value) => value.durable.aggregate_id.as_str(),
+            Self::SessionExecutionResumed(value) => value.durable.aggregate_id.as_str(),
             Self::SessionInstructionsUpdated(value) => value.durable.aggregate_id.as_str(),
             Self::SessionSynthetic(value) => value.durable.aggregate_id.as_str(),
             Self::SessionSkillActivated(value) => value.durable.aggregate_id.as_str(),
@@ -5215,6 +5307,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.durable.seq,
             Self::SessionExecutionFailed(value) => value.durable.seq,
             Self::SessionExecutionInterrupted(value) => value.durable.seq,
+            Self::SessionExecutionPaused(value) => value.durable.seq,
+            Self::SessionExecutionResumed(value) => value.durable.seq,
             Self::SessionInstructionsUpdated(value) => value.durable.seq,
             Self::SessionSynthetic(value) => value.durable.seq,
             Self::SessionSkillActivated(value) => value.durable.seq,
@@ -5273,6 +5367,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.durable.version,
             Self::SessionExecutionFailed(value) => value.durable.version,
             Self::SessionExecutionInterrupted(value) => value.durable.version,
+            Self::SessionExecutionPaused(value) => value.durable.version,
+            Self::SessionExecutionResumed(value) => value.durable.version,
             Self::SessionInstructionsUpdated(value) => value.durable.version,
             Self::SessionSynthetic(value) => value.durable.version,
             Self::SessionSkillActivated(value) => value.durable.version,
@@ -5331,6 +5427,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.location.as_ref(),
             Self::SessionExecutionFailed(value) => value.location.as_ref(),
             Self::SessionExecutionInterrupted(value) => value.location.as_ref(),
+            Self::SessionExecutionPaused(value) => value.location.as_ref(),
+            Self::SessionExecutionResumed(value) => value.location.as_ref(),
             Self::SessionInstructionsUpdated(value) => value.location.as_ref(),
             Self::SessionSynthetic(value) => value.location.as_ref(),
             Self::SessionSkillActivated(value) => value.location.as_ref(),
@@ -5387,6 +5485,8 @@ impl SessionEventDurable {
             Self::SessionExecutionSucceeded(value) => value.data.session_id.as_str(),
             Self::SessionExecutionFailed(value) => value.data.session_id.as_str(),
             Self::SessionExecutionInterrupted(value) => value.data.session_id.as_str(),
+            Self::SessionExecutionPaused(value) => value.data.session_id.as_str(),
+            Self::SessionExecutionResumed(value) => value.data.session_id.as_str(),
             Self::SessionInstructionsUpdated(value) => value.data.session_id.as_str(),
             Self::SessionSynthetic(value) => value.data.session_id.as_str(),
             Self::SessionSkillActivated(value) => value.data.session_id.as_str(),
@@ -5471,6 +5571,8 @@ impl SessionLogItem {
             | Some("session.execution.succeeded")
             | Some("session.execution.failed")
             | Some("session.execution.interrupted")
+            | Some("session.execution.paused")
+            | Some("session.execution.resumed")
             | Some("session.instructions.updated")
             | Some("session.synthetic")
             | Some("session.skill.activated")
@@ -5878,6 +5980,122 @@ pub struct GenerateImageResult {
 
 /// Output of `Client::experimental_generate_image`.
 pub type ExperimentalGenerateImageOutput = GenerateImageResult;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ExperimentalGenerateSpeechInputVoiceObject {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum ExperimentalGenerateSpeechInputVoice {
+    String(String),
+    Object(ExperimentalGenerateSpeechInputVoiceObject),
+    /// A shape this client does not know, kept as it arrived.
+    Unknown(serde_json::Value),
+}
+
+impl<'de> Deserialize<'de> for ExperimentalGenerateSpeechInputVoice {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        crate::de::union(deserializer, Self::from_raw)
+    }
+}
+
+impl ExperimentalGenerateSpeechInputVoice {
+    fn from_raw(raw: &crate::de::Raw) -> Result<Self, serde_json::Error> {
+        if let Ok(member) = raw.decode() {
+            return Ok(Self::String(member));
+        }
+        if let Ok(member) = raw.decode() {
+            return Ok(Self::Object(member));
+        }
+        raw.unknown().map(Self::Unknown)
+    }
+}
+
+/// Input of `Client::experimental_generate_speech`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ExperimentalGenerateSpeechInput {
+    pub model: ModelRef,
+    pub text: String,
+    pub voice: Option<ExperimentalGenerateSpeechInputVoice>,
+    pub format: Option<String>,
+    pub language: Option<String>,
+    pub instructions: Option<String>,
+    pub speed: Option<SessionMessageShellExit>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GenerateSpeechResultTimestampsItem {
+    pub text: String,
+    #[serde(rename = "startSeconds")]
+    pub start_seconds: SessionMessageShellExit,
+    #[serde(rename = "endSeconds")]
+    pub end_seconds: SessionMessageShellExit,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct GenerateSpeechResult {
+    pub audio: GenerateFile,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timestamps: Option<Vec<GenerateSpeechResultTimestampsItem>>,
+}
+
+/// Output of `Client::experimental_generate_speech`.
+pub type ExperimentalGenerateSpeechOutput = GenerateSpeechResult;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct GenerateAudioFile {
+    pub data: PromptBase64,
+    pub mime: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+literal_enum! {
+ExperimentalGenerateTranscriptionInputTimestamps {
+    None => "none",
+    Segment => "segment",
+    Word => "word",
+}
+}
+
+/// Input of `Client::experimental_generate_transcription`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ExperimentalGenerateTranscriptionInput {
+    pub model: ModelRef,
+    pub audio: GenerateAudioFile,
+    pub language: Option<String>,
+    pub prompt: Option<String>,
+    pub timestamps: Option<ExperimentalGenerateTranscriptionInputTimestamps>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GenerateTranscriptionResultSegmentsItem {
+    pub text: String,
+    #[serde(rename = "startSeconds")]
+    pub start_seconds: SessionMessageShellExit,
+    #[serde(rename = "endSeconds")]
+    pub end_seconds: SessionMessageShellExit,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<SessionMessageShellExit>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct GenerateTranscriptionResult {
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub segments: Option<Vec<GenerateTranscriptionResultSegmentsItem>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
+    #[serde(rename = "durationSeconds", default, skip_serializing_if = "Option::is_none")]
+    pub duration_seconds: Option<SessionMessageShellExit>,
+}
+
+/// Output of `Client::experimental_generate_transcription`.
+pub type ExperimentalGenerateTranscriptionOutput = GenerateTranscriptionResult;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct GenerateImageFile {
@@ -8441,22 +8659,6 @@ pub struct LocationShutdown {
     pub data: LocationShutdownData,
 }
 
-/// Any value but `null`.
-pub type ModelsDevRefreshedData = crate::de::NotNull;
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
-pub struct ModelsDevRefreshed {
-    pub id: EventID,
-    #[serde(serialize_with = "crate::ser::number")]
-    pub created: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<IndexMap<String, serde_json::Value>>,
-    pub r#type: tag::ModelsDevRefreshed,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub location: Option<LocationRef>,
-    pub data: ModelsDevRefreshedData,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct CredentialUpdatedData {
     #[serde(rename = "integrationID")]
@@ -9724,37 +9926,6 @@ pub struct TuiSessionSelect {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
-pub struct InstallationUpdatedData {
-    pub version: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
-pub struct InstallationUpdated {
-    pub id: EventID,
-    #[serde(serialize_with = "crate::ser::number")]
-    pub created: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<IndexMap<String, serde_json::Value>>,
-    pub r#type: tag::InstallationUpdated,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub location: Option<LocationRef>,
-    pub data: InstallationUpdatedData,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
-pub struct InstallationUpdateAvailable {
-    pub id: EventID,
-    #[serde(serialize_with = "crate::ser::number")]
-    pub created: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub metadata: Option<IndexMap<String, serde_json::Value>>,
-    pub r#type: tag::InstallationUpdateAvailable,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub location: Option<LocationRef>,
-    pub data: InstallationUpdatedData,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct VcsBranchUpdatedData {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch: Option<String>,
@@ -9934,7 +10105,6 @@ pub struct V2EventServerConnected {
 #[serde(untagged)]
 pub enum V2Event {
     LocationShutdown(LocationShutdown),
-    ModelsDevRefreshed(ModelsDevRefreshed),
     CredentialUpdated(CredentialUpdated),
     CredentialSwitched(CredentialSwitched),
     IntegrationUpdated(IntegrationUpdated),
@@ -9962,6 +10132,8 @@ pub enum V2Event {
     SessionExecutionSucceeded(SessionExecutionSucceeded),
     SessionExecutionFailed(SessionExecutionFailed),
     SessionExecutionInterrupted(SessionExecutionInterrupted),
+    SessionExecutionPaused(SessionExecutionPaused),
+    SessionExecutionResumed(SessionExecutionResumed),
     SessionInstructionsUpdated(SessionInstructionsUpdated),
     SessionSynthetic(SessionSynthetic),
     SessionSkillActivated(SessionSkillActivated),
@@ -10029,8 +10201,6 @@ pub enum V2Event {
     TuiCommandExecute(TuiCommandExecute),
     TuiToastShow(TuiToastShow),
     TuiSessionSelect(TuiSessionSelect),
-    InstallationUpdated(InstallationUpdated),
-    InstallationUpdateAvailable(InstallationUpdateAvailable),
     VcsBranchUpdated(VcsBranchUpdated),
     McpStatusChanged(McpStatusChanged),
     McpResourcesChanged(McpResourcesChanged),
@@ -10054,7 +10224,6 @@ impl V2Event {
     pub fn from_raw(raw: &crate::de::Raw) -> Result<Self, serde_json::Error> {
         match raw.field("type").as_str() {
             Some("location.shutdown") => raw.variant().map(Self::LocationShutdown),
-            Some("models-dev.refreshed") => raw.variant().map(Self::ModelsDevRefreshed),
             Some("credential.updated") => raw.variant().map(Self::CredentialUpdated),
             Some("credential.switched") => raw.variant().map(Self::CredentialSwitched),
             Some("integration.updated") => raw.variant().map(Self::IntegrationUpdated),
@@ -10082,6 +10251,8 @@ impl V2Event {
             Some("session.execution.succeeded") => raw.variant().map(Self::SessionExecutionSucceeded),
             Some("session.execution.failed") => raw.variant().map(Self::SessionExecutionFailed),
             Some("session.execution.interrupted") => raw.variant().map(Self::SessionExecutionInterrupted),
+            Some("session.execution.paused") => raw.variant().map(Self::SessionExecutionPaused),
+            Some("session.execution.resumed") => raw.variant().map(Self::SessionExecutionResumed),
             Some("session.instructions.updated") => raw.variant().map(Self::SessionInstructionsUpdated),
             Some("session.synthetic") => raw.variant().map(Self::SessionSynthetic),
             Some("session.skill.activated") => raw.variant().map(Self::SessionSkillActivated),
@@ -10149,8 +10320,6 @@ impl V2Event {
             Some("tui.command.execute") => raw.variant().map(Self::TuiCommandExecute),
             Some("tui.toast.show") => raw.variant().map(Self::TuiToastShow),
             Some("tui.session.select") => raw.variant().map(Self::TuiSessionSelect),
-            Some("installation.updated") => raw.variant().map(Self::InstallationUpdated),
-            Some("installation.update-available") => raw.variant().map(Self::InstallationUpdateAvailable),
             Some("vcs.branch.updated") => raw.variant().map(Self::VcsBranchUpdated),
             Some("mcp.status.changed") => raw.variant().map(Self::McpStatusChanged),
             Some("mcp.resources.changed") => raw.variant().map(Self::McpResourcesChanged),
@@ -10170,7 +10339,6 @@ impl V2Event {
     pub fn tag(&self) -> &str {
         match self {
             Self::LocationShutdown(value) => value.r#type.as_str(),
-            Self::ModelsDevRefreshed(value) => value.r#type.as_str(),
             Self::CredentialUpdated(value) => value.r#type.as_str(),
             Self::CredentialSwitched(value) => value.r#type.as_str(),
             Self::IntegrationUpdated(value) => value.r#type.as_str(),
@@ -10198,6 +10366,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => value.r#type.as_str(),
             Self::SessionExecutionFailed(value) => value.r#type.as_str(),
             Self::SessionExecutionInterrupted(value) => value.r#type.as_str(),
+            Self::SessionExecutionPaused(value) => value.r#type.as_str(),
+            Self::SessionExecutionResumed(value) => value.r#type.as_str(),
             Self::SessionInstructionsUpdated(value) => value.r#type.as_str(),
             Self::SessionSynthetic(value) => value.r#type.as_str(),
             Self::SessionSkillActivated(value) => value.r#type.as_str(),
@@ -10265,8 +10435,6 @@ impl V2Event {
             Self::TuiCommandExecute(value) => value.r#type.as_str(),
             Self::TuiToastShow(value) => value.r#type.as_str(),
             Self::TuiSessionSelect(value) => value.r#type.as_str(),
-            Self::InstallationUpdated(value) => value.r#type.as_str(),
-            Self::InstallationUpdateAvailable(value) => value.r#type.as_str(),
             Self::VcsBranchUpdated(value) => value.r#type.as_str(),
             Self::McpStatusChanged(value) => value.r#type.as_str(),
             Self::McpResourcesChanged(value) => value.r#type.as_str(),
@@ -10284,7 +10452,6 @@ impl V2Event {
     pub fn id(&self) -> &str {
         match self {
             Self::LocationShutdown(value) => value.id.as_str(),
-            Self::ModelsDevRefreshed(value) => value.id.as_str(),
             Self::CredentialUpdated(value) => value.id.as_str(),
             Self::CredentialSwitched(value) => value.id.as_str(),
             Self::IntegrationUpdated(value) => value.id.as_str(),
@@ -10312,6 +10479,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => value.id.as_str(),
             Self::SessionExecutionFailed(value) => value.id.as_str(),
             Self::SessionExecutionInterrupted(value) => value.id.as_str(),
+            Self::SessionExecutionPaused(value) => value.id.as_str(),
+            Self::SessionExecutionResumed(value) => value.id.as_str(),
             Self::SessionInstructionsUpdated(value) => value.id.as_str(),
             Self::SessionSynthetic(value) => value.id.as_str(),
             Self::SessionSkillActivated(value) => value.id.as_str(),
@@ -10379,8 +10548,6 @@ impl V2Event {
             Self::TuiCommandExecute(value) => value.id.as_str(),
             Self::TuiToastShow(value) => value.id.as_str(),
             Self::TuiSessionSelect(value) => value.id.as_str(),
-            Self::InstallationUpdated(value) => value.id.as_str(),
-            Self::InstallationUpdateAvailable(value) => value.id.as_str(),
             Self::VcsBranchUpdated(value) => value.id.as_str(),
             Self::McpStatusChanged(value) => value.id.as_str(),
             Self::McpResourcesChanged(value) => value.id.as_str(),
@@ -10398,7 +10565,6 @@ impl V2Event {
     pub fn created(&self) -> Option<f64> {
         match self {
             Self::LocationShutdown(value) => Some(value.created),
-            Self::ModelsDevRefreshed(value) => Some(value.created),
             Self::CredentialUpdated(value) => Some(value.created),
             Self::CredentialSwitched(value) => Some(value.created),
             Self::IntegrationUpdated(value) => Some(value.created),
@@ -10426,6 +10592,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => Some(value.created),
             Self::SessionExecutionFailed(value) => Some(value.created),
             Self::SessionExecutionInterrupted(value) => Some(value.created),
+            Self::SessionExecutionPaused(value) => Some(value.created),
+            Self::SessionExecutionResumed(value) => Some(value.created),
             Self::SessionInstructionsUpdated(value) => Some(value.created),
             Self::SessionSynthetic(value) => Some(value.created),
             Self::SessionSkillActivated(value) => Some(value.created),
@@ -10493,8 +10661,6 @@ impl V2Event {
             Self::TuiCommandExecute(value) => Some(value.created),
             Self::TuiToastShow(value) => Some(value.created),
             Self::TuiSessionSelect(value) => Some(value.created),
-            Self::InstallationUpdated(value) => Some(value.created),
-            Self::InstallationUpdateAvailable(value) => Some(value.created),
             Self::VcsBranchUpdated(value) => Some(value.created),
             Self::McpStatusChanged(value) => Some(value.created),
             Self::McpResourcesChanged(value) => Some(value.created),
@@ -10511,7 +10677,6 @@ impl V2Event {
     pub fn metadata(&self) -> Option<&IndexMap<String, serde_json::Value>> {
         match self {
             Self::LocationShutdown(value) => value.metadata.as_ref(),
-            Self::ModelsDevRefreshed(value) => value.metadata.as_ref(),
             Self::CredentialUpdated(value) => value.metadata.as_ref(),
             Self::CredentialSwitched(value) => value.metadata.as_ref(),
             Self::IntegrationUpdated(value) => value.metadata.as_ref(),
@@ -10539,6 +10704,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => value.metadata.as_ref(),
             Self::SessionExecutionFailed(value) => value.metadata.as_ref(),
             Self::SessionExecutionInterrupted(value) => value.metadata.as_ref(),
+            Self::SessionExecutionPaused(value) => value.metadata.as_ref(),
+            Self::SessionExecutionResumed(value) => value.metadata.as_ref(),
             Self::SessionInstructionsUpdated(value) => value.metadata.as_ref(),
             Self::SessionSynthetic(value) => value.metadata.as_ref(),
             Self::SessionSkillActivated(value) => value.metadata.as_ref(),
@@ -10606,8 +10773,6 @@ impl V2Event {
             Self::TuiCommandExecute(value) => value.metadata.as_ref(),
             Self::TuiToastShow(value) => value.metadata.as_ref(),
             Self::TuiSessionSelect(value) => value.metadata.as_ref(),
-            Self::InstallationUpdated(value) => value.metadata.as_ref(),
-            Self::InstallationUpdateAvailable(value) => value.metadata.as_ref(),
             Self::VcsBranchUpdated(value) => value.metadata.as_ref(),
             Self::McpStatusChanged(value) => value.metadata.as_ref(),
             Self::McpResourcesChanged(value) => value.metadata.as_ref(),
@@ -10644,6 +10809,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => Some(value.durable.aggregate_id.as_str()),
             Self::SessionExecutionFailed(value) => Some(value.durable.aggregate_id.as_str()),
             Self::SessionExecutionInterrupted(value) => Some(value.durable.aggregate_id.as_str()),
+            Self::SessionExecutionPaused(value) => Some(value.durable.aggregate_id.as_str()),
+            Self::SessionExecutionResumed(value) => Some(value.durable.aggregate_id.as_str()),
             Self::SessionInstructionsUpdated(value) => Some(value.durable.aggregate_id.as_str()),
             Self::SessionSynthetic(value) => Some(value.durable.aggregate_id.as_str()),
             Self::SessionSkillActivated(value) => Some(value.durable.aggregate_id.as_str()),
@@ -10673,7 +10840,6 @@ impl V2Event {
             Self::SessionRevertCommitted(value) => Some(value.durable.aggregate_id.as_str()),
             Self::WorktreeResolved(value) => Some(value.durable.aggregate_id.as_str()),
             Self::LocationShutdown(_)
-            | Self::ModelsDevRefreshed(_)
             | Self::CredentialUpdated(_)
             | Self::CredentialSwitched(_)
             | Self::IntegrationUpdated(_)
@@ -10720,8 +10886,6 @@ impl V2Event {
             | Self::TuiCommandExecute(_)
             | Self::TuiToastShow(_)
             | Self::TuiSessionSelect(_)
-            | Self::InstallationUpdated(_)
-            | Self::InstallationUpdateAvailable(_)
             | Self::VcsBranchUpdated(_)
             | Self::McpStatusChanged(_)
             | Self::McpResourcesChanged(_)
@@ -10758,6 +10922,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => Some(value.durable.seq),
             Self::SessionExecutionFailed(value) => Some(value.durable.seq),
             Self::SessionExecutionInterrupted(value) => Some(value.durable.seq),
+            Self::SessionExecutionPaused(value) => Some(value.durable.seq),
+            Self::SessionExecutionResumed(value) => Some(value.durable.seq),
             Self::SessionInstructionsUpdated(value) => Some(value.durable.seq),
             Self::SessionSynthetic(value) => Some(value.durable.seq),
             Self::SessionSkillActivated(value) => Some(value.durable.seq),
@@ -10787,7 +10953,6 @@ impl V2Event {
             Self::SessionRevertCommitted(value) => Some(value.durable.seq),
             Self::WorktreeResolved(value) => Some(value.durable.seq),
             Self::LocationShutdown(_)
-            | Self::ModelsDevRefreshed(_)
             | Self::CredentialUpdated(_)
             | Self::CredentialSwitched(_)
             | Self::IntegrationUpdated(_)
@@ -10834,8 +10999,6 @@ impl V2Event {
             | Self::TuiCommandExecute(_)
             | Self::TuiToastShow(_)
             | Self::TuiSessionSelect(_)
-            | Self::InstallationUpdated(_)
-            | Self::InstallationUpdateAvailable(_)
             | Self::VcsBranchUpdated(_)
             | Self::McpStatusChanged(_)
             | Self::McpResourcesChanged(_)
@@ -10872,6 +11035,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(value) => Some(value.durable.version),
             Self::SessionExecutionFailed(value) => Some(value.durable.version),
             Self::SessionExecutionInterrupted(value) => Some(value.durable.version),
+            Self::SessionExecutionPaused(value) => Some(value.durable.version),
+            Self::SessionExecutionResumed(value) => Some(value.durable.version),
             Self::SessionInstructionsUpdated(value) => Some(value.durable.version),
             Self::SessionSynthetic(value) => Some(value.durable.version),
             Self::SessionSkillActivated(value) => Some(value.durable.version),
@@ -10901,7 +11066,6 @@ impl V2Event {
             Self::SessionRevertCommitted(value) => Some(value.durable.version),
             Self::WorktreeResolved(value) => Some(value.durable.version),
             Self::LocationShutdown(_)
-            | Self::ModelsDevRefreshed(_)
             | Self::CredentialUpdated(_)
             | Self::CredentialSwitched(_)
             | Self::IntegrationUpdated(_)
@@ -10948,8 +11112,6 @@ impl V2Event {
             | Self::TuiCommandExecute(_)
             | Self::TuiToastShow(_)
             | Self::TuiSessionSelect(_)
-            | Self::InstallationUpdated(_)
-            | Self::InstallationUpdateAvailable(_)
             | Self::VcsBranchUpdated(_)
             | Self::McpStatusChanged(_)
             | Self::McpResourcesChanged(_)
@@ -10969,7 +11131,6 @@ impl V2Event {
 #[repr(u8)]
 pub enum EventKind {
     LocationShutdown,
-    ModelsDevRefreshed,
     CredentialUpdated,
     CredentialSwitched,
     IntegrationUpdated,
@@ -10997,6 +11158,8 @@ pub enum EventKind {
     SessionExecutionSucceeded,
     SessionExecutionFailed,
     SessionExecutionInterrupted,
+    SessionExecutionPaused,
+    SessionExecutionResumed,
     SessionInstructionsUpdated,
     SessionSynthetic,
     SessionSkillActivated,
@@ -11064,8 +11227,6 @@ pub enum EventKind {
     TuiCommandExecute,
     TuiToastShow,
     TuiSessionSelect,
-    InstallationUpdated,
-    InstallationUpdateAvailable,
     VcsBranchUpdated,
     McpStatusChanged,
     McpResourcesChanged,
@@ -11080,13 +11241,12 @@ pub enum EventKind {
 
 impl EventKind {
     /// How many kinds there are, `Unknown` included.
-    pub const COUNT: usize = 108;
+    pub const COUNT: usize = 107;
 
     /// The kind an event whose `type` is `tag` decodes to.
     pub fn from_tag(tag: &str) -> Self {
         match tag {
             "location.shutdown" => Self::LocationShutdown,
-            "models-dev.refreshed" => Self::ModelsDevRefreshed,
             "credential.updated" => Self::CredentialUpdated,
             "credential.switched" => Self::CredentialSwitched,
             "integration.updated" => Self::IntegrationUpdated,
@@ -11114,6 +11274,8 @@ impl EventKind {
             "session.execution.succeeded" => Self::SessionExecutionSucceeded,
             "session.execution.failed" => Self::SessionExecutionFailed,
             "session.execution.interrupted" => Self::SessionExecutionInterrupted,
+            "session.execution.paused" => Self::SessionExecutionPaused,
+            "session.execution.resumed" => Self::SessionExecutionResumed,
             "session.instructions.updated" => Self::SessionInstructionsUpdated,
             "session.synthetic" => Self::SessionSynthetic,
             "session.skill.activated" => Self::SessionSkillActivated,
@@ -11181,8 +11343,6 @@ impl EventKind {
             "tui.command.execute" => Self::TuiCommandExecute,
             "tui.toast.show" => Self::TuiToastShow,
             "tui.session.select" => Self::TuiSessionSelect,
-            "installation.updated" => Self::InstallationUpdated,
-            "installation.update-available" => Self::InstallationUpdateAvailable,
             "vcs.branch.updated" => Self::VcsBranchUpdated,
             "mcp.status.changed" => Self::McpStatusChanged,
             "mcp.resources.changed" => Self::McpResourcesChanged,
@@ -11207,7 +11367,6 @@ impl V2Event {
     pub fn kind(&self) -> EventKind {
         match self {
             Self::LocationShutdown(_) => EventKind::LocationShutdown,
-            Self::ModelsDevRefreshed(_) => EventKind::ModelsDevRefreshed,
             Self::CredentialUpdated(_) => EventKind::CredentialUpdated,
             Self::CredentialSwitched(_) => EventKind::CredentialSwitched,
             Self::IntegrationUpdated(_) => EventKind::IntegrationUpdated,
@@ -11235,6 +11394,8 @@ impl V2Event {
             Self::SessionExecutionSucceeded(_) => EventKind::SessionExecutionSucceeded,
             Self::SessionExecutionFailed(_) => EventKind::SessionExecutionFailed,
             Self::SessionExecutionInterrupted(_) => EventKind::SessionExecutionInterrupted,
+            Self::SessionExecutionPaused(_) => EventKind::SessionExecutionPaused,
+            Self::SessionExecutionResumed(_) => EventKind::SessionExecutionResumed,
             Self::SessionInstructionsUpdated(_) => EventKind::SessionInstructionsUpdated,
             Self::SessionSynthetic(_) => EventKind::SessionSynthetic,
             Self::SessionSkillActivated(_) => EventKind::SessionSkillActivated,
@@ -11302,8 +11463,6 @@ impl V2Event {
             Self::TuiCommandExecute(_) => EventKind::TuiCommandExecute,
             Self::TuiToastShow(_) => EventKind::TuiToastShow,
             Self::TuiSessionSelect(_) => EventKind::TuiSessionSelect,
-            Self::InstallationUpdated(_) => EventKind::InstallationUpdated,
-            Self::InstallationUpdateAvailable(_) => EventKind::InstallationUpdateAvailable,
             Self::VcsBranchUpdated(_) => EventKind::VcsBranchUpdated,
             Self::McpStatusChanged(_) => EventKind::McpStatusChanged,
             Self::McpResourcesChanged(_) => EventKind::McpResourcesChanged,
@@ -13572,14 +13731,6 @@ impl ConfigEntryDocumentInfoModel {
 }
 
 literal_enum! {
-ConfigEntryDocumentInfoUpdate {
-    Disable => "disable",
-    Notify => "notify",
-    Auto => "auto",
-}
-}
-
-literal_enum! {
 ConfigEntryDocumentInfoShare {
     Manual => "manual",
     Auto => "auto",
@@ -13990,6 +14141,28 @@ impl ConfigEntryDocumentInfoPluginsItem {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ConfigWorktree {
     pub directory: String,
+}
+
+literal_enum! {
+/// `ConfigHalo.Color`
+ConfigHaloColor {
+    Red => "red",
+    Blue => "blue",
+    Green => "green",
+    White => "white",
+    Yellow => "yellow",
+    Cyan => "cyan",
+    Magenta => "magenta",
+    Violet => "violet",
+}
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ConfigEntryDocumentInfoHalo {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<ConfigHaloColor>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -14456,11 +14629,17 @@ pub struct ConfigEntryDocumentInfoExperimental {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub env_secrets: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_pause: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub video_generate: Option<ConfigEntryDocumentInfoExperimentalVideoGenerate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub part_rows: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_generate: Option<ConfigEntryDocumentInfoExperimentalVideoGenerate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocr_document: Option<ConfigEntryDocumentInfoExperimentalVideoGenerate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub embedding: Option<ConfigEntryDocumentInfoExperimentalVideoGenerate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subagent_depth: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -14481,8 +14660,6 @@ pub struct ConfigEntryDocumentInfo {
     pub model: Option<ConfigEntryDocumentInfoModel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_agent: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub update: Option<ConfigEntryDocumentInfoUpdate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub share: Option<ConfigEntryDocumentInfoShare>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -14529,6 +14706,8 @@ pub struct ConfigEntryDocumentInfo {
     pub plugins: Option<Vec<ConfigEntryDocumentInfoPluginsItem>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worktree: Option<ConfigWorktree>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub halo: Option<ConfigEntryDocumentInfoHalo>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub warming: Option<ConfigEntryDocumentInfoWarming>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -14623,6 +14802,7 @@ pub struct ExperimentalConfigUpdateInput {
     pub shell: Option<Option<String>>,
     pub agents: Option<IndexMap<String, ExperimentalConfigUpdateInputAgentsValue>>,
     pub experimental: Option<ExperimentalConfigUpdateInputExperimental>,
+    pub halo: Option<Option<ConfigEntryDocumentInfoHalo>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -15439,20 +15619,18 @@ pub mod tag {
         Expired = "expired", External = "external", Failed = "failed", File = "file",
         FilesystemChanged = "filesystem.changed", FormCancelled = "form.cancelled", FormCreated = "form.created",
         FormReplied = "form.replied", Git = "git", Idle = "idle", Image = "image", Incompatible = "incompatible",
-        Inline = "inline", InstallationUpdateAvailable = "installation.update-available",
-        InstallationUpdated = "installation.updated", Integer = "integer", IntegrationUpdated = "integration.updated",
-        Iroh = "iroh", Json = "json", Key = "key", Local = "local", LocationShutdown = "location.shutdown",
+        Inline = "inline", Integer = "integer", IntegrationUpdated = "integration.updated", Iroh = "iroh",
+        Json = "json", Key = "key", Local = "local", LocationShutdown = "location.shutdown",
         LocationSwitched = "location-switched", LogSynced = "log.synced", McpResourcesChanged = "mcp.resources.changed",
         McpStatusChanged = "mcp.status.changed", ModelSwitched = "model-switched", ModelUpdated = "model.updated",
-        ModelsDevRefreshed = "models-dev.refreshed", Move = "move", Multiselect = "multiselect", Native = "native",
-        NeedsAuth = "needs_auth", None = "none", Number = "number", Oauth = "oauth", Offline = "offline", Oidc = "oidc",
-        Online = "online", Package = "package", Pending = "pending", PermissionAsked = "permission.asked",
-        PermissionReplied = "permission.replied", PersistentPtyAdded = "persistent-pty.added",
-        PersistentPtyRemoved = "persistent-pty.removed", PersistentPtyUpdated = "persistent-pty.updated",
-        PluginUpdated = "plugin.updated", Predicate = "predicate", ProjectUpdated = "project.updated",
-        Prompt = "prompt", ProtocolError = "protocol-error", ProtocolMismatch = "protocol-mismatch",
-        ProviderUpdated = "provider.updated", PtyCreated = "pty.created", PtyDeleted = "pty.deleted",
-        PtyExited = "pty.exited", PtyUpdated = "pty.updated", Reasoning = "reasoning",
+        Move = "move", Multiselect = "multiselect", Native = "native", NeedsAuth = "needs_auth", None = "none",
+        Number = "number", Oauth = "oauth", Offline = "offline", Oidc = "oidc", Online = "online", Package = "package",
+        Pending = "pending", PermissionAsked = "permission.asked", PermissionReplied = "permission.replied",
+        PersistentPtyAdded = "persistent-pty.added", PersistentPtyRemoved = "persistent-pty.removed",
+        PersistentPtyUpdated = "persistent-pty.updated", PluginUpdated = "plugin.updated", Predicate = "predicate",
+        ProjectUpdated = "project.updated", Prompt = "prompt", ProtocolError = "protocol-error",
+        ProtocolMismatch = "protocol-mismatch", ProviderUpdated = "provider.updated", PtyCreated = "pty.created",
+        PtyDeleted = "pty.deleted", PtyExited = "pty.exited", PtyUpdated = "pty.updated", Reasoning = "reasoning",
         ReferenceUpdated = "reference.updated", Remote = "remote", Retry = "retry", Running = "running",
         Score = "score", Sdk = "sdk", ServerConnected = "server.connected",
         SessionAgentSelected = "session.agent.selected", SessionArchived = "session.archived",
@@ -15461,6 +15639,7 @@ pub mod tag {
         SessionCreated = "session.created", SessionDeleted = "session.deleted",
         SessionExecutionFailed = "session.execution.failed",
         SessionExecutionInterrupted = "session.execution.interrupted",
+        SessionExecutionPaused = "session.execution.paused", SessionExecutionResumed = "session.execution.resumed",
         SessionExecutionStarted = "session.execution.started",
         SessionExecutionSucceeded = "session.execution.succeeded", SessionForked = "session.forked",
         SessionIdle = "session.idle", SessionInboxCancelled = "session.inbox.cancelled",

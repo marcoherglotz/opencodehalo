@@ -32,6 +32,7 @@ impl Client {
     endpoint!(" `POST /api/plugin/check` (`check`)", plugin_check, plugin_check_call, json, PluginCheckOutput, input: PluginCheckInput);
     endpoint!(" `POST /api/plugin/update` (`update`)", plugin_update, plugin_update_call, empty, (), input: PluginUpdateInput);
     endpoint!(" `GET /api/session` (`list`)", session_list, session_list_call, json, SessionListOutput, input: SessionListInput);
+    endpoint!(" `GET /api/session/search` (`searchContent`)", session_search_content, session_search_content_call, data, SessionSearchContentOutput, input: SessionSearchContentInput);
     endpoint!(" `POST /api/session` (`create`)", session_create, session_create_call, data, SessionCreateOutput, input: SessionCreateInput);
     endpoint!(" `GET /api/session/active` (`active`)", session_active, session_active_call, data, SessionActiveOutput);
     endpoint!(" `GET /api/session/:sessionID` (`get`)", session_get, session_get_call, data, SessionGetOutput, input: SessionGetInput);
@@ -70,6 +71,8 @@ impl Client {
     endpoint!(" `GET /api/experimental/session/:sessionID/export` (`export`)", experimental_session_export, experimental_session_export_call, data, ExperimentalSessionExportOutput, input: ExperimentalSessionExportInput);
     endpoint!(" `POST /api/experimental/session/:sessionID/skill` (`skill`)", experimental_session_skill, experimental_session_skill_call, empty, (), input: ExperimentalSessionSkillInput);
     endpoint!(" `POST /api/experimental/session/:sessionID/wait` (`wait`)", experimental_session_wait, experimental_session_wait_call, empty, (), input: ExperimentalSessionWaitInput);
+    endpoint!(" `POST /api/experimental/session/:sessionID/pause` (`pause`)", experimental_session_pause, experimental_session_pause_call, json, ExperimentalSessionPauseOutput, input: ExperimentalSessionPauseInput);
+    endpoint!(" `POST /api/experimental/session/:sessionID/resume` (`resume`)", experimental_session_resume, experimental_session_resume_call, json, ExperimentalSessionResumeOutput, input: ExperimentalSessionResumeInput);
     endpoint!(" `GET /api/experimental/session/:sessionID/context/usage` (`contextUsage`)", experimental_session_context_usage, experimental_session_context_usage_call, data, ExperimentalSessionContextUsageOutput, input: ExperimentalSessionContextUsageInput);
     endpoint!(" `GET /api/experimental/session/:sessionID/context/raw` (`contextRaw`)", experimental_session_context_raw, experimental_session_context_raw_call, data, ExperimentalSessionContextRawOutput, input: ExperimentalSessionContextRawInput);
     endpoint!(" `GET /api/experimental/session/:sessionID/instructions/entries` (`instructions.entry.list`)", experimental_session_instructions_entry_list, experimental_session_instructions_entry_list_call, data, ExperimentalSessionInstructionsEntryListOutput, input: ExperimentalSessionInstructionsEntryListInput);
@@ -81,6 +84,8 @@ impl Client {
     endpoint!(" `GET /api/model/default` (`default`)", model_default, model_default_call, json, ModelDefaultOutput, input: ModelDefaultInput);
     endpoint!(" `POST /api/experimental/generate/text` (`text`)", experimental_generate_text, experimental_generate_text_call, data, ExperimentalGenerateTextOutput, input: ExperimentalGenerateTextInput);
     endpoint!(" `POST /api/experimental/generate/image` (`image`)", experimental_generate_image, experimental_generate_image_call, data, ExperimentalGenerateImageOutput, input: ExperimentalGenerateImageInput);
+    endpoint!(" `POST /api/experimental/generate/speech` (`speech`)", experimental_generate_speech, experimental_generate_speech_call, data, ExperimentalGenerateSpeechOutput, input: ExperimentalGenerateSpeechInput);
+    endpoint!(" `POST /api/experimental/generate/transcription` (`transcription`)", experimental_generate_transcription, experimental_generate_transcription_call, data, ExperimentalGenerateTranscriptionOutput, input: ExperimentalGenerateTranscriptionInput);
     endpoint!(" `POST /api/experimental/generate/video` (`video.create`)", experimental_generate_video_create, experimental_generate_video_create_call, data, ExperimentalGenerateVideoCreateOutput, input: ExperimentalGenerateVideoCreateInput);
     endpoint!(" `GET /api/experimental/generate/video/:id` (`video.get`)", experimental_generate_video_get, experimental_generate_video_get_call, data, ExperimentalGenerateVideoGetOutput, input: ExperimentalGenerateVideoGetInput);
     endpoint!(" `POST /api/experimental/generate/decisions` (`decisions`)", experimental_generate_decisions, experimental_generate_decisions_call, data, ExperimentalGenerateDecisionsOutput, input: ExperimentalGenerateDecisionsInput);

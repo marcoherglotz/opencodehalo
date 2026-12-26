@@ -131,6 +131,25 @@ pub fn session_list(input: &SessionListInput) -> Call<SessionListOutput> {
     call
 }
 
+/// `GET /api/session/search` (`searchContent`)
+pub fn session_search_content(input: &SessionSearchContentInput) -> Call<SessionSearchContentOutput> {
+    let mut call = Call::new("GET", "/api/session/search".to_owned(), Reply::Data, 200, &[400, 401, 503]);
+    call.query("query", &input.query);
+    if let Some(value) = &input.limit {
+        call.query("limit", value);
+    }
+    if let Some(value) = &input.project {
+        call.query("project", value);
+    }
+    if let Some(value) = &input.directory {
+        call.query("directory", value);
+    }
+    if let Some(value) = &input.archived {
+        call.query("archived", value);
+    }
+    call
+}
+
 /// `POST /api/session` (`create`)
 pub fn session_create(input: &SessionCreateInput) -> Call<SessionCreateOutput> {
     let mut call = Call::new("POST", "/api/session".to_owned(), Reply::Data, 200, &[400, 401, 404]);
@@ -579,6 +598,20 @@ pub fn experimental_session_wait(input: &ExperimentalSessionWaitInput) -> Call<(
     call
 }
 
+/// `POST /api/experimental/session/:sessionID/pause` (`pause`)
+pub fn experimental_session_pause(input: &ExperimentalSessionPauseInput) -> Call<ExperimentalSessionPauseOutput> {
+    let mut call = Call::new("POST", String::new(), Reply::Json, 200, &[400, 401, 404]);
+    call.path = format!("/api/experimental/session/{}/pause", call.param(&input.session_id));
+    call
+}
+
+/// `POST /api/experimental/session/:sessionID/resume` (`resume`)
+pub fn experimental_session_resume(input: &ExperimentalSessionResumeInput) -> Call<ExperimentalSessionResumeOutput> {
+    let mut call = Call::new("POST", String::new(), Reply::Json, 200, &[400, 401, 404]);
+    call.path = format!("/api/experimental/session/{}/resume", call.param(&input.session_id));
+    call
+}
+
 /// `GET /api/experimental/session/:sessionID/context/usage` (`contextUsage`)
 pub fn experimental_session_context_usage(
     input: &ExperimentalSessionContextUsageInput,
@@ -734,6 +767,62 @@ pub fn experimental_generate_image(input: &ExperimentalGenerateImageInput) -> Ca
     }
     if let Some(value) = &input.resolution {
         call.field("resolution", value);
+    }
+    call
+}
+
+/// `POST /api/experimental/generate/speech` (`speech`)
+pub fn experimental_generate_speech(input: &ExperimentalGenerateSpeechInput) -> Call<ExperimentalGenerateSpeechOutput> {
+    let mut call = Call::new(
+        "POST",
+        "/api/experimental/generate/speech".to_owned(),
+        Reply::Data,
+        200,
+        &[400, 401, 404, 422, 502, 503],
+    );
+    call.object();
+    call.field("model", &input.model);
+    call.field("text", &input.text);
+    if let Some(value) = &input.voice {
+        call.field("voice", value);
+    }
+    if let Some(value) = &input.format {
+        call.field("format", value);
+    }
+    if let Some(value) = &input.language {
+        call.field("language", value);
+    }
+    if let Some(value) = &input.instructions {
+        call.field("instructions", value);
+    }
+    if let Some(value) = &input.speed {
+        call.field("speed", value);
+    }
+    call
+}
+
+/// `POST /api/experimental/generate/transcription` (`transcription`)
+pub fn experimental_generate_transcription(
+    input: &ExperimentalGenerateTranscriptionInput,
+) -> Call<ExperimentalGenerateTranscriptionOutput> {
+    let mut call = Call::new(
+        "POST",
+        "/api/experimental/generate/transcription".to_owned(),
+        Reply::Data,
+        200,
+        &[400, 401, 404, 422, 502, 503],
+    );
+    call.object();
+    call.field("model", &input.model);
+    call.field("audio", &input.audio);
+    if let Some(value) = &input.language {
+        call.field("language", value);
+    }
+    if let Some(value) = &input.prompt {
+        call.field("prompt", value);
+    }
+    if let Some(value) = &input.timestamps {
+        call.field("timestamps", value);
     }
     call
 }
@@ -2454,6 +2543,9 @@ pub fn experimental_config_update(input: &ExperimentalConfigUpdateInput) -> Call
     if let Some(value) = &input.experimental {
         call.field("experimental", value);
     }
+    if let Some(value) = &input.halo {
+        call.field("halo", value);
+    }
     call
 }
 
@@ -2502,6 +2594,16 @@ pub fn probe(name: &str, input: &serde_json::Value) -> Option<Result<Call<serde_
                 project: field(input, "project")?,
                 subpath: field(input, "subpath")?,
                 cursor: field(input, "cursor")?,
+            })
+            .cast())
+        })()),
+        "session.searchContent" => Some((|| {
+            Ok(session_search_content(&SessionSearchContentInput {
+                query: field(input, "query")?,
+                limit: field(input, "limit")?,
+                project: field(input, "project")?,
+                directory: field(input, "directory")?,
+                archived: field(input, "archived")?,
             })
             .cast())
         })()),
@@ -2773,6 +2875,14 @@ pub fn probe(name: &str, input: &serde_json::Value) -> Option<Result<Call<serde_
             Ok(experimental_session_wait(&ExperimentalSessionWaitInput { session_id: field(input, "sessionID")? })
                 .cast())
         })()),
+        "experimental.session.pause" => Some((|| {
+            Ok(experimental_session_pause(&ExperimentalSessionPauseInput { session_id: field(input, "sessionID")? })
+                .cast())
+        })()),
+        "experimental.session.resume" => Some((|| {
+            Ok(experimental_session_resume(&ExperimentalSessionResumeInput { session_id: field(input, "sessionID")? })
+                .cast())
+        })()),
         "experimental.session.contextUsage" => Some((|| {
             Ok(experimental_session_context_usage(&ExperimentalSessionContextUsageInput {
                 session_id: field(input, "sessionID")?,
@@ -2849,6 +2959,28 @@ pub fn probe(name: &str, input: &serde_json::Value) -> Option<Result<Call<serde_
                 n: field(input, "n")?,
                 aspect: field(input, "aspect")?,
                 resolution: field(input, "resolution")?,
+            })
+            .cast())
+        })()),
+        "experimental.generate.speech" => Some((|| {
+            Ok(experimental_generate_speech(&ExperimentalGenerateSpeechInput {
+                model: field(input, "model")?,
+                text: field(input, "text")?,
+                voice: field(input, "voice")?,
+                format: field(input, "format")?,
+                language: field(input, "language")?,
+                instructions: field(input, "instructions")?,
+                speed: field(input, "speed")?,
+            })
+            .cast())
+        })()),
+        "experimental.generate.transcription" => Some((|| {
+            Ok(experimental_generate_transcription(&ExperimentalGenerateTranscriptionInput {
+                model: field(input, "model")?,
+                audio: field(input, "audio")?,
+                language: field(input, "language")?,
+                prompt: field(input, "prompt")?,
+                timestamps: field(input, "timestamps")?,
             })
             .cast())
         })()),
@@ -3698,6 +3830,7 @@ pub fn probe(name: &str, input: &serde_json::Value) -> Option<Result<Call<serde_
                 shell: field(input, "shell")?,
                 agents: field(input, "agents")?,
                 experimental: field(input, "experimental")?,
+                halo: field(input, "halo")?,
             })
             .cast())
         })()),

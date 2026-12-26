@@ -82,6 +82,7 @@ pub const KEYBIND_NAMES: &[&str] = &[
     "session.share",
     "session.unshare",
     "session.interrupt",
+    "session.resume",
     "session.background",
     "session.compact",
     "session.aside",
