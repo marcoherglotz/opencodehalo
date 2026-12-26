@@ -24,6 +24,34 @@ Body:
 
 Returns: `GenerateImageResponse`
 
+## POST /api/experimental/generate/speech (experimental)
+
+Turn text into audio with a speech model using the server's base configuration and return the audio as base64. Stateless: nothing is stored.
+
+Body:
+- `model: Model.Ref`
+- `text: string`
+- `voice?: string | { id: string }`
+- `format?: string`
+- `language?: string`
+- `instructions?: string`
+- `speed?: number`
+
+Returns: `GenerateSpeechResponse`
+
+## POST /api/experimental/generate/transcription (experimental)
+
+Transcribe base64 audio with a transcription model using the server's base configuration. Stateless: nothing is stored.
+
+Body:
+- `model: Model.Ref`
+- `audio: Generate.AudioFile`
+- `language?: string`
+- `prompt?: string`
+- `timestamps?: "none" | "segment" | "word"`
+
+Returns: `GenerateTranscriptionResponse`
+
 ## POST /api/experimental/generate/video (experimental)
 
 Submit a video job to a video model using the server's base configuration and return its ID once the provider accepted it. The server polls the job and stores the finished videos as blobs; read the job with GET /api/experimental/generate/video/:id and the video with GET /api/experimental/blob/:blobID/content.
@@ -66,6 +94,7 @@ Returns: `GenerateDecisionsResponse`
 - `Blob.Info`: `Blob.Image | Blob.Video | Blob.Audio | Blob.File`
 - `Blob.Size`: `{ width: number; height: number }` Display size in pixels, rotation applied, read from the bytes when stored
 - `Blob.Video`: `{ type: "video"; id: string; sessionID?: string; mime: string; bytes: number; name?: string; metadata?: Record<string, unknown>; time: { created, updated }; size?: Blob.Size; durationMs?: number }`
+- `Generate.AudioFile`: `{ data: string; mime: string; name?: string }`
 - `Generate.ChoiceAnswer`: `{ type: "choice"; name: string; choice: Generate.ChoiceValue; probabilities: { value, probability }[]; confidence: number }`
 - `Generate.ChoiceQuestion`: `{ type: "choice"; name: string; instructions: string; choices: { value, description }[] }` Pick one value from a fixed set
 - `Generate.ChoiceValue`: `string | boolean` Choice values are typed: true and "true" are different values
@@ -86,6 +115,8 @@ Returns: `GenerateDecisionsResponse`
 - `Generate.PredicateQuestion`: `{ type: "predicate"; name: string; instructions: string; criteria?: { true, false } }` The probability that a statement is true
 - `Generate.ScoreAnswer`: `{ type: "score"; name: string; score: number; probabilities: { value, label, probability }[]; confidence: number }`
 - `Generate.ScoreQuestion`: `{ type: "score"; name: string; instructions: string; levels: { label, description }[] }` Place the input on ordered levels, lowest first
+- `Generate.SpeechResult`: `{ audio: Generate.File; timestamps?: { text, startSeconds, endSeconds }[] }`
+- `Generate.TranscriptionResult`: `{ text: string; segments?: { text, startSeconds, endSeconds, speaker, confidence }[]; language?: string; durationSeconds?: number }`
 - `Generate.Usage`: `{ input?: number; output?: number }` Token counts, when the provider reports them
 - `Generate.VideoAspect`: `string | "auto"` Aspect ratio as width:height, or auto to follow the start image
 - `Generate.VideoCompleted`: `{ id: string; status: "completed"; blobs: Blob.Info[] }`
@@ -95,7 +126,9 @@ Returns: `GenerateDecisionsResponse`
 - `Generate.VideoRunning`: `{ id: string; status: "running" }`
 - `GenerateDecisionsResponse`: `{ data: Generate.DecisionResult }`
 - `GenerateImageResponse`: `{ data: Generate.ImageResult }`
+- `GenerateSpeechResponse`: `{ data: Generate.SpeechResult }`
 - `GenerateTextResponse`: `{ data: { text } }`
+- `GenerateTranscriptionResponse`: `{ data: Generate.TranscriptionResult }`
 - `GenerateVideoCreateResponse`: `{ data: Generate.VideoRunning }`
 - `GenerateVideoGetResponse`: `{ data: Generate.VideoJob }`
 - `Model.Ref`: `{ id: string; providerID: string; variant?: string }`
