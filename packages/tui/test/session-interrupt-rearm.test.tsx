@@ -31,6 +31,10 @@ test("an escape armed during one run does not interrupt the next run", async () 
       if (url.pathname === `/api/session/${session.id}/inbox`) return json({ data: [] })
       if (url.pathname === `/api/session/${session.id}/permission`) return json({ data: [] })
       if (url.pathname === `/api/session/${session.id}/message`) return json({ data: [ask], cursor: {} })
+      // The first escape holds the session at the next step boundary; only the second one
+      // within the window stops it outright (see the mini pause escalation in prompt/index).
+      if (url.pathname === `/api/experimental/session/${session.id}/pause` && request.method === "POST")
+        return json({ paused: true })
       if (url.pathname === `/api/session/${session.id}/interrupt` && request.method === "POST") {
         interrupts++
         return json({ interrupted: false })
