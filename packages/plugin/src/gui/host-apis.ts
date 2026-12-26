@@ -1141,6 +1141,13 @@ export interface System {
    * @param url - The URL to open.
    */
   openExternal(url: string): void
+  /**
+   * Opens the platform's folder dialog and returns the chosen folder.
+   *
+   * @param options - `title` names the dialog; omit it for the platform's default title.
+   * @returns The chosen folder, or null when the user cancels or no server offers a picker.
+   */
+  pickDirectory(options?: { readonly title?: string }): Promise<string | null>
 }
 
 /** Desktop-only abilities; `ctx.desktop` is undefined on the web. */

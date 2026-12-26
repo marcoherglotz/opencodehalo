@@ -113,7 +113,13 @@ const appearance: Appearance = { font: () => "monospace", mode: () => "light" }
 
 const router: Router = { routing: () => false, path: () => "/" }
 
-const keybinds: Keybinds = { keybind: () => [], keys: (bind) => bind.split("+"), matches: () => false, set: () => undefined, clear: () => undefined }
+const keybinds: Keybinds = {
+  keybind: () => [],
+  keys: (bind) => bind.split("+"),
+  matches: () => false,
+  set: () => undefined,
+  clear: () => undefined,
+}
 
 const servers: Servers = { list: () => [], get: () => undefined }
 
@@ -134,7 +140,12 @@ function fakeApis(storage: (plugin: string) => Storage): HostApiFactories {
     screen: () => ({ current: () => undefined }),
     layout: () => layout,
     storage,
-    system: () => ({ copy: async () => {}, save: async () => false, openExternal() {} }),
+    system: () => ({
+      copy: async () => {},
+      save: async () => false,
+      openExternal() {},
+      pickDirectory: async () => null,
+    }),
     embeds: () => ({ View: () => null, capture: async () => undefined }),
     toast: () => ({ show: () => ({ dismiss() {} }) }),
     tabs: () => ({ list: () => [], open() {}, focus() {}, move() {}, close() {} }),
@@ -411,6 +422,7 @@ function standIn(overrides: Partial<Interface>): Interface {
     resetKeybind: () => undefined,
     servers: () => ["local"],
     server: () => undefined,
+    pickDirectory: async () => null,
     ...overrides,
   }
 }
