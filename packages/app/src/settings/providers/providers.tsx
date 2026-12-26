@@ -13,6 +13,7 @@ import { formatServerError } from "@/runtime/server/errors"
 import { DialogConnectProvider, useProviderConnectController } from "@/providers/connect/dialog"
 import { ProviderModelIcon } from "@/providers/models/provider-group"
 import { SettingsList } from "@/settings/list"
+import { SettingsGoUsage } from "./go-usage"
 import {
   availableProviders,
   connectedProviders,
@@ -284,6 +285,9 @@ export const SettingsProviders: Component<{
                         <Badge>{type(item)}</Badge>
                       </div>
                     </div>
+                    <Show when={item.id === "opencode-go"}>
+                      <SettingsGoUsage directory={props.directory} />
+                    </Show>
                     <Show
                       when={canDisconnect(item)}
                       fallback={
