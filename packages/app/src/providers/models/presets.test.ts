@@ -47,8 +47,8 @@ describe("presets", () => {
       until: "2026-12-14",
     })
     expect(offerOf(model("openai", 6))).toBeUndefined()
-    // A paid model at 0 elsewhere is a model without a price, not an offer.
-    expect(offerOf(model("acme", 0))).toBeUndefined()
+    // The fork's isFreeModel has no provider gate: any model without a price is on offer.
+    expect(offerOf(model("acme", 0))).toEqual({ free: true, off: 1 })
   })
 
   test("a search can ask for what's on offer, alone or with a model's name", () => {
