@@ -43,13 +43,14 @@ describe("server persistence schema", () => {
     expect(state).toEqual({
       list: [
         { type: "http", http: { url: "http://localhost:4096" } },
-        { type: "http", http: { url: "https://flat.example", password: "first" } },
+        // The fork's schema keeps the basic-auth username: a renamed server needs it to sign back in.
+        { type: "http", http: { url: "https://flat.example", username: "legacy", password: "first" } },
         {
           type: "http",
           displayName: "Remote",
           label: "Production",
           authToken: true,
-          http: { url: "https://nested.example", password: "second" },
+          http: { url: "https://nested.example", username: "legacy", password: "second" },
         },
       ],
       hidden: {},

@@ -10,17 +10,17 @@ import {
 
 test.each([
   [btoa("opencode:secret"), { password: "secret" }],
-  [btoa("legacy:secret:with:colons"), { password: "secret:with:colons" }],
+  [btoa("legacy:secret:with:colons"), { username: "legacy", password: "secret:with:colons" }],
   [btoa(":secret"), { password: "secret" }],
   ["not base64", undefined],
   [btoa("missing-separator"), undefined],
-])("authFromToken(%p) extracts only the password", (token, expected) => {
+])("authFromToken(%p) extracts the password and keeps a non-default username", (token, expected) => {
   expect(authFromToken(token)).toEqual(expected)
 })
 
-test("authTokenFromCredentials ignores usernames in legacy saved credentials", () => {
+test("authTokenFromCredentials keeps a saved username", () => {
   const credentials = { username: "legacy", password: "secret" }
-  expect(authTokenFromCredentials(credentials)).toBe(btoa("opencode:secret"))
+  expect(authTokenFromCredentials(credentials)).toBe(btoa("legacy:secret"))
 })
 
 test("fileStreamUrl never puts a credential in a media URL", () => {

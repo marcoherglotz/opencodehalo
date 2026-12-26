@@ -35,7 +35,8 @@ const synced = (conn: ServerConnection.Http): ServerControllersEvent<Ctx> => ({
 const rejected = (password: string): ServerControllersEvent<Ctx> => ({
   type: "health.reported",
   key,
-  auth: `${url}\n${password}`,
+  // endpointCredentials joins url, username and password with newlines; an empty username stays an empty line.
+  auth: `${url}\n\n${password}`,
   result: { type: "unauthorized" },
 })
 
@@ -126,7 +127,7 @@ test("a contributed server has credentials to check only while it is ready", () 
   expect(serverCredentials(plugin({ type: "auth" }))).toEqual({ controller: "", auth: undefined })
   expect(serverCredentials(plugin({ type: "ready", http: { url, password: "pw" } }))).toEqual({
     controller: "",
-    auth: `${url}\npw`,
+    auth: `${url}\n\npw`,
   })
 })
 

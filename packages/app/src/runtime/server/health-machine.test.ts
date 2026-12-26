@@ -81,7 +81,7 @@ test("a probe that a retry replaced never reaches the listener", () => {
   const retried = replay([synced(endpoint("s", "pw1")), { type: "retry.requested", resolve: () => {} }])
   const current = transitionServerHealth(retried.state, answered("s", 2, { type: "healthy" }))
   expect(notified(current.effects)).toEqual([
-    { type: "notify.probe", probe: { key: key("s"), auth: "http://s\npw1", result: { type: "healthy" } } },
+    { type: "notify.probe", probe: { key: key("s"), auth: "http://s\n\npw1", result: { type: "healthy" } } },
   ])
 
   // The replaced probe answers 401 late: it neither signs the server out nor changes its health.
