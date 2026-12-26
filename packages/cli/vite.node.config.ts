@@ -17,7 +17,6 @@ function rawTextPlugin(): Plugin {
     // .md only ever worked without it because .md is not a known asset type.
     enforce: "pre",
     async load(id) {
-      if (modelsSnapshot && /models-dev[/\\]bundled\.[jt]s$/.test(id)) return modelsSnapshot
       if (!id.endsWith(".md") && !id.endsWith(".txt")) return
       return `export default ${JSON.stringify(await readFile(id, "utf8"))}`
     },
