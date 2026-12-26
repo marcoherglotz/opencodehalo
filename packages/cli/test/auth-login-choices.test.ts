@@ -28,16 +28,18 @@ test("groups the CLI choices like /connect while keeping stable login IDs", () =
       integration({ id: "unused", name: "Unused", methods: [{ type: "env", names: ["UNUSED_KEY"] }] }),
     ]),
   ).toEqual([
+    // The fork keeps no integration priority map, so MCP comes first and everything else
+    // lands in Services, alphabetically by name.
     { value: "github", label: "GitHub", category: "MCP", connected: false },
     { value: "linear", label: "Linear", category: "MCP", connected: false },
-    { value: "opencode-go", label: "OpenCode Go", category: "Popular", connected: true },
-    { value: "opencode", label: "OpenCode Console", category: "Popular", connected: false },
-    { value: "google-ai-plan", label: "Google AI Ultra plan", category: "Popular", connected: false },
-    { value: "openai", label: "OpenAI", category: "Popular", connected: false },
-    { value: "anthropic", label: "Anthropic", category: "Popular", connected: false },
-    { value: "claude-agent", label: "Claude Agent", category: "Popular", connected: false },
-    { value: "github-copilot", label: "GitHub Copilot", category: "Popular", connected: false },
+    { value: "anthropic", label: "Anthropic", category: "Services", connected: false },
+    { value: "claude-agent", label: "Claude Agent", category: "Services", connected: false },
+    { value: "github-copilot", label: "GitHub Copilot", category: "Services", connected: false },
+    { value: "google-ai-plan", label: "Google AI Ultra plan", category: "Services", connected: false },
     { value: "mistral", label: "Mistral", category: "Services", connected: false },
+    { value: "openai", label: "OpenAI", category: "Services", connected: false },
+    { value: "opencode", label: "OpenCode Console", category: "Services", connected: false },
+    { value: "opencode-go", label: "OpenCode Go", category: "Services", connected: true },
   ])
 })
 
