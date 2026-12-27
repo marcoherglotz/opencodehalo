@@ -2,7 +2,7 @@ export * as SidecarCredentials from "./sidecar-credentials"
 
 import type { ServerReadyData } from "../../shared/ipc-contract"
 
-export type Data = ServerReadyData & { password: string | null }
+export type Data = ServerReadyData & { password: string | null; username?: string }
 
 // The renderer talks to the sidecar without an Authorization header; the main process adds it from
 // here so GET requests stay CORS-simple and skip the preflight round trip. Both the initial connection
@@ -38,5 +38,5 @@ export function authorization(sidecar: Data | undefined, url: string) {
 
   if (new URL(url).origin !== sidecar.url) return
 
-  return `Basic ${Buffer.from(`opencode:${sidecar.password}`).toString("base64")}`
+  return `Basic ${Buffer.from(`${sidecar.username ?? "opencode"}:${sidecar.password}`).toString("base64")}`
 }

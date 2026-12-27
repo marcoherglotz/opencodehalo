@@ -24,7 +24,7 @@ export function spawnServiceContender(
   const child = spawn(command, args, {
     detached: true,
     windowsHide: true,
-    stdio: ["ignore", "ignore", "pipe"],
+    stdio: ["pipe", "ignore", "pipe"],
     env: { ...process.env, ...appImageEnv, ...env },
   })
   let error: Error | undefined

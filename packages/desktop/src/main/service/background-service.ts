@@ -186,7 +186,7 @@ const adopt = Effect.fn("BackgroundService.adopt")(function* (
   })
 
   return {
-    credentials: { url: url.origin, password: service.auth.password } satisfies SidecarCredentials.Data,
+    credentials: { url: url.origin, password: service.auth.password, username: service.auth.username } satisfies SidecarCredentials.Data,
     runningVersion,
   }
 })

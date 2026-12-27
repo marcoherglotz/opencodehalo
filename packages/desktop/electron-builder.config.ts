@@ -123,6 +123,12 @@ const getBase = (appId: string): Configuration => {
         to: "",
         filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"],
       },
+      {
+        // The main process reads its window icon from resourcesPath/icons/icon.png;
+        // without this the Linux window and taskbar icon stay blank.
+        from: "resources/icons",
+        to: "icons",
+      },
     ],
     // Electron stores cookies in plain text by default. The browser pane keeps sign-ins, so encrypt them with the OS
     // key store (Keychain, DPAPI, libsecret or kwallet). This is one-way: turning it off again loses every cookie.
