@@ -47,7 +47,7 @@ fn typescript_view(help: &str) -> String {
 #[test]
 fn help_matches_the_typescript_cli() {
     let paths = every_command();
-    assert_eq!(paths.len(), 54);
+    assert_eq!(paths.len(), 53);
     for path in paths {
         let name = parse::command_path(&path, PROGRAM).join(" ");
         // The writer joins the names below the root with "." (`auth.export.txt`); the root is `opencode.txt`.
@@ -72,7 +72,7 @@ fn help_flag_selects_the_command() {
         _ => panic!("{line:?} is not help"),
     };
     assert_eq!(help(&["session", "list", "--help"]), "opencode session list");
-    assert_eq!(help(&["-h", "update"]), "opencode upgrade");
+    assert_eq!(help(&["-h", "update"]), "opencode");
     assert_eq!(help(&["run", "--bogus", "-h", "false"]), "opencode run");
     assert_eq!(help(&["--wizard", "--help"]), "opencode");
 }

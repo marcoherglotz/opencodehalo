@@ -17,7 +17,6 @@ pub mod service;
 pub mod session;
 pub mod stats;
 pub mod uninstall;
-pub mod upgrade;
 
 use crate::args::{Cli, Command, ServerFlags};
 use opencode_util::error;
@@ -35,7 +34,6 @@ pub struct Context {
 pub fn run(context: &Context, cli: &Cli) -> error::Result<()> {
     let Some(command) = &cli.command else { return default::run(context, &cli.root) };
     match command {
-        Command::Upgrade(args) => upgrade::run(context, args),
         Command::Uninstall(args) => uninstall::run(context, args),
         Command::Acp(args) => acp::run(context, args),
         Command::Api(args) => api::run(context, args),

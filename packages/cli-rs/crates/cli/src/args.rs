@@ -299,8 +299,6 @@ const FORMAT: Param = Param::Flag(
 const TARGET: Param = Param::Arg(optional("target", "Integration ID or name"));
 const CREDENTIAL: Param =
     Param::Arg(optional("credential", "Credential ID or label (opens an account picker when omitted)"));
-/// `Updater.methods`.
-const UPGRADE_METHODS: &[&str] = &["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"];
 /// `auth login` and its hidden shortcut `login`.
 const LOGIN: &[Param] = &[
     Param::Arg(optional("target", "Integration ID, name, or well-known provider URL")),
@@ -326,10 +324,6 @@ pub static ROOT: Spec = Spec::new("opencode", "OpenCode command line interface")
         NO_PLUGINS,
     ])
     .commands(&[
-        Spec::new("upgrade", "Upgrade OpenCode to the latest or a specific version").alias("update").params(&[
-            Param::Arg(optional("target", "Version to upgrade to (with or without a leading v)")),
-            Param::Flag(choice("method", "Installation method to use", UPGRADE_METHODS).alias(&["m"])),
-        ]),
         Spec::new("uninstall", "Uninstall OpenCode, keeping session data, configuration, and state").params(&[
             Param::Flag(boolean("dry-run", "Show what would be removed without removing")),
             Param::Flag(boolean("force", "Skip confirmation prompts").alias(&["f"])),
@@ -658,7 +652,6 @@ impl PermissionFlags {
 
 #[derive(Debug)]
 pub enum Command {
-    Upgrade(UpgradeArgs),
     Uninstall(UninstallArgs),
     Acp(AcpArgs),
     Api(ApiArgs),
@@ -678,11 +671,7 @@ pub enum Command {
     Serve(ServeArgs),
 }
 
-// `upgrade`, `uninstall`, `plugin`, and `serve` run the TypeScript CLI with the process arguments, which parses
-// them again.
-#[derive(Debug)]
-pub struct UpgradeArgs;
-
+// `uninstall`, `plugin`, and `serve` run the TypeScript CLI with the process arguments, which parses them again.
 #[derive(Debug)]
 pub struct UninstallArgs;
 
@@ -1033,7 +1022,6 @@ fn permissions(values: &mut Values) -> PermissionFlags {
 fn command(path: &[&str], v: &mut Values) -> Option<Command> {
     Some(match path {
         [] => return None,
-        ["upgrade"] => Command::Upgrade(UpgradeArgs),
         ["uninstall"] => Command::Uninstall(UninstallArgs),
         ["acp"] => Command::Acp(AcpArgs { login: v.flag("login") }),
         ["api"] => Command::Api(ApiArgs {

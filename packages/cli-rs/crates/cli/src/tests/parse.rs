@@ -202,7 +202,6 @@ fn action_flags_run_before_parse_errors() {
     assert!(matches!(outcome(&["run", "--bogus", "--help"]), Outcome::Help(_)));
     assert!(matches!(outcome(&["--version", "--version"]), Outcome::Usage { .. }));
     assert!(matches!(outcome(&["--log-level", "x", "--version"]), Outcome::Version));
-    assert!(matches!(outcome(&["--server", "a", "upgrade", "--version"]), Outcome::Usage { .. }));
 }
 
 #[test]
@@ -270,7 +269,7 @@ fn only_the_first_word_names_a_subcommand() {
 
 #[test]
 fn aliases_and_values_match() {
-    assert!(matches!(parse(&["update", "1.2.3", "-m", "brew"]).unwrap().cli.command, Some(Command::Upgrade(_))));
+    assert_eq!(parse(&["-s", "ses_123"]).unwrap().cli.root.session.as_deref(), Some("ses_123"));
     let url = command!(&["pair", "--url", "https://example.com/base//"], Command::Pair(args) => args.url);
     assert_eq!(url.as_deref(), Some("https://example.com/base"));
     for (url, kept) in [("http://a.b?", "http://a.b/?"), ("http://a.b#", "http://a.b/#")] {
