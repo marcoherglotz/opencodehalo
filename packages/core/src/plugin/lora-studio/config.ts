@@ -77,7 +77,7 @@ export function read(file: string): View {
       transport: "http",
       baseURL: "http://127.0.0.1:8790",
       fallbackURL: null,
-      sshHost: "q9",
+      sshHost: null,
       tokenEnv: "LORA_STUDIO_TOKEN",
       tokenSet: false,
       outputDir: "generated-images",
