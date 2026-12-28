@@ -6,15 +6,15 @@ development and is never to be dropped for convenience. §2 lists the upstream c
 are worth adopting (only the significant ones). §3 maps the concrete conflict zones for a
 rebase onto current upstream. Companion detail lives in `FORK.md`.
 
-Status when last updated (2026-12-07):
+Status when last updated (2026-12-28):
 
 |                   | value                                                                   |
 | ----------------- | ----------------------------------------------------------------------- |
-| Fork branch       | `dev-local`, 70 own commits                                             |
-| Upstream base     | `anomalyco/opencode` `dev` @ `e1b5c45b96` (declares v2.4.1)             |
-| Upstream current  | `v2.4.5` (636 upstream commits since our base, tip `b76f34a50a`)        |
+| Fork branch       | `dev-local` — rebased onto upstream `v2.5.1` on 2026-12-28               |
+| Upstream base     | `anomalyco/opencode` `dev` @ `e1b5c45b96` (declares v2.4.1) — historical |
+| Upstream current  | `v2.5.1` (877 upstream commits since our base, tip `d98c6c183c`)        |
 | Overlapping files | 205 (of 743 fork-touched / 2663 upstream-touched) — measured 2026-12-05 |
-| Installed build   | `opencode v2.4.1-halo` at `~/.local/lib/opencodehalo`                   |
+| Installed build   | `opencode 0.0.0-dev-local-202612140917` at `~/.local/lib/opencodehalo` (pre-rebase; the v2.5.1 build replaces it) |
 
 ---
 
@@ -269,7 +269,12 @@ else (Desktop/Electron, cloud/Console/Go, themes, mobile) is out of scope for th
 
 ---
 
-## 3. Rebase risk map (base → v2.4.5)
+## 3. Rebase risk map (historical: base → v2.4.5)
+
+> Written 2026-12-05 while a v2.4.5 rebase was planned. The rebase actually executed on
+> 2026-12-28 targeted `v2.5.1` (tip `d98c6c183c`); its outcome is logged in §4.1. The map
+> below stayed structurally accurate — every hotspot it names is a zone the v2.5.1 replay
+> touched as well.
 
 Upstream shipped a large `refactor(ai)` series (LLMClient merged into the AI service,
 media clients merged, providers as plain functions, `Route` deleted) plus generated-client
@@ -310,3 +315,73 @@ points above are where care is required.
    reviewable.
 5. Keep `FORK.md` roadmap and this file updated with every fork feature — this document is
    the memory; if it is not written here, it does not exist.
+
+### 4.1 v2.5.1 rebase — acceptance log (2026-12-28)
+
+Rebased in worktree `~/dev/OpenCodeHalo-rebase251` (branch `rebase-2.5.1`) onto upstream
+`v2.5.1` (tip `d98c6c183c`; 877 upstream commits since the v2.4.1 base): 146 fork commits
+replayed, then fix-forward and regeneration commits on top. Rule 4 honored — the cloud/
+models.dev removal is its own commit (`3ddadf94a0`, successor of `daf3781d75`), the
+self-update removal likewise (`f556163e52`, successor of `722f5282e7`). Generated clients,
+`bun.lock` and the cli-rs parity fixtures were regenerated, never hand-merged.
+
+§1 accepted item by item (tree inspection + test suites):
+
+| §1     | Status after rebase                                                                  |
+| ------ | ------------------------------------------------------------------------------------ |
+| 1.1    | kept — `opencodehalo.db` branding, isolated config dir, launcher untouched            |
+| 1.2    | kept — server routes + CLI service-config; username tests adapted to fork semantics   |
+| 1.3    | kept — and completed in the Rust mirror (cli-rs, below)                               |
+| 1.4    | kept — re-applied as its own commit `3ddadf94a0`                                      |
+| 1.5    | kept — fork `popularProviders` list intact, no tip-limit, no promo strings             |
+| 1.6    | kept — speech/transcription factories on the openai-compatible provider               |
+| 1.7    | kept — speak / embedding / ocr / image tools present                                  |
+| 1.8    | kept — brand assets, wordmark, favicons                                               |
+| 1.9    | kept — pause/hold at step boundaries, paused/resumed events                           |
+| 1.10   | kept — ZIP attachments, tok/s footer, jump-to-previous                                |
+| 1.11   | kept — chat-content search in session search                                          |
+| 1.12   | kept — lora-studio plugin, panel and core client                                      |
+
+Test suites (green except the two documented inherited cases): app 3612/0, components
+399 pass + 1 inherited fail, CLI 425 pass, plugin 38/0, sdk 21+40/0, server 112/0,
+tui 1793/0, session-ui 842/0; typecheck turbo 40/40.
+
+Inherited failures — fail identically on the pre-rebase `dev-local` baseline, so they are
+not rebase regressions (triage rule: compare against the baseline worktree; documented,
+not fixed):
+
+- components `new-session-wordmark.spec.ts:49`: fails on `dev-local` the same way; the
+  fork's branded wordmark is deliberate (§1.8), the upstream component test is not
+  adapted to it.
+- CLI `debug-paths`: fails only under an ambient `OPENCODE_CONFIG_DIR` (passes with
+  `env -u OPENCODE_CONFIG_DIR` on both trees). The CLI suite runs with that unset.
+
+cli-rs (Rust mirror — not part of the deploy build; compile hygiene and upstream CI
+parity only): the honest regeneration of the parity fixtures exposed drift the stale
+pre-rebase tree had hidden. Completed the fork's own decisions there:
+
+- dropped the update-notification feature (orphaned by the self-update removal),
+- removed the `upgrade` command (the fork TS has no `opencode upgrade` since `f556163e52`;
+  the stub pointed at a command that no longer exists),
+- removed the release-highlights feature and its `highlights` config field (upstream v2.5.1
+  dropped the TS config field, the fork dropped the feature itself in `f556163e52`; the
+  mirror had kept both),
+- regenerated the F.7 fold fixture against the fork's v2.5.1 API — it drops the
+  models-dev/installation events §1.3/§1.4 removed and adds coverage for the new
+  `session.execution.paused/resumed` events — retired the O89 allow entry (upstream's
+  `data.ts` rewrite outlived the Solid-proxy quirk it recorded) and recorded deviation
+  D02: the fork's pause events fold onto the session in TS, the native mirror does not
+  fold them (the fork maintains the mirror with two commits, never the pause feature).
+
+`cargo test --no-fail-fast` after all of that: every crate green except three failures,
+triaged against the pre-rebase tree and the fork's cli-rs history (the fork's only two
+mirror commits are the search config leaf and the catalog removal — neither area below):
+
+- `time::tests::matches_typescript_in_*` (2 tests): the America/Havana fixture timestamp
+  is the exact 2026-11-01 DST-transition instant; the Rust tz resolution and the TS/ICU
+  one disagree on the fold (1:00 vs 12:00 local). Neither side is wrong — an
+  implementation edge at a DST boundary. The fork never touched time.rs or the fixture.
+- `actions::export_saves_markdown_or_sanitized_json_and_shows_the_path` (1 test): the
+  export toast assertion expects the saved path as one contiguous string; on this host
+  the branded cache path (`~/.cache/opencodehalo/tmp/`) is long enough that the dialog
+  wraps it. Path-length-dependent, green on the shorter CI paths.

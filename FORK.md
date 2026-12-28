@@ -6,8 +6,12 @@ Custom fork of OpenCode v2 for the local-only LLM stack on host `l9`.
 
 - Name: **OpenCodeHalo** (OpenCode + Halo — named after the Halogen runtime this machine serves).
 - Upstream base: `anomalyco/opencode` v2, `dev` @ `e1b5c45b96` (declares v2.4.1; upstream release 2.4.2).
+  Rebased onto `v2.5.1` (tip `d98c6c183c`) on 2026-12-28 — acceptance log: README-HALO §4.1.
 - Local branch: `dev-local` — all fork work lives here; `dev` tracks upstream.
-- Fork version string: `OPENCODE_VERSION = 2.4.1-halo` (mirrors the v1 `-m4c574r` suffix practice).
+- Version string: `packages/script/src/index.ts` derives it from the git branch — channel
+  `dev-local` here, build stamp appended: deployed binaries report
+  `0.0.0-dev-local-<YYYYMMDDHHMM>` (the old `2.4.1-halo` / `-m4c574r` suffix practice is
+  gone; the `OPENCODE_VERSION`/`OPENCODE_CHANNEL` env overrides still work but nothing sets them).
 - Repo location: `~/dev/OpenCodeHalo`.
 - Stack naming (since 2026-12-03): the two Halogen stacks carry their client's name — **OpenCode**
   (`:8080`, `~/halogen-opencode`) and **OpenCodeHalo** (`:8082`, `~/halogen-opencodehalo`). Older
