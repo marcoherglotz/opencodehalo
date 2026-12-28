@@ -11,11 +11,11 @@ const LODGER_TAP = 4
  * The new session wordmark and the lodger that lives in its final "e". `board` is the static pin board (the
  * `pins` page) with no lodger. Pulling the lodger out (`drag`) either snaps it back (`snap`) or pops the pin board
  * out (`show`); from its perch (`idle`) it can be carried (`carry`) back into the hole (`pack`), dropped on the
- * composer to play Brick Breaker or on the wordmark to play Tetris (`game`), or let go to hop home (`hop`, `return`).
+ * composer to play Brick Breaker (`game`), or let go to hop home (`hop`, `return`).
  *
  * `board` holds the pin board's handle while it is mounted. `cue` counts the timed steps of an animation already
- * run, so each runs once. In `game`, `kind` picks the game and `ballStage` follows the ball after the game ends: it
- * flies home (`returning`), then waits there (`landed`) until the game finishes its exit and unmounts.
+ * run, so each runs once. In `game`, `ballStage` follows the ball after Brick Breaker ends: it flies home
+ * (`returning`), then waits there (`landed`) until Brick Breaker finishes its exit and unmounts.
  */
 export type WordmarkState =
   | { readonly status: "board" }
@@ -25,15 +25,9 @@ export type WordmarkState =
   | { readonly status: "show"; readonly board: PinBoardHandle | undefined; readonly cue: number }
   | { readonly status: "idle"; readonly board: PinBoardHandle | undefined }
   | { readonly status: "hop"; readonly board: PinBoardHandle | undefined; readonly cue: number }
-  | {
-      readonly status: "carry"
-      readonly board: PinBoardHandle | undefined
-      readonly over: boolean
-      readonly overBoard: boolean
-    }
+  | { readonly status: "carry"; readonly board: PinBoardHandle | undefined; readonly over: boolean }
   | {
       readonly status: "game"
-      readonly kind: "brick" | "tetris"
       readonly board: PinBoardHandle
       readonly ball: LodgerBall
       readonly ballStage: "active" | "returning" | "landed"
@@ -53,14 +47,8 @@ export type WordmarkEvent =
       readonly ball: LodgerBall
       readonly reducedMotion: boolean
     }
-  /** Sent only when the carried lodger reaches the hole or crosses the composer's or the wordmark's edge. */
-  | {
-      readonly type: "carry.frame"
-      readonly inHole: boolean
-      readonly over: boolean
-      readonly overBoard: boolean
-      readonly reducedMotion: boolean
-    }
+  /** Sent only when the carried lodger reaches the hole or crosses the composer's edge. */
+  | { readonly type: "carry.frame"; readonly inHole: boolean; readonly over: boolean; readonly reducedMotion: boolean }
   | { readonly type: "cue.step"; readonly phase: "show" | "hop" | "pack"; readonly cue: number }
   | { readonly type: "settled"; readonly phase: "snap" | "show" | "hop" | "return" | "pack" }
   /** Brick Breaker ended and sent the ball home. */
@@ -105,7 +93,7 @@ function next(state: WordmarkState, event: WordmarkEvent): WordmarkState {
   if (event.type === "grab") {
     if (state.status === "hidden") return DRAG
 
-    if (state.status === "idle") return { status: "carry", board: state.board, over: false, overBoard: false }
+    if (state.status === "idle") return { status: "carry", board: state.board, over: false }
 
     return state
   }
@@ -119,9 +107,7 @@ function next(state: WordmarkState, event: WordmarkEvent): WordmarkState {
 
     if (event.inHole) return pack(state.board, event.reducedMotion)
 
-    return state.over === event.over && state.overBoard === event.overBoard
-      ? state
-      : { ...state, over: event.over, overBoard: event.overBoard }
+    return state.over === event.over ? state : { ...state, over: event.over }
   }
 
   if (event.type === "cue.step") {
@@ -165,13 +151,7 @@ export function selectPinBoard(state: WordmarkState, logo: HTMLDivElement | unde
 }
 
 export function selectBrickBreaker(state: WordmarkState) {
-  if (state.status !== "game" || state.kind !== "brick") return
-
-  return { board: state.board, ball: state.ball }
-}
-
-export function selectTetris(state: WordmarkState) {
-  if (state.status !== "game" || state.kind !== "tetris") return
+  if (state.status !== "game") return
 
   return { board: state.board, ball: state.ball }
 }
@@ -227,12 +207,9 @@ function release(state: WordmarkState, event: Extract<WordmarkEvent, { type: "re
     return event.reducedMotion ? { status: "idle", board: state.board } : { status: "hop", board: state.board, cue: 0 }
 
   if (state.over && state.board && !event.reducedMotion)
-    return { status: "game", kind: "brick", board: state.board, ball: event.ball, ballStage: "active" }
+    return { status: "game", board: state.board, ball: event.ball, ballStage: "active" }
 
   if (event.nearHole) return pack(state.board, event.reducedMotion)
-
-  if (state.overBoard && state.board && !event.reducedMotion)
-    return { status: "game", kind: "tetris", board: state.board, ball: event.ball, ballStage: "active" }
 
   return event.reducedMotion ? { status: "idle", board: state.board } : { status: "return", board: state.board }
 }

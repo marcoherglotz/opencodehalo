@@ -1,6 +1,6 @@
 // The selectable Halo brand colors (config key `halo.color`, Settings → Appearance). Each color is the fire
 // mark's three vertical gradient stops — bright top, saturated mid at 45 %, dark bottom — plus the `accent`,
-// the mid stop for consumers that paint a single hex (pin-board pins, Tetris ghost stroke). The hex table is
+// the mid stop for consumers that paint a single hex (pin-board pins). The hex table is
 // the frozen contract between the generated CSS vars (`halo-colors.css`), the generated favicon and wordmark
 // assets (`packages/app/script/gen-halo-colors.ts`) and the config schema; changing a hex means rerunning
 // the generator. Red is the original fire and must stay byte-identical.

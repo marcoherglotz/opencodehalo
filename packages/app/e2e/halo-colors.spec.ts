@@ -261,23 +261,6 @@ async function fireVars(page: Page) {
   return vars.map(expandHex)
 }
 
-// The Tetris egg only mounts during pointer gameplay (out of scope), so its gradient defs are
-// asserted on the shipped artifact: the lazy chunk that defines #tetris-fire must carry the
-// palette wiring. Per-color runtime resolution of the vars is proven by the :root assertion.
-async function tetrisChunk(page: Page) {
-  const scripts: string[] = await page.evaluate(() =>
-    performance
-      .getEntriesByType("resource")
-      .map((entry) => entry.name)
-      .filter((name) => name.endsWith(".js")),
-  )
-  for (const url of scripts) {
-    const body = await page.evaluate((src) => fetch(src).then((r) => r.text()), url)
-    if (body.includes("tetris-fire")) return body
-  }
-  throw new Error("no loaded script defines #tetris-fire; the new-session chunk did not load")
-}
-
 // The color tests share the suite's config; remember what the instance was set to on entry.
 let originalColor: string | undefined
 let originalName: string | undefined
@@ -352,18 +335,6 @@ test("red baseline: wordmark gradient stops resolve to the red palette (5-red)",
   await ensureRed(request)
   await openNewSession(page)
   expect(await wordmarkStopColors(page)).toEqual([RED.top, RED.mid, RED.bottom].map(hexToRgb))
-})
-
-test("tetris egg: #tetris-fire defs follow the palette (6)", async ({ page }) => {
-  // The egg only mounts during pointer gameplay (out of scope), so its defs are asserted on the
-  // shipped chunk. The binary deployed today predates the egg entirely, so this needs the feature
-  // swap; per-color runtime resolution of the fire vars is proven by the :root assertion.
-  test.skip(!deployed, "the deployed binary predates the Tetris egg (HALO_FEATURE_DEPLOYED=1)")
-  await openNewSession(page)
-  const chunk = await tetrisChunk(page)
-  expect(chunk).toContain("var(--halo-fire-top)")
-  expect(chunk).toContain("var(--halo-fire-mid)")
-  expect(chunk).toContain("var(--halo-fire-bottom)")
 })
 
 test("red regression: favicon bytes and fire hexes equal the pre-feature values (8)", async ({ request, page }) => {
