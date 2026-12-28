@@ -30,7 +30,6 @@ pub mod stash;
 pub mod status;
 pub mod theme_list;
 pub mod timeline;
-pub mod update;
 pub mod usage;
 pub mod usage_model;
 pub mod variant;

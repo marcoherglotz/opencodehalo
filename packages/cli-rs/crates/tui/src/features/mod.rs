@@ -22,4 +22,3 @@ pub mod session_links;
 pub mod startup;
 pub mod system_commands;
 pub mod title;
-pub mod update_notification;

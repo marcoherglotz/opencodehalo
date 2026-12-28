@@ -29,8 +29,6 @@ impl Home {
         let (width, height) = app.size();
         let logo = View::new(app).column().shrink(0.0);
         paint_logo(app, &logo, &theme, width, height);
-        let update = View::new(app).column().shrink(0.0);
-        crate::features::update_notification::mount(tui, &update);
         let prompt = crate::prompt::editor::mount(tui, None);
         let composer = View::new(app)
             .column()
@@ -51,7 +49,6 @@ impl Home {
             .child(&View::new(app).height(3).min_height(0).shrink(1.0))
             .child(&logo)
             .child(&View::new(app).height(1).shrink(0.0))
-            .child(&update)
             .child(&composer)
             .child(&spacer());
         let footer = View::new(app).column().width(Length::percent(100.0)).shrink(0.0);
@@ -109,7 +106,6 @@ impl RouteView for Home {
     fn restyle(&self, tui: &Tui) -> bool {
         let (width, height) = tui.app.size();
         paint_logo(&tui.app, &self.logo, &tui.page(), width, height);
-        crate::features::update_notification::restyle(tui);
         self.prompt.restyle(tui);
         self.forms.restyle();
         // The footer's plugin claims take the theme in place; one that cannot mounts again with the footer.
