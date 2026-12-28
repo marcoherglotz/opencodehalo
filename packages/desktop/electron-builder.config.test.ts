@@ -144,6 +144,8 @@ test("shared packaging defaults", async () => {
   expect(config.files).toContain("!resources/opencode-cli*")
   expect(config.extraResources).toEqual([
     { from: "resources/", to: "", filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"] },
+    // Fork: the main process reads its window icon from resourcesPath/icons/icon.png.
+    { from: "resources/icons", to: "icons" },
   ])
 })
 
