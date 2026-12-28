@@ -160,24 +160,23 @@ describe("usageLevel", () => {
 })
 
 describe("modelBadge", () => {
-  test("names a free model, and what is left only when it covers fewer than three full-context requests", () => {
-    expect(modelBadge(undefined, { free: false, info: undefined })).toBeUndefined()
-    expect(modelBadge(opusModel, { free: true, info: undefined })).toEqual({ kind: "free" })
-    expect(modelBadge(opusModel, { free: false, info: info(budget({ id: "all", spent: 97 })) })).toBeUndefined()
-    expect(modelBadge(opusModel, { free: false, info: info(budget({ id: "all", spent: 98 })) })).toEqual({
+  test("names what is left only when it covers fewer than three full-context requests", () => {
+    expect(modelBadge(undefined, { info: undefined })).toBeUndefined()
+    expect(modelBadge(opusModel, { info: info(budget({ id: "all", spent: 97 })) })).toBeUndefined()
+    expect(modelBadge(opusModel, { info: info(budget({ id: "all", spent: 98 })) })).toEqual({
       kind: "left",
       left: 2,
       danger: false,
     })
-    expect(modelBadge(opusModel, { free: false, info: info(budget({ id: "all", spent: 99.5 })) })).toEqual({
+    expect(modelBadge(opusModel, { info: info(budget({ id: "all", spent: 99.5 })) })).toEqual({
       kind: "left",
       left: 0.5,
       danger: true,
     })
     // A reached budget shows no badge.
-    expect(modelBadge(opusModel, { free: false, info: info(budget({ id: "all", spent: 100 })) })).toBeUndefined()
+    expect(modelBadge(opusModel, { info: info(budget({ id: "all", spent: 100 })) })).toBeUndefined()
     const direct = { ...opusModel, provider: { id: "anthropic" } }
-    expect(modelBadge(direct, { free: false, info: info(budget({ id: "all", spent: 98 })) })).toBeUndefined()
+    expect(modelBadge(direct, { info: info(budget({ id: "all", spent: 98 })) })).toBeUndefined()
   })
 })
 

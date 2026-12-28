@@ -1,4 +1,3 @@
-import type { ModelInfo } from "@opencode/client"
 import { createMemo, createSignal } from "solid-js"
 import { useLocal } from "../context/local"
 import { DialogSelect } from "../ui/dialog-select"
@@ -11,7 +10,7 @@ import { useData } from "../context/data"
 import { modelPreferenceKey } from "../model-preference"
 import { useLocation } from "../context/location"
 import { useNewDesigns } from "../config"
-import { FavoriteMarker, isFreeModel, prioritizeFavorites, sortModelOptions } from "./model-options"
+import { FavoriteMarker, prioritizeFavorites, sortModelOptions } from "./model-options"
 
 const signInDefaults = new Map([["google-ai-plan", { modelID: "gemini-4-hydrogen", variant: "high" }]])
 
@@ -77,11 +76,8 @@ function DialogConnectedModels(props: {
   const isFavorite = (value: { providerID: string; modelID: string } | undefined) =>
     value !== undefined &&
     local.model.favorite().some((item) => item.providerID === value.providerID && item.modelID === value.modelID)
-  // Under new designs the detail row shows the price, so the trailing slot only marks favorites.
-  const trailing = (model: ModelInfo, favorite: boolean) => {
-    if (newDesigns()) return favorite ? <FavoriteMarker /> : undefined
-    return isFreeModel(model) ? "Free" : undefined
-  }
+  // The trailing slot only marks favorites.
+  const trailing = (favorite: boolean) => (newDesigns() && favorite ? <FavoriteMarker /> : undefined)
 
   const connected = useConnected()
   const providers = createMemo(
@@ -115,12 +111,11 @@ function DialogConnectedModels(props: {
             releaseDate: model.time.released,
             description: newDesigns() ? undefined : favorite ? "(Favorite)" : undefined,
             category: connected() ? (provider?.name ?? model.providerID) : undefined,
-            footer: trailing(model, favorite),
+            footer: trailing(favorite),
             // Search results name the provider inline. The trailing slot keeps the favorite marker instead of
             // falling back to the provider name.
             searchDescription: newDesigns() ? (provider?.name ?? model.providerID) : undefined,
-            searchFooter: newDesigns() ? (trailing(model, favorite) ?? "") : undefined,
-            free: isFreeModel(model),
+            searchFooter: newDesigns() ? (trailing(favorite) ?? "") : undefined,
             onSelect() {
               props.onSelect(model.providerID, model.id)
             },
@@ -159,7 +154,7 @@ function DialogConnectedModels(props: {
             releaseDate: model.time.released,
             description: provider?.name ?? model.providerID,
             category,
-            footer: trailing(model, isFavorite(item)),
+            footer: trailing(isFavorite(item)),
             onSelect: () => {
               props.onSelect(model.providerID, model.id)
             },
@@ -192,8 +187,7 @@ function DialogConnectedModels(props: {
     return [
       ...favoriteOptions,
       ...recentOptions,
-      ...listed.filter((option) => option.category !== "Free"),
-      ...listed.filter((option) => option.category === "Free"),
+      ...listed,
     ]
   })
 

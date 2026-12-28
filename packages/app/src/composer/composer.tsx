@@ -179,8 +179,6 @@ function ComposerModelControl(props: {
 
     if (!value) return
 
-    if (value.kind === "free") return { label: language.t("model.tag.free"), danger: false }
-
     return {
       label: language.t("usage.budget.left", { amount: format.money(value.left, "auto") }),
       danger: value.danger,

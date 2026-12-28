@@ -12,25 +12,15 @@ export function prioritizeFavorites<T extends { value: { providerID: string; mod
   )
 }
 
-// The server owns model order (`Model.available()`: preferred free models first when signed out, newest first
-// otherwise). This only applies the picker's grouping and keeps the server's order for everything else.
-export function sortModelOptions<
-  T extends {
-    providerID?: string
-    providerName?: string
-    free?: boolean
-  },
->(options: T[], grouped = true) {
-  return options.toSorted((a, b) => {
-    const name = grouped ? (a.providerName ?? "").localeCompare(b.providerName ?? "") : 0
-    if (name !== 0) return name
-
-    return Number(b.free === true) - Number(a.free === true)
-  })
-}
-
-export function isFreeModel(model: { cost: ReadonlyArray<{ input: number }> }) {
-  return model.cost.length > 0 && model.cost.every((cost) => cost.input === 0)
+// The server owns model order (`Model.available()`: newest first). This only applies the picker's grouping and
+// keeps the server's order for everything else.
+export function sortModelOptions<T extends { providerID?: string; providerName?: string }>(
+  options: T[],
+  grouped = true,
+) {
+  return options.toSorted((a, b) =>
+    grouped ? (a.providerName ?? "").localeCompare(b.providerName ?? "") : 0,
+  )
 }
 
 /** The favorite marker. A styled span keeps its color on the highlighted row, where plain trailing text turns secondary. */
@@ -50,7 +40,6 @@ export function ModelDetail(props: {
 }) {
   const theme = useTheme().surface("dialog")
   const price = () => {
-    if (isFreeModel(props.model)) return "Free"
     const cost = props.model.cost[0]
     if (!cost) return ""
     return `$${dollars(cost.input)}/$${dollars(cost.output)}`
@@ -92,7 +81,7 @@ export function ModelDetail(props: {
           <text fg={usage().danger ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none">
             {usage().text}
           </text>
-          {list([...(price() && price() !== "Free" ? [`${price()} per 1M`] : [price()]), ...facts()].filter(Boolean))}
+          {list([...(price() ? [`${price()} per 1M`] : [price()]), ...facts()].filter(Boolean))}
         </box>
       )}
     </Show>

@@ -210,18 +210,15 @@ export function usageLevel(usage: ModelUsage, model: LimitedModel): UsageLevel {
 }
 
 /** What the composer's model trigger says about the model's limits: nothing while there's plenty left. */
-export type ModelBadge =
-  | { readonly kind: "free" }
-  | { readonly kind: "left"; readonly left: number; readonly danger: boolean }
+export type ModelBadge = { readonly kind: "left"; readonly left: number; readonly danger: boolean }
 
 /** A reached budget shows no badge. */
 export function modelBadge(
   model: LimitedModel | undefined,
-  context: { readonly free: boolean; readonly info: UsageLimitsInfo | null | undefined },
+  context: { readonly info: UsageLimitsInfo | null | undefined },
 ): ModelBadge | undefined {
   if (!model) return undefined
 
-  if (context.free) return { kind: "free" }
   const usage = context.info ? modelUsage(context.info, model) : undefined
 
   if (!usage) return undefined

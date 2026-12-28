@@ -33,7 +33,7 @@ function ModelTooltipRow(props: { name: JSX.Element; value: JSX.Element }) {
   )
 }
 
-export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?: boolean; v2?: boolean }> = (
+export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; v2?: boolean }> = (
   props,
 ) => {
   const language = useLanguage()
@@ -73,7 +73,6 @@ export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?
 
     if (props.latest) tags.push(language.t("model.tag.latest"))
 
-    if (props.free) tags.push(language.t("model.tag.free"))
     const suffix = tags.length ? ` (${tags.join(", ")})` : ""
 
     return `${sourceName(props.model)} ${props.model.name}${suffix}`
@@ -84,7 +83,6 @@ export const ModelTooltip: Component<{ model: ModelInfo; latest?: boolean; free?
 
     if (props.latest) tags.push(language.t("model.tag.latest"))
 
-    if (props.free) tags.push(language.t("model.tag.free"))
     const suffix = tags.length ? ` (${tags.join(", ")})` : ""
 
     return `${props.model.name}${suffix}`

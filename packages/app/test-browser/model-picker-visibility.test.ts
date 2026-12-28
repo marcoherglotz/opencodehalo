@@ -256,7 +256,7 @@ describe("DialogSelectModel visibility filtering", () => {
 })
 
 describe("ProviderModelSections direct provider visibility menu", () => {
-  test("lists every provider flat under its name as sent, with Enable all / Disable all, and OpenCode Free last", () => {
+  test("lists every provider flat under its name as sent, with Enable all / Disable all", () => {
     const sonnet = makeModel({ id: "sonnet", name: "Sonnet", providerID: "anthropic", providerName: "Qux" })
 
     const paid = makeModel({
@@ -292,7 +292,7 @@ describe("ProviderModelSections direct provider visibility menu", () => {
       { category: "anthropic", items: [sonnet] },
     ]
 
-    const calls: Array<{ providerID: string; visible: boolean; free: boolean }> = []
+    const calls: Array<{ providerID: string; visible: boolean }> = []
 
     const container = mount(() =>
       createComponent(ProviderModelSections, {
@@ -300,7 +300,7 @@ describe("ProviderModelSections direct provider visibility menu", () => {
         expanded: () => true,
         disabled: false,
         onExpandedChange: () => {},
-        onSetVisibility: (providerID, visible, free) => calls.push({ providerID, visible, free }),
+        onSetVisibility: (providerID, visible) => calls.push({ providerID, visible }),
         rows: (items) => {
           const list = document.createElement("ul")
           items.forEach((item) => {
@@ -320,25 +320,20 @@ describe("ProviderModelSections direct provider visibility menu", () => {
       "Foo / OpenCode",
       "Foo / Bar",
       "Qux",
-      "OpenCode Free",
     ])
 
     clickMenuAction(sections[2], "Enable all models")
     clickMenuAction(sections[2], "Disable all models")
-    clickMenuAction(sections[3], "Disable all models")
-    clickMenuAction(sections[3], "Enable all models")
     clickMenuAction(sections[1], "Disable all models")
 
     expect(calls).toEqual([
-      { providerID: "anthropic", visible: true, free: false },
-      { providerID: "anthropic", visible: false, free: false },
-      { providerID: "opencode", visible: false, free: true },
-      { providerID: "opencode", visible: true, free: true },
-      { providerID: "console-google", visible: false, free: false },
+      { providerID: "anthropic", visible: true },
+      { providerID: "anthropic", visible: false },
+      { providerID: "console-google", visible: false },
     ])
   })
 
-  test("separates paid OpenCode from OpenCode Free", () => {
+  test("keeps paid and free models together in one provider section", () => {
     const paid = makeModel({ id: "opus", name: "Opus", providerID: "opencode", providerName: "OpenCode", inputCost: 5 })
 
     const free = makeModel({
@@ -349,7 +344,7 @@ describe("ProviderModelSections direct provider visibility menu", () => {
       inputCost: 0,
     })
 
-    const calls: Array<{ providerID: string; visible: boolean; free: boolean }> = []
+    const calls: Array<{ providerID: string; visible: boolean }> = []
 
     const container = mount(() =>
       createComponent(ProviderModelSections, {
@@ -357,21 +352,17 @@ describe("ProviderModelSections direct provider visibility menu", () => {
         expanded: () => true,
         disabled: false,
         onExpandedChange: () => {},
-        onSetVisibility: (providerID, visible, free) => calls.push({ providerID, visible, free }),
+        onSetVisibility: (providerID, visible) => calls.push({ providerID, visible }),
         rows: () => document.createElement("div"),
       }),
     )
 
     const sections = [...container.querySelectorAll<HTMLElement>('[data-component="settings-models-provider"]')]
-    expect(sections).toHaveLength(2)
+    expect(sections).toHaveLength(1)
 
     clickMenuAction(sections[0], "Disable all models")
-    clickMenuAction(sections[1], "Disable all models")
 
-    expect(calls).toEqual([
-      { providerID: "opencode", visible: false, free: false },
-      { providerID: "opencode", visible: false, free: true },
-    ])
+    expect(calls).toEqual([{ providerID: "opencode", visible: false }])
   })
 
   test("omits the visibility menu on direct providers when onSetVisibility is not provided", () => {

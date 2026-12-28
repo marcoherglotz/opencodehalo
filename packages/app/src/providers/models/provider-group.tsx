@@ -6,7 +6,6 @@ import type { JSX } from "solid-js"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
 import { providerIconID } from "@/providers/provider-icon"
 import { useLanguage } from "@/runtime/i18n/language"
-import { splitFreeModels } from "@/providers/models/picker-sections"
 import customManagedProvider from "@/providers/custom-managed-provider.svg"
 import "@/settings/settings.css"
 
@@ -35,7 +34,7 @@ export function ProviderModelIcon(props: { provider: ModelProvider; class?: stri
   )
 }
 
-/** Provider sections for a model list, one per provider, with free models in a section of their own, last. */
+/** Provider sections for a model list, one per provider, in the order the picker lists them. */
 export function ProviderModelSections<T extends ModelItem>(props: {
   groups: ModelGroup<T>[]
   expanded: (key: string) => boolean
@@ -46,22 +45,10 @@ export function ProviderModelSections<T extends ModelItem>(props: {
   action?: (group: ModelGroup<T>) => JSX.Element
   /** Shows direct providers as cards like the Console's providers, instead of section headers. */
   cards?: boolean
-  /** `free`: the free models' section, which holds the provider's free models and only them. */
-  onSetVisibility?: (providerID: string, visible: boolean, free: boolean) => void
+  onSetVisibility?: (providerID: string, visible: boolean) => void
   ref?: (providerID: string, element: HTMLElement) => void
 }) {
-  type Section = { group: ModelGroup<T>; free?: boolean }
-
-  const language = useLanguage()
-
-  const sections = createMemo<Section[]>(() => {
-    const split = splitFreeModels(props.groups)
-
-    return [...split.groups.map((group) => ({ group })), ...(split.free ? [{ group: split.free, free: true }] : [])]
-  })
-
-  const name = (section: Section, group: ModelGroup<T>) =>
-    section.free ? language.t("provider.connect.opencode.freeName") : group.items[0].provider.name
+  const sections = createMemo(() => props.groups)
 
   function Header(input: { id: string; icon: JSX.Element; title: JSX.Element; action?: JSX.Element }) {
     return (
@@ -88,20 +75,20 @@ export function ProviderModelSections<T extends ModelItem>(props: {
 
   return (
     <For each={sections()}>
-      {(section) => (
+      {(group) => (
         <Show
           when={props.cards}
           fallback={
             <section
-              ref={(element) => props.ref?.(section.group.category, element)}
+              ref={(element) => props.ref?.(group.category, element)}
               class="settings-section"
               data-component="settings-models-provider"
-              data-expanded={props.expanded(section.group.category) ? "" : undefined}
+              data-expanded={props.expanded(group.category) ? "" : undefined}
             >
               <Header
-                id={section.group.category}
-                icon={<ProviderModelIcon provider={section.group.items[0].provider} class="shrink-0" />}
-                title={name(section, section.group)}
+                id={group.category}
+                icon={<ProviderModelIcon provider={group.items[0].provider} class="shrink-0" />}
+                title={group.items[0].provider.name}
                 action={
                   <Show
                     when={props.action}
@@ -109,36 +96,31 @@ export function ProviderModelSections<T extends ModelItem>(props: {
                       <Show when={props.onSetVisibility} keyed>
                         {(setVisibility) => (
                           <ProviderVisibilityMenu
-                            onSelect={(visible) =>
-                              setVisibility(section.group.items[0].provider.id, visible, !!section.free)
-                            }
+                            onSelect={(visible) => setVisibility(group.items[0].provider.id, visible)}
                           />
                         )}
                       </Show>
                     }
                   >
-                    {(action) => action()(section.group)}
+                    {(action) => action()(group)}
                   </Show>
                 }
               />
-              <Show when={props.expanded(section.group.category)}>{props.rows(section.group.items)}</Show>
+              <Show when={props.expanded(group.category)}>{props.rows(group.items)}</Show>
             </section>
           }
         >
           <ProviderModelGroup
-            ref={(element) => props.ref?.(section.group.category, element)}
-            provider={section.group.items[0].provider}
-            name={name(section, section.group)}
-            expanded={props.expanded(section.group.category)}
+            ref={(element) => props.ref?.(group.category, element)}
+            provider={group.items[0].provider}
+            expanded={props.expanded(group.category)}
             disabled={props.disabled}
             onSetVisibility={
-              props.onSetVisibility
-                ? (visible) => props.onSetVisibility?.(section.group.items[0].provider.id, visible, !!section.free)
-                : undefined
+              props.onSetVisibility ? (visible) => props.onSetVisibility?.(group.items[0].provider.id, visible) : undefined
             }
-            onExpandedChange={(value) => props.onExpandedChange(section.group.category, value)}
+            onExpandedChange={(value) => props.onExpandedChange(group.category, value)}
           >
-            {props.rows(section.group.items)}
+            {props.rows(group.items)}
           </ProviderModelGroup>
         </Show>
       )}

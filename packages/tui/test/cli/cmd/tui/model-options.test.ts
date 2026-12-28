@@ -24,17 +24,17 @@ describe("prioritizeFavorites", () => {
 })
 
 describe("sortModelOptions", () => {
-  test.each(["browse", "search", "provider"])("orders %s results free-first, keeping the given order", (mode) => {
+  test.each(["browse", "search", "provider"])("keeps %s results in a stable order without free-first reordering", (mode) => {
     const options = [
       { providerID: "anthropic", title: "Claude Haiku 4.5" },
       { providerID: "opencode", title: "Claude Haiku 3" },
-      { providerID: "anthropic", title: "Claude Haiku Free", free: true },
+      { providerID: "anthropic", title: "Claude Haiku" },
     ].map((item) => ({ ...item, providerID: mode === "provider" ? "anthropic" : item.providerID }))
     const matches = mode === "search" ? go("haik", options, { key: "title" }).map((item) => item.obj) : options
     const titles = sortModelOptions(matches, mode === "provider").map((item) => item.title)
 
-    expect(titles[0]).toBe("Claude Haiku Free")
-    expect(titles.slice(1)).toEqual(matches.map((item) => item.title).filter((title) => title !== "Claude Haiku Free"))
+    // No providerName is set, so there is nothing to sort by and the given order is kept.
+    expect(titles).toEqual(matches.map((item) => item.title))
   })
 
   test("orders grouped results by provider name", () => {
@@ -48,17 +48,17 @@ describe("sortModelOptions", () => {
     expect(sorted.map((model) => model.title)).toEqual(["Claude Opus 4", "GPT 5", "Kimi K3", "Claude Sonnet 4"])
   })
 
-  test("keeps ungrouped results free-first regardless of OpenCode provider", () => {
+  test("keeps ungrouped results in the given order regardless of provider", () => {
     const sorted = sortModelOptions(
       [
         { providerID: "opencode-go", title: "Go model" },
-        { providerID: "opencode", title: "Free Zen model", free: true },
+        { providerID: "opencode", title: "Zen model" },
         { providerID: "anthropic", title: "Anthropic model" },
       ],
       false,
     )
 
-    expect(sorted.map((model) => model.title)).toEqual(["Free Zen model", "Go model", "Anthropic model"])
+    expect(sorted.map((model) => model.title)).toEqual(["Go model", "Zen model", "Anthropic model"])
   })
 
   test("orders provider groups by provider name and keeps the server's order within each", () => {
