@@ -265,7 +265,6 @@ section!(
         debug: Debug,
         experimental: IndexMap<String, bool>,
         animations: bool,
-        highlights: bool,
         mouse: bool,
         cursor: Cursor,
     }

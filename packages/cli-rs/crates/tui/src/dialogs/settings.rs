@@ -451,14 +451,6 @@ pub const SETTINGS: &[Setting] = &[
         &["sound volume", "audio volume"],
     ),
     toggle(
-        "Release highlights",
-        "Alerts",
-        &["highlights"],
-        "Whether release highlights are shown after an update",
-        true,
-        &["what's new", "changelog", "release notes"],
-    ),
-    toggle(
         "Window title",
         "Terminal",
         &["terminal", "title"],

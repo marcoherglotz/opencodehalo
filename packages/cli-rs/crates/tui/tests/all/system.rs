@@ -7,9 +7,7 @@ use std::time::Duration;
 use opencode_local::cli_config::Info;
 use opencode_parity::{Fixture, fixtures_dir};
 use opencode_plugin::abi;
-use opencode_tui::dialogs::highlights::Highlight;
 use opencode_tui::dialogs::{pair, settings, status, theme_list};
-use opencode_tui::features::highlights;
 use opencode_tui::{Deps, Route, Tui};
 use opentui::testing::TestApp;
 use serde_json::{Value, json};
@@ -659,94 +657,6 @@ fn integration_links_open_only_on_the_web() {
     assert!(open("-a Calculator").is_err());
     assert_eq!(open("https://example.com/?a=1&b=%PATH%"), Ok(()));
     assert_eq!(*capture.0.opened.borrow(), ["https://example.com/?a=1&b=%PATH%"]);
-}
-
-fn release_highlights() -> Vec<Highlight> {
-    let item = |title: &str, body: &str| Highlight { title: title.to_owned(), body: body.to_owned() };
-    vec![
-        item("Session tabs", "Open sessions side by side and switch with `ctrl+tab`."),
-        item("Faster startup", "The TUI connects to the background service before it draws the first frame."),
-        item("Pair devices", "Run `/pair` to open this session on your phone, or scan the code."),
-    ]
-}
-
-#[test]
-fn highlights_match_typescript() {
-    let app = TestApp::new(80, 30);
-    let tui = mount(&app, support::component_info(json!({})));
-    let release = highlights::Release { version: "2.0.27".to_owned(), items: release_highlights() };
-    highlights::install_with(&tui, release, false);
-    tui.keymap.dispatch("opencode.highlights", None);
-    wait_for(&app, "What's new in 2.0.27");
-    assert_dialog(&app, "E.18b/highlights", "What's new");
-    app.press("enter");
-    assert!(!app.text().contains("What's new"), "{}", app.text());
-
-    let app = TestApp::new(80, 20);
-    let tui = mount(&app, support::component_info(json!({})));
-    let mut items = release_highlights();
-    items.extend(
-        release_highlights().into_iter().map(|item| Highlight { title: format!("{} again", item.title), ..item }),
-    );
-    opencode_tui::dialogs::highlights::show(&tui, "2.0.27", &items);
-    wait_for(&app, "What's new in 2.0.27");
-    app.press("down");
-    app.press("down");
-    assert_dialog(&app, "E.18b/highlights-scroll", "What's new");
-}
-
-/// A TUI over real roots in a temporary home, so the `highlights` storage and `prompt-history.jsonl` are real.
-fn mount_rooted(app: &TestApp, home: &std::path::Path, extra: Value) -> Rc<Tui> {
-    let deps = Deps {
-        directory: DIRECTORY.into(),
-        config: support::config(support::component_info(extra)),
-        roots: support::roots(support::xdg_paths(home), "test"),
-        route: Route::Home,
-        ..support::deps(Arc::new(fake(Box::new(|_, _, _| None))))
-    };
-    opencode_tui::mount(app, deps)
-}
-
-#[test]
-fn highlights_open_once_after_an_update_into_an_idle_home() {
-    let home = opencode_util::temp::tempdir().unwrap();
-    let release = highlights::Release { version: "2.0.27".to_owned(), items: release_highlights() };
-
-    let app = TestApp::new(80, 30);
-    let tui = mount_rooted(&app, home.path(), json!({}));
-    highlights::startup(&tui, &release, false);
-    let storage = tui.storage().unwrap();
-    app.wait_until(WAIT, || storage.load("highlights", &json!({})).unwrap() == json!({ "seen": "2.0.27" }));
-    assert!(!app.text().contains("What's new"), "{}", app.text());
-
-    // After an update, a user with history sees them once.
-    let state = tui.state_dir().unwrap();
-    std::fs::write(state.join("prompt-history.jsonl"), "").unwrap();
-    let update = highlights::Release { version: "2.0.28".to_owned(), ..release.clone() };
-    highlights::startup(&tui, &update, false);
-    wait_for(&app, "What's new in 2.0.28");
-    app.press("enter");
-    highlights::startup(&tui, &update, false);
-    app.wait_until(Duration::from_millis(300), || app.text().contains("What's new"));
-    assert!(!app.text().contains("What's new"), "{}", app.text());
-
-    // A development build neither shows them nor records itself as seen.
-    let dev = highlights::Release { version: "0.0.0-dev-1".to_owned(), ..release.clone() };
-    highlights::startup(&tui, &dev, false);
-    app.wait_until(Duration::from_millis(300), || app.text().contains("What's new"));
-    assert!(!app.text().contains("What's new"), "{}", app.text());
-
-    let next = highlights::Release { version: "2.0.29".to_owned(), ..release.clone() };
-    highlights::startup(&tui, &next, true);
-    status::show(&tui);
-    highlights::startup(&tui, &next, false);
-    tui.dialogs.clear();
-    let app = TestApp::new(80, 30);
-    let off = mount_rooted(&app, home.path(), json!({ "highlights": false }));
-    highlights::startup(&off, &next, false);
-    app.wait_until(Duration::from_millis(300), || app.text().contains("What's new"));
-    assert!(!app.text().contains("What's new"), "{}", app.text());
-    assert_eq!(storage.load("highlights", &json!({})).unwrap(), json!({ "seen": "2.0.28" }));
 }
 
 #[test]

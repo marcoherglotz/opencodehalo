@@ -675,7 +675,6 @@ pub fn mount_with(app: &App, deps: Deps, args: Args) -> Rc<Tui> {
     if let Some(status) = status {
         pump(&tui.app, status);
     }
-    crate::features::highlights::install(&tui, deps.continue_);
     crate::features::devtools::mount(&tui, &shell);
     crate::media::install(&tui);
     crate::features::startup::run(&tui, deps.continue_);
@@ -922,7 +921,6 @@ fn app_commands() -> Vec<String> {
             "variant.list",
             "agent.cycle.reverse",
             "provider.connect",
-            "opencode.highlights",
             "opencode.settings",
             "opencode.status",
             "server.pair",
