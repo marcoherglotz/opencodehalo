@@ -48,14 +48,11 @@ type Schema = Record<string, unknown> & {
 // with its first key (`messages.ses_a`).
 const allow: { case: string; field: string; deviation: string }[] = [
   { case: "server.connected@loaded", field: "requests", deviation: "D01a-store-core.md" },
-  {
-    case: "session.model.selected#no-previous@loaded",
-    field: "messages.ses_a",
-    deviation: "O89-model-switch-previous.md",
-  },
   // The loaded message already holds text and reasoning part 0, so the minimal start (ordinal 0) is a replay.
   { case: "session.text.started@loaded", field: "messages.ses_a", deviation: "O5-text-started-replay.md" },
   { case: "session.reasoning.started@loaded", field: "messages.ses_a", deviation: "O5-text-started-replay.md" },
+  // The fork's session pause (README-HALO §1.9): TS folds the event onto the session, the native mirror does not.
+  { case: "session.execution.paused@loaded", field: "sessions.ses_a", deviation: "D02-session-paused-fold.md" },
   ...["permission.asked@empty", "form.created@empty"].flatMap((name) =>
     ["family.ses_a", "requests", "sessions.ses_a"].map((field) => ({
       case: name,
