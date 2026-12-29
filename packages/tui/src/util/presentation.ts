@@ -1,4 +1,5 @@
 import { cellColor, fit, wordmark } from "../logo"
+import { currentHaloFireRows } from "../brand/halo"
 
 const reset = "\x1b[0m"
 const bold = "\x1b[1m"
@@ -12,9 +13,10 @@ function ansi(hex: string) {
 
 function banner(pad: string) {
   const variant = fit(process.stdout.columns ?? 80) ?? "mark"
+  const fire = currentHaloFireRows()
   return wordmark(variant).map((row, index) => {
     let line = pad
-    for (const cell of row) line += cell === " " ? " " : `${ansi(cellColor(cell, index))}█${reset}`
+    for (const cell of row) line += cell === " " ? " " : `${ansi(cellColor(cell, index, fire))}█${reset}`
     return line
   })
 }

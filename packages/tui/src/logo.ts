@@ -48,9 +48,10 @@ export function fit(width: number): WordmarkName | undefined {
   return (Object.keys(variants) as WordmarkName[]).find((name) => variants[name][1] - variants[name][0] <= width)
 }
 
-/** The colour a cell renders in on a plain terminal; fire follows the row because the gradient is vertical. */
-export function cellColor(cell: string, row: number): string {
+/** The colour a cell renders in on a plain terminal; the gradient rows follow the instance halo
+ * color (brand.fire is the red default and the fallback for callers without a resolved palette). */
+export function cellColor(cell: string, row: number, rows: readonly string[] = brand.fire): string {
   if (cell === "S") return brand.shadow
-  if (cell === "F") return brand.fire[row] ?? brand.fire[brand.fire.length - 1]
+  if (cell === "F") return rows[row] ?? rows[rows.length - 1]
   return brand.grey
 }

@@ -23,6 +23,12 @@ desktop dev-channel icons and an OG image. Assets live in `packages/app/public/b
 - The palette hex table in `packages/ui/src/brand/palette.ts` is the frozen contract; after
   changing it, rerun `bun packages/app/script/gen-halo-colors.ts` (rsvg-convert + Pillow).
   Red stays a byte copy of the original assets.
+- The TUI wordmark follows the color too: `packages/tui/src/brand/halo.ts` reads `halo.color`
+  from the config document at startup and samples the palette gradient per wordmark row with
+  the gen-logo.py rule. Red reproduces the TUI's `brand.fire` table byte-for-byte (pinned by
+  `packages/tui/test/halo.test.ts`). The color resolves once per process — a config change
+  needs a TUI restart; the exit epilogue paints the same rows. `oc mini`'s exit splash keeps
+  following the run theme by design.
 - Acceptance suite: `packages/app/e2e/halo-colors.spec.ts` against a live instance.
 
 ## Per-instance label
@@ -50,6 +56,7 @@ stop's WCAG luminance — light colors like yellow and white get black ink.
 
 - `packages/app/public/brand/` — wordmark, mark, icons, OG image
 - `packages/ui/src/brand/palette.ts`, `packages/ui/src/brand/halo-colors.css`
+- `packages/tui/src/brand/halo.ts`, `packages/tui/test/halo.test.ts` — TUI wordmark color
 - `packages/app/script/gen-halo-colors.ts` — the generator
 - `packages/app/src/halo-brand.ts` — reactive titles
 - `packages/app/e2e/halo-colors.spec.ts` — acceptance suite

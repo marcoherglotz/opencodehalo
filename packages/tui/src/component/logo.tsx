@@ -3,10 +3,17 @@ import { For } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
-import { brand, fit, wordmark } from "../logo"
+import { fit, wordmark } from "../logo"
+import { currentHaloFireRows } from "../brand/halo"
 
-// The brand gradient is vertical, so each wordmark row carries its own fire colour.
-const fire = brand.fire.map((hex) => RGBA.fromHex(hex))
+// The brand gradient is vertical, so each wordmark row carries its own colour: the instance's
+// halo.color sampled with the gen-logo.py rule (red by default, byte-identical to the fire
+// table). Resolved lazily once — the color does not change while the TUI runs.
+let fireInkCache: RGBA[] | undefined
+function fireInk(): RGBA[] {
+  fireInkCache ??= currentHaloFireRows().map((hex) => RGBA.fromHex(hex))
+  return fireInkCache
+}
 
 /** Groups a row into runs of one cell kind, so a row costs a few renderables instead of 118. */
 function runs(row: string) {
@@ -29,9 +36,15 @@ export function Logo() {
   }
 
   // Grey ink and counter shadow follow the theme so the wordmark survives light themes; the
-  // fire gradient is the fork's signature and stays fixed.
-  const color = (cell: string, row: number) =>
-    cell === "S" ? shadow() : cell === "F" ? (fire[row] ?? fire[fire.length - 1]) : theme.text.base
+  // halo gradient is the fork's signature and follows the instance color.
+  const color = (cell: string, row: number) => {
+    if (cell === "S") return shadow()
+    if (cell === "F") {
+      const rows = fireInk()
+      return rows[row] ?? rows[rows.length - 1]
+    }
+    return theme.text.base
+  }
 
   return (
     <box>

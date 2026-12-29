@@ -138,6 +138,14 @@ letter badge (session tabs, sidebar) paints with the same fire gradient; its let
 black via `--halo-ink`, which `haloInk()` derives from the mid stop's WCAG luminance (light colors
 like yellow and white get black ink).
 
+The TUI wordmark follows the same instance color: `packages/tui/src/brand/halo.ts` reads
+`halo.color` from the config document at TUI startup and samples the palette gradient per
+wordmark row with the gen-logo.py rule (stops 0/0.45/1.0 over y 0..36, row centres y = 6r+3).
+Red reproduces the frozen `brand.fire` table byte-for-byte (pinned by
+`packages/tui/test/halo.test.ts`); the exit epilogue (`util/presentation.ts`) paints the same
+rows. The color resolves once per process — a config change needs a TUI restart — and
+`oc mini`'s exit splash keeps following the run theme by design.
+
 ### 1.9 Session pause at step boundaries
 
 Fork-owned execution semantics (`9445e93b00`, `c515f90437`, `04fe91517b`, `cf8c7e8290`): a
